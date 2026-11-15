@@ -1,0 +1,298 @@
+{
+  "format": 1,
+  "collections": {
+    "as": {
+      "resources": 75478,
+      "bytes": 48198804,
+      "compressed_blocks": 741,
+      "errors": 9
+    },
+    "exercises": {
+      "resources": 564,
+      "bytes": 8987903,
+      "compressed_blocks": 135,
+      "errors": 0
+    },
+    "extra/vending": {
+      "resources": 5437,
+      "bytes": 7018259,
+      "compressed_blocks": 109,
+      "errors": 0
+    },
+    "extra/wordbuild": {
+      "resources": 672,
+      "bytes": 559375,
+      "compressed_blocks": 9,
+      "errors": 0
+    },
+    "fs": {
+      "resources": 36840,
+      "bytes": 101187721,
+      "compressed_blocks": 1631,
+      "errors": 8
+    },
+    "fs/include": {
+      "resources": 128401,
+      "bytes": 108290810,
+      "compressed_blocks": 1667,
+      "errors": 0
+    },
+    "help": {
+      "resources": 350,
+      "bytes": 3600246,
+      "compressed_blocks": 41,
+      "errors": 0
+    },
+    "pict": {
+      "resources": 1354,
+      "bytes": 43032064,
+      "compressed_blocks": 765,
+      "errors": 0
+    },
+    "popup_fs": {
+      "resources": 108004,
+      "bytes": 181269454,
+      "compressed_blocks": 2847,
+      "errors": 17
+    },
+    "sound": {
+      "resources": 83252,
+      "bytes": 248627664,
+      "compressed_blocks": 3890,
+      "errors": 0
+    },
+    "st": {
+      "resources": 2174,
+      "bytes": 3376489,
+      "compressed_blocks": 53,
+      "errors": 0
+    },
+    "study_pages": {
+      "resources": 32,
+      "bytes": 56646965,
+      "compressed_blocks": 32,
+      "errors": 0
+    },
+    "thumb": {
+      "resources": 936,
+      "bytes": 27312847,
+      "compressed_blocks": 636,
+      "errors": 0
+    }
+  },
+  "errors": [
+    {
+      "collection": "as",
+      "resource": "00001/0000183/000018367.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "as",
+      "resource": "00001/0000183/000018374.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "as",
+      "resource": "00003/0000398/000039820.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "as",
+      "resource": "00037/0003748/000374804.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "as",
+      "resource": "00046/0004647/000464729.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "as",
+      "resource": "00047/0004741/000474187.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "as",
+      "resource": "00061/0006186/000618623.xml",
+      "message": "Unresolved SMART category: st/KJAA/KJAA.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "as",
+      "resource": "00066/0006639/000663943.xml",
+      "message": "Unresolved SMART category: st/F+B_/F+B.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "as",
+      "resource": "00081/0008145/000814581.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "fs",
+      "resource": "00001/0000183/000018360.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "fs",
+      "resource": "00003/0000398/000039813.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "fs",
+      "resource": "00037/0003747/000374797.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "fs",
+      "resource": "00046/0004647/000464713.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "fs",
+      "resource": "00047/0004741/000474180.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "fs",
+      "resource": "00061/0006186/000618616.xml",
+      "message": "Unresolved SMART category: st/KJAA/KJAA.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "fs",
+      "resource": "00066/0006639/000663936.xml",
+      "message": "Unresolved SMART category: st/F+B_/F+B.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "fs",
+      "resource": "00081/0008145/000814574.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00001/0000183/000018361.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00001/0000183/000018364.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00001/0000183/000018371.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00003/0000398/000039814.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00003/0000398/000039817.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00037/0003747/000374798.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00037/0003748/000374801.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00046/0004647/000464714.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00046/0004647/000464726.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00047/0004741/000474181.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00047/0004741/000474184.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00061/0006186/000618617.xml",
+      "message": "Unresolved SMART category: st/KJAA/KJAA.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00061/0006186/000618620.xml",
+      "message": "Unresolved SMART category: st/KJAA/KJAA.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00066/0006639/000663937.xml",
+      "message": "Unresolved SMART category: st/F+B_/F+B.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00066/0006639/000663940.xml",
+      "message": "Unresolved SMART category: st/F+B_/F+B.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00081/0008145/000814575.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00081/0008145/000814578.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml",
+      "recovery": "Check this resource against the original distribution; reselect a complete corpus if files are missing."
+    }
+  ],
+  "reference_counts": {
+    "include": 376730,
+    "SMART category": 456408,
+    "entry reference": 20359,
+    "word building": 12423,
+    "pronunciation": 247006
+  },
+  "reference_scope": "XML include, entry, pronunciation, SMART, word-building and verb-ending references; HTML/script adaptation is validated by its own feature checks.",
+  "ok": false
+}

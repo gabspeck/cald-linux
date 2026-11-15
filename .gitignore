@@ -1,1 +1,8 @@
+# The original distribution is proprietary and supplied locally.
 CALD3/
+__pycache__/
+.pytest_cache/
+.venv/
+*.egg-info/
+dist/
+build/

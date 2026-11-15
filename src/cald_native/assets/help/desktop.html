@@ -1,0 +1,27 @@
+<h1>Looking up words from other applications</h1>
+<p>The original QUICKfind looked up the word under the mouse in other Windows
+programs. On Linux there are three ways to do this.</p>
+<h2>Copy, then look up</h2>
+<p>Copy a word in any application, switch to CALD3 and choose
+<b>Tools → Look up clipboard</b> (Ctrl+Shift+V). This works everywhere.</p>
+<h2>A keyboard shortcut</h2>
+<p>Add a shortcut in your desktop's keyboard settings that runs</p>
+<pre>cald-native --clipboard --quickfind</pre>
+<p>Copy a word, press the shortcut, and the compact QUICKfind window shows it.
+If CALD3 is already open, the running window is used. <code>cald-native --lookup WORD</code>
+looks up a given word.</p>
+<ul>
+<li>GNOME: Settings → Keyboard → Keyboard Shortcuts → Custom Shortcuts.</li>
+<li>KDE Plasma: System Settings → Shortcuts → Custom Shortcuts.</li>
+<li>Hyprland: <code>bind = SUPER, D, exec, cald-native --clipboard --quickfind</code></li>
+<li>Sway or i3: <code>bindsym $mod+d exec cald-native --clipboard --quickfind</code></li>
+</ul>
+<h2>Automatic lookup of selected text</h2>
+<p>In an X11 session, turn on <b>Preferences → In QUICKfind and SUPERwrite, look up
+text selected in other applications</b>. While a compact window is open,
+selecting a word in another program looks it up. Text you select inside CALD3 is
+ignored.</p>
+<p>Wayland sessions do not let a window read what you select in other programs
+unless it has the keyboard focus, so automatic lookup is not available there;
+the preferences window says so. Use the keyboard shortcut instead. Some Wayland
+desktops also ignore the request to keep QUICKfind above other windows.</p>

@@ -1,0 +1,176 @@
+{
+  "format": 1,
+  "collections": {
+    "as": {
+      "resources": 75478,
+      "bytes": 48198804,
+      "compressed_blocks": 741,
+      "errors": 0
+    },
+    "exercises": {
+      "resources": 564,
+      "bytes": 8987903,
+      "compressed_blocks": 135,
+      "errors": 0
+    },
+    "extra/vending": {
+      "resources": 5437,
+      "bytes": 7018259,
+      "compressed_blocks": 109,
+      "errors": 0
+    },
+    "extra/wordbuild": {
+      "resources": 672,
+      "bytes": 559375,
+      "compressed_blocks": 9,
+      "errors": 0
+    },
+    "fs": {
+      "resources": 36840,
+      "bytes": 101187721,
+      "compressed_blocks": 1631,
+      "errors": 0
+    },
+    "fs/include": {
+      "resources": 128401,
+      "bytes": 108290810,
+      "compressed_blocks": 1667,
+      "errors": 0
+    },
+    "help": {
+      "resources": 350,
+      "bytes": 3600246,
+      "compressed_blocks": 41,
+      "errors": 0
+    },
+    "pict": {
+      "resources": 1354,
+      "bytes": 43032064,
+      "compressed_blocks": 765,
+      "errors": 0
+    },
+    "popup_fs": {
+      "resources": 108004,
+      "bytes": 181269454,
+      "compressed_blocks": 2847,
+      "errors": 0
+    },
+    "sound": {
+      "resources": 83252,
+      "bytes": 248627664,
+      "compressed_blocks": 3890,
+      "errors": 0
+    },
+    "st": {
+      "resources": 2174,
+      "bytes": 3376489,
+      "compressed_blocks": 53,
+      "errors": 0
+    },
+    "study_pages": {
+      "resources": 32,
+      "bytes": 56646965,
+      "compressed_blocks": 32,
+      "errors": 0
+    },
+    "thumb": {
+      "resources": 936,
+      "bytes": 27312847,
+      "compressed_blocks": 636,
+      "errors": 0
+    }
+  },
+  "errors": [],
+  "reference_counts": {
+    "include": 376731,
+    "SMART category": 456423,
+    "entry reference": 20359,
+    "word building": 12423,
+    "pronunciation": 247010
+  },
+  "reference_scope": "XML include, entry, pronunciation, SMART, word-building and verb-ending references; HTML/script adaptation is validated by its own feature checks.",
+  "reconstructed_resources": [
+    {
+      "code": "F+B",
+      "title": "Steady, regular and unchanged",
+      "path": "F+B_/F+B.xml",
+      "reconstructed": true,
+      "hierarchy": "unavailable",
+      "recovery_version": 1,
+      "source_index": "cald3.data/st.skn/arl.skn/idx_index.skn/wordlist/tok.skn",
+      "source_records": "cald3.data/st.skn/arl.skn",
+      "label_sources": [
+        "cald3.data/as.skn/00066/0006639/000663943.xml"
+      ],
+      "source_rows": [
+        46490
+      ],
+      "sense_ids": [
+        "000663943"
+      ],
+      "result_count": 1,
+      "sha256": "204e4463de8b8e7b21df46456639a7cf221a2348a0497f7533ee41df4e4fa42c"
+    },
+    {
+      "code": "IID",
+      "title": "Physical properties of solids, liquids and gases",
+      "path": "IID_/IID.xml",
+      "reconstructed": true,
+      "hierarchy": "unavailable",
+      "recovery_version": 1,
+      "source_index": "cald3.data/st.skn/arl.skn/idx_index.skn/wordlist/tok.skn",
+      "source_records": "cald3.data/st.skn/arl.skn",
+      "label_sources": [
+        "cald3.data/as.skn/00001/0000183/000018367.xml",
+        "cald3.data/as.skn/00001/0000183/000018374.xml",
+        "cald3.data/as.skn/00003/0000398/000039820.xml",
+        "cald3.data/as.skn/00037/0003748/000374804.xml",
+        "cald3.data/as.skn/00046/0004647/000464729.xml",
+        "cald3.data/as.skn/00047/0004741/000474187.xml",
+        "cald3.data/as.skn/00081/0008145/000814581.xml"
+      ],
+      "source_rows": [
+        1275,
+        1276,
+        2810,
+        26106,
+        32386,
+        33064,
+        56820
+      ],
+      "sense_ids": [
+        "000018367",
+        "000018374",
+        "000039820",
+        "000374804",
+        "000464729",
+        "000474187",
+        "000814581"
+      ],
+      "result_count": 7,
+      "sha256": "3e53aa8483eaed0855b6c62641996b6617f4f9f6c09c968d701072c2d767e0c2"
+    },
+    {
+      "code": "KJAA",
+      "title": "Artistic styles and genres",
+      "path": "KJAA/KJAA.xml",
+      "reconstructed": true,
+      "hierarchy": "unavailable",
+      "recovery_version": 1,
+      "source_index": "cald3.data/st.skn/arl.skn/idx_index.skn/wordlist/tok.skn",
+      "source_records": "cald3.data/st.skn/arl.skn",
+      "label_sources": [
+        "cald3.data/as.skn/00061/0006186/000618623.xml"
+      ],
+      "source_rows": [
+        43333
+      ],
+      "sense_ids": [
+        "000618623"
+      ],
+      "result_count": 1,
+      "sha256": "06a59a913ce089359617d385604e576c442bc5027d8b7ee223c731c14cbc42d4"
+    }
+  ],
+  "ok": true
+}
