@@ -35,9 +35,10 @@ filter. It also checks that every category's parent chain reaches the root,
 that every relation on every page names an existing category, and that all
 80,250 SMART records link to an entry.
 
-Not yet ported: copy and print of SMART results (task 9.5). Double-clicking text
-inside the original's results looked the word up; the native result list is not
-selectable text, so activating a row opens its entry instead.
+Double-clicking text inside the original's results looked the word up; the
+native result list is not selectable text, so activating a row opens its entry
+instead, where double-click lookup works (a scope exception approved on
+2026-11-15; the same applies to advanced search results).
 
 ## Advanced search
 

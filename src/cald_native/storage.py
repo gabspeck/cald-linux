@@ -148,6 +148,11 @@ class Store:
             else:
                 self.db.execute("INSERT INTO notes VALUES (?,?,?,?,?) ON CONFLICT(corpus,entry_id,sense_id) DO UPDATE SET content=excluded.content,title=excluded.title", (self.corpus, entry_id, sense_id, content, title))
 
+    def notes(self):
+        """Every note of this dictionary, oldest entry first."""
+        return [dict(row) for row in self.db.execute(
+            "SELECT entry_id, sense_id, title, content FROM notes WHERE corpus=? ORDER BY entry_id, sense_id", (self.corpus,))]
+
     def delete_notes(self):
         with self.db:
             self.db.execute("DELETE FROM notes WHERE corpus=?", (self.corpus,))

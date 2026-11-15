@@ -133,7 +133,9 @@ green phrasal verbs, light blue phrases, red idioms. **View → Colour key** sho
 that key, as the original Colour key popup did.
 
 Inside an entry, Ctrl+C is the browser's own copy of the selection, without the
-cleaning above.
+cleaning above. In content windows (usage notes, collocations, word building,
+verb endings, extra examples and pictures), Ctrl+C copies like the original
+`copyfunc`: the selection without buttons, followed by the attribution.
 
 A rich clipboard entry made by CALD3 is turned into plain text when the
 application quits: PySide crashes on exit while the clipboard still holds a

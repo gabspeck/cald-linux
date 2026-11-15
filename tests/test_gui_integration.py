@@ -106,6 +106,16 @@ def test_native_keyboard_lookup_back_forward_and_personal_dialogs(index_path, tm
     lists.entries.setCurrentRow(0)
     lists.remove()
     assert lists.entries.count() == 0
+    # Deleting a list asks first: No keeps it, Yes deletes it.
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.No)
+    lists.delete()
+    assert [row["name"] for row in window.store.lists()] == ["Revised"]
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
+    lists.delete()
+    assert window.store.lists() == []
+    # Delete this note removes only that note.
+    NotesDialog(window, dictionary_id).delete()
+    assert not window.store.note(dictionary_id)
     # Native appearance changes must reach the embedded reading view.
     from cald_native.preferences import PreferencesDialog
     prefs = PreferencesDialog(window)
@@ -228,6 +238,13 @@ def test_nested_lookup_restores_query_entry_scroll_and_focus(index_path, tmp_pat
     assert "ability" in text_of(app, window.view)
     window.go_back()
     loaded(before)
+    # Double-clicking a word in the content window looks it up in the main window.
+    run_js(app, dialog.view, """(function(){const w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let node; while((node=w.nextNode()) && !/\\bdisability\\b/.test(node.data));
+        const r=document.createRange();const i=node.data.search(/\\bdisability\\b/);r.setStart(node,i);r.setEnd(node,i+10);
+        const s=window.getSelection();s.removeAllRanges();s.addRange(r);
+        document.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));return s.toString();})()""")
+    wait_until(app, lambda: window.current_location.query == "disability")
     dialog.close()
     window.close()
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
@@ -780,5 +797,85 @@ def test_tall_dialogs_give_spare_height_to_their_content(index_path, tmp_path, m
     }
     problems = {name: found for name, dialog in dialogs.items() if (found := stretched(dialog))}
     assert problems == {}
+    window.close()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+def test_full_list_view_all_notes_and_attributed_copy(index_path, tmp_path, monkeypatch, qt_app):
+    from pathlib import Path
+    from PySide6.QtCore import QCoreApplication, QEvent, Qt
+    from PySide6.QtWebEngineCore import QWebEnginePage
+    from PySide6.QtWidgets import QApplication, QInputDialog
+    from cald_native.library import ListsDialog, NotesDialog
+    from cald_native.output import ATTRIBUTION
+    from cald_native.resources_dialog import ResourceDialog
+    from cald_native.window import MainWindow
+    for key in ("XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_CONFIG_HOME"):
+        monkeypatch.setenv(key, str(tmp_path / key.lower()))
+    app = qt_app
+    window = MainWindow(Path(__file__).resolve().parents[1] / "CALD3", index_path=index_path)
+    window.show()
+    wait_until(app, lambda: window.ready)
+
+    def lookup(query):
+        window.search_box.setText(query)
+        window.search()
+        wait_until(app, lambda: window.current_location is not None and window.current_location.query == query)
+
+    # My lists: the saved entries in full, where double-click looks words up.
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: ("Reading", True))
+    lists = ListsDialog(window)
+    lists.new_list()
+    lookup("dictionary")
+    dictionary = window.current_location
+    lists.add_current()
+    lookup("serendipity")
+    lists.add_current()
+    assert lists.entries.count() == 2
+    lists.show()
+    lists.full_button.setChecked(True)
+    assert lists.entry_views.currentWidget() is lists.full_view
+    wait_until(app, lambda: "a book that contains" in text_of(app, lists.full_view) and "lucky tendency" in text_of(app, lists.full_view))
+    run_js(app, lists.full_view, """(function(){const w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let node; while((node=w.nextNode()) && !/\\blucky\\b/.test(node.data));
+        const r=document.createRange();const i=node.data.search(/\\blucky\\b/);r.setStart(node,i);r.setEnd(node,i+5);
+        const s=window.getSelection();s.removeAllRanges();s.addRange(r);
+        document.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));return true;})()""")
+    wait_until(app, lambda: window.current_location.query == "lucky")
+    lists.full_button.setChecked(False)
+    assert lists.entry_views.currentWidget() is lists.entries
+    lists.close()
+
+    # Notes: the All notes section lists every note and opens its entry.
+    note = NotesDialog(window, dictionary.entry_id, dictionary.sense_id)
+    note.title.setText("Reference books")
+    note.editor.setPlainText("Compare with thesaurus.")
+    note.save()
+    notes = NotesDialog(window, dictionary.entry_id, dictionary.sense_id)
+    notes.sections.setCurrentIndex(1)
+    assert notes.all_notes.count() == 1
+    item = notes.all_notes.item(0)
+    assert "dictionary" in item.text().lower() and item.text().endswith("— Reference books")
+    notes.open_note(item)
+    wait_until(app, lambda: window.current_location.entry_id == dictionary.entry_id)
+
+    # Supplement windows: Ctrl+C copies the selection with the attribution.
+    dialog = ResourceDialog(window, "extra/wordbuild", "WB000001.HTM", "Word building")
+    dialog.show()
+    wait_until(app, lambda: "disability" in text_of(app, dialog.view))
+    wait_until(app, lambda: run_js(app, dialog.view, "!!window.caldAttributedCopy"))
+    selected = run_js(app, dialog.view, """(function(){const w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let node; while((node=w.nextNode()) && !/\\bdisability\\b/.test(node.data));
+        const r=document.createRange();const i=node.data.search(/\\bdisability\\b/);r.setStart(node,i);r.setEnd(node,i+10);
+        const s=window.getSelection();s.removeAllRanges();s.addRange(r);return s.toString();})()""")
+    QApplication.clipboard().setText("before")
+    # As with Ctrl+C, the copy goes to the focused view.
+    dialog.activateWindow()
+    dialog.view.setFocus()
+    dialog.view.page().triggerAction(QWebEnginePage.WebAction.Copy)
+    wait_until(app, lambda: QApplication.clipboard().text() != "before")
+    assert QApplication.clipboard().text() == selected + "\n\n" + ATTRIBUTION
+    assert "3rd Edition © Cambridge University Press 2008</small>" in QApplication.clipboard().mimeData().html()
+    dialog.close()
     window.close()
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)

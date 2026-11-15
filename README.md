@@ -3,8 +3,24 @@
 Native Linux version of the supplied Cambridge Advanced Learner's Dictionary,
 third edition. It reads the original CALD3 files in place, needs no Windows
 components or Wine, and works offline. Implementation is tracked in
-`openspec/changes/modern-native-cald3/tasks.md`; full feature parity is not yet
-claimed (see `docs/feature-parity.md`).
+`openspec/changes/modern-native-cald3/tasks.md`.
+
+Every user-facing feature of the original is ported and verified
+(`docs/feature-parity.md`), except these scope exceptions, each approved by the
+project owner on 2026-11-15:
+
+- automatic lookup of text selected or pointed at in other applications (use
+  clipboard lookup, the launcher or the portal global shortcut instead);
+- exercise question types that no supplied exercise uses (click, word and
+  sentence dictation, anagram, drag-and-drop, hints);
+- the separate Look Up popup: double-clicking a word looks it up in the main
+  window, and Back returns;
+- double-click lookup inside SMART and advanced-search result rows;
+- the word lists' jump buttons and slider tooltip.
+
+The original runtime's internal plumbing is not counted. Some hands-on checks
+(X11, a real printer, a screen reader, an isolated offline run) rest on
+automated tests only; see `docs/acceptance.md`.
 
 This repository holds only the native application. `CALD3/` is where a local
 copy of the original Windows distribution goes for development and tests; it is

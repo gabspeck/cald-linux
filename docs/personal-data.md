@@ -5,13 +5,18 @@ lists. Open a dictionary entry and choose **Add current entry** in the list
 dialog to save it. Select a saved entry and press Enter to open it, or choose
 **Remove entry** to remove its membership. Deleting a list removes its memberships
 without affecting dictionary content or notes. Names are trimmed, nonempty,
-limited to 100 characters, and unique without regard to case.
+limited to 100 characters, and unique without regard to case. **Full entries**
+shows the list's entries in full, one after another (at most 200, as in the
+original), instead of their names; double-clicking a word there looks it up in
+the main window, and entry links open there too.
 
 Choose **Note** in the toolbar or an entry's note action to write a plain-text
 annotation with an editable title. Lists and notes retain the selected meaning,
 so two meanings of the same headword can be saved separately. Save, delete that
 note, or use **Delete all notes…**. Bulk deletion
-always asks for confirmation; cancelling leaves the notes untouched.
+always asks for confirmation; cancelling leaves the notes untouched. The **All
+notes** tab of the same window lists every note with its entry, like the
+original's List section; activating one opens that entry at the noted meaning.
 
 Personal data is kept in the XDG application-data directory's `user.sqlite`,
 separate from the search cache. Data is scoped to the original corpus fingerprint

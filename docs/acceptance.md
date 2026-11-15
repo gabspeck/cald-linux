@@ -57,6 +57,20 @@ were only read.
 `tests/test_gui_integration.py`, `tests/test_exercises.py` and
 `tests/test_output.py` cover the main window, compact modes, help, pictures,
 audio state, every exercise page and family, and copy/print scopes; their
-documents in `docs/` describe what each checks. Hardware and desktop-session
-acceptance (real microphone and speakers, X11 and Wayland sessions, printing
-to a real printer) is task 10.4.
+documents in `docs/` describe what each checks.
+
+## Hands-on acceptance (task 10.4)
+
+The user accepted task 10.4 on 2026-11-15 without a separate integrated run.
+What has hands-on evidence, and what was accepted on automated evidence only:
+
+| Area | Evidence |
+| --- | --- |
+| Microphone and playback | Real session on Hyprland/Wayland with PipeWire (`docs/pronunciation.md`) |
+| Wayland session | Hyprland 0.57.1: main window, Study and Exercises windows, QUICKfind, the portal global shortcut and clipboard lookup while unfocused (`docs/desktop.md`) |
+| X11 session | Not run; automated tests only (offscreen platform) |
+| Keyboard and accessibility | Automated focus order, F6, accessible names and keyboard lookup; no keyboard-only or screen-reader session |
+| Appearance and scaling | Automated palette and text-size checks. Known failure on NixOS with the PyPI PySide6: the session's qt5ct/qt6ct theme plugin cannot load, so "System" appearance is Qt's default light Fusion rather than the desktop theme |
+| Printing | Preview, cancellation and PDF output automated; no real printer |
+| Offline | No network access by design and blocked in web views; no network-isolated run |
+

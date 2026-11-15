@@ -35,3 +35,20 @@ def test_excluded_rows_must_name_their_approval(tmp_path):
         load_evidence(path)
     path.write_text(json.dumps({"x": {"status": "excluded", "evidence": "Scope exception approved by the user."}}))
     assert load_evidence(path)["x"]["status"] == "excluded"
+
+
+def test_cited_evidence_exists():
+    # Evidence must point at real tests, documents and sources, not placeholders.
+    import json
+    import re
+    root = CORPUS.parent
+    records = json.loads((root / "docs/parity-evidence.json").read_text())
+    missing = set()
+    for record in records.values():
+        for path, name in re.findall(r"((?:tests|docs|src)/[\w./-]+\.(?:py|md|js|html|json))(?:::(\w+))?", record["evidence"]):
+            target = root / path
+            if not target.is_file():
+                missing.add(path)
+            elif name and not re.search(rf"^def {name}\(", target.read_text(), re.M):
+                missing.add(f"{path}::{name}")
+    assert not missing, sorted(missing)

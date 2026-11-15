@@ -47,6 +47,8 @@ class ResourceDialog(QDialog):
         self.view.content_page.navigate.connect(self.navigate)
         self.layout.addWidget(self.view)
         self.view.loadFinished.connect(self.apply_preferences)
+        from .output import attributed_copy
+        self.view.loadFinished.connect(lambda ok: ok and attributed_copy(self.view))
         self.load(collection, path, title)
 
     def apply_preferences(self, *args):

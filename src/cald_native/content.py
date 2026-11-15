@@ -133,6 +133,11 @@ class Renderer:
         self.id_stack = []
 
     def render_entry(self, entry_id):
+        body, title = self.entry_markup(entry_id)
+        return document(body, title=title)
+
+    def entry_markup(self, entry_id):
+        """The entry's body markup and title, for pages that show several entries."""
         root = parse_xml(self.corpus.read("fs", id_path(entry_id)))
         self.entry_id = entry_id
         self.ids = set()
@@ -141,7 +146,7 @@ class Renderer:
         # selected element like autoPlayPron(obj).
         self.audio_ancestors = []
         self.id_stack = []
-        return document(self.node(root), title="".join(root.find("head/hw").itertext()) if root.find("head/hw") is not None else "Dictionary entry")
+        return self.node(root), "".join(root.find("head/hw").itertext()) if root.find("head/hw") is not None else "Dictionary entry"
 
     def children(self, node, stack, included, context):
         outer, self.parent = getattr(self, "parent", None), node

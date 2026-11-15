@@ -70,6 +70,38 @@ def fragment(view, scope, done):
     view.page().runJavaScript(script, received)
 
 
+COPY_LISTENER = """(() => {
+  if (window.caldAttributedCopy) return true;
+  window.caldAttributedCopy = true;
+  document.addEventListener('copy', event => {
+    const selection = getSelection();
+    if (!selection.rangeCount || !selection.toString().trim()) return;
+    const root = document.createElement('div');
+    for (let i = 0; i < selection.rangeCount; i++) root.appendChild(selection.getRangeAt(i).cloneContents());
+    root.querySelectorAll(REMOVED).forEach(e => e.remove());
+    const holder = document.createElement('div');
+    holder.style.cssText = 'position:absolute;left:-100000px;top:0;width:800px';
+    holder.appendChild(root);
+    document.body.appendChild(holder);
+    const text = holder.innerText.replace(/\\n{3,}/g, '\\n\\n').trim();
+    holder.remove();
+    if (!text) return;
+    event.clipboardData.setData('text/plain', text + '\\n\\n' + ATTRIBUTION);
+    event.clipboardData.setData('text/html', '<div>' + root.innerHTML + '</div><p><small>' + HTML_ATTRIBUTION + '</small></p>');
+    event.preventDefault();
+  });
+  return true;
+})()"""
+
+
+def attributed_copy(view):
+    """Make Ctrl+C in a content window copy like the original copyfunc:
+    the cleaned selection with the dictionary's attribution."""
+    script = (COPY_LISTENER.replace("HTML_ATTRIBUTION", json.dumps(escape(ATTRIBUTION)))
+              .replace("ATTRIBUTION", json.dumps(ATTRIBUTION)).replace("REMOVED", json.dumps(REMOVED)))
+    view.page().runJavaScript(script)
+
+
 ARL_COLOURS = {"arl1": "#003088", "arl2": "#003088", "arl3": "#003088", "arl4": "#003088",
                "arl5": "#006000", "arl6": "#0000ff", "arl7": "#c00000"}
 

@@ -83,3 +83,10 @@ def test_included_header_ids_do_not_steal_main_sense_anchors(renderer):
     source = ET.fromstring('<include id="000000007"><hw>A</hw></include>')
     assert ' id="000000007"' not in renderer.node(source, included=True)
     assert ' id="000000007"' in renderer.node(ET.fromstring('<sense id="000000007"/>'))
+
+
+def test_source_tooltips_are_kept_as_title_attributes(renderer):
+    # The original showed these through the skFs tooltip; the web view shows
+    # title attributes itself.
+    html = renderer.render_entry("000000000")
+    assert 'class="source-pos" title="A word that refers to a person, place, idea, event or thing."' in html

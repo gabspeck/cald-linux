@@ -2,9 +2,27 @@
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QHBoxLayout, QInputDialog, QLabel,
-    QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSplitter, QTextEdit, QVBoxLayout)
+    QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSplitter, QStackedWidget, QTabWidget,
+    QTextEdit, QVBoxLayout, QWidget)
 
 from .lookup import Lookup, plain
+
+FULL_ENTRY_LIMIT = 200   # gi_LimitEntry: the original showed at most 200 full entries
+
+
+def entry_labels(index_path, pairs):
+    """Result-list labels for saved (entry_id, sense_id) pairs, like the original lists."""
+    labels = []
+    lookup = Lookup(index_path)
+    try:
+        for entry_id, sense_id in pairs:
+            row = lookup.db.execute("SELECT title FROM entries WHERE source_id=?", (entry_id,)).fetchone()
+            focused = lookup.db.execute("SELECT display FROM records WHERE collection='fs' AND source_id=? ORDER BY source_row LIMIT 1",
+                                        (sense_id,)).fetchone()
+            labels.append(plain(focused[0] if focused else row[0]).strip() if row else f"Unavailable entry {entry_id}")
+    finally:
+        lookup.close()
+    return labels
 
 
 class ListsDialog(QDialog):
@@ -21,6 +39,12 @@ class ListsDialog(QDialog):
             button = QPushButton(label)
             button.clicked.connect(callback)
             toolbar.addWidget(button)
+        # The original's two views of a list: full entries or their names.
+        self.full_button = QPushButton("Full entries")
+        self.full_button.setCheckable(True)
+        self.full_button.setToolTip("Show the saved entries in full instead of their names")
+        self.full_button.toggled.connect(self.show_full)
+        toolbar.addWidget(self.full_button)
         from .output import scope_buttons
         self.output_buttons = scope_buttons(self, toolbar, {"selection": "current selection", "all": "all"}, self.output)
         layout.addLayout(toolbar)
@@ -32,9 +56,13 @@ class ListsDialog(QDialog):
         self.lists.currentItemChanged.connect(self.load_entries)
         self.lists.currentItemChanged.connect(self.remember_list)
         self.entries.itemActivated.connect(self.open_entry)
+        self.full_view = None
+        self.entry_views = QStackedWidget()
+        self.entry_views.addWidget(self.entries)
         splitter.addWidget(self.lists)
-        splitter.addWidget(self.entries)
-        layout.addWidget(splitter)
+        splitter.addWidget(self.entry_views)
+        splitter.setSizes([220, 520])
+        layout.addWidget(splitter, 1)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close | QDialogButtonBox.StandardButton.Help)
         buttons.rejected.connect(self.reject)
         buttons.helpRequested.connect(lambda: self.window.help("working_with_your_lists.htm"))
@@ -106,19 +134,50 @@ class ListsDialog(QDialog):
     def load_entries(self, *args):
         self.entries.clear()
         identifier = self.selected()
-        if identifier is None:
-            return
-        lookup = Lookup(self.window.index_path)
-        try:
-            for member in self.store.members(identifier):
-                entry_id, sense_id = member["entry_id"], member["sense_id"]
-                row = lookup.db.execute("SELECT title FROM entries WHERE source_id=?", (entry_id,)).fetchone()
-                focused = lookup.db.execute("SELECT display FROM records WHERE collection='fs' AND source_id=? ORDER BY source_row LIMIT 1", (sense_id,)).fetchone()
-                item = QListWidgetItem(plain(focused[0] if focused else row[0]) if row else f"Unavailable entry {entry_id}")
-                item.setData(Qt.ItemDataRole.UserRole, (entry_id, sense_id))
+        if identifier is not None:
+            pairs = [(member["entry_id"], member["sense_id"]) for member in self.store.members(identifier)]
+            for pair, label in zip(pairs, entry_labels(self.window.index_path, pairs)):
+                item = QListWidgetItem(label)
+                item.setData(Qt.ItemDataRole.UserRole, pair)
                 self.entries.addItem(item)
-        finally:
-            lookup.close()
+        if self.full_button.isChecked():
+            self.show_full(True)
+
+    def show_full(self, full):
+        """Full entries in one page, where double-click lookup and links work (ENTRY_EXIST)."""
+        if not full:
+            self.entry_views.setCurrentWidget(self.entries)
+            return
+        from .content import Renderer, document
+        if self.full_view is None:
+            from .webview import ContentView
+            self.full_view = ContentView(self.window.corpus)
+            self.full_view.setAccessibleName("Saved entries in full")
+            self.full_view.content_page.action.connect(self.window.action)
+            self.full_view.content_page.navigate.connect(self.window.navigate)
+            self.entry_views.addWidget(self.full_view)
+        seen, parts = set(), []
+        for index in range(self.entries.count()):
+            entry_id = self.entries.item(index).data(Qt.ItemDataRole.UserRole)[0]
+            if entry_id in seen:
+                continue
+            seen.add(entry_id)
+            if len(seen) > FULL_ENTRY_LIMIT:
+                parts.append(f"<p>Only the first {FULL_ENTRY_LIMIT} entries are shown in full.</p>")
+                break
+            try:
+                body, _ = Renderer(self.window.corpus).entry_markup(entry_id)
+            except Exception:
+                continue   # listed as unavailable in the names view
+            parts.append(f'<section class="cald-list-entry">{body}</section>')
+        title = self.lists.currentItem().text() if self.lists.currentItem() else "My list"
+        self.full_view.show_html(document("".join(parts) or "<p>This list is empty.</p>", title=title))
+        self.entry_views.setCurrentWidget(self.full_view)
+
+    def done(self, result):
+        if self.full_view is not None:
+            self.full_view.stop()
+        super().done(result)
 
     def add_current(self):
         identifier = self.selected()
@@ -146,16 +205,28 @@ class NotesDialog(QDialog):
         self.setWindowTitle("My entry note")
         self.resize(560, 390)
         layout = QVBoxLayout(self)
+        # The original's Edit and List sections.
+        self.sections = QTabWidget()
+        edit = QWidget()
+        edit_layout = QVBoxLayout(edit)
+        edit_layout.setContentsMargins(0, 0, 0, 0)
         self.title = QLineEdit()
         self.title.setAccessibleName("Note title")
         self.title.setPlaceholderText("Optional note title")
         self.title.setText(window.store.note_title(entry_id, self.sense_id))
-        layout.addWidget(self.title)
+        edit_layout.addWidget(self.title)
         self.editor = QTextEdit()
         self.editor.setAcceptRichText(False)
         self.editor.setAccessibleName("Personal entry note")
         self.editor.setPlainText(window.store.note(entry_id, self.sense_id))
-        layout.addWidget(self.editor)
+        edit_layout.addWidget(self.editor)
+        self.sections.addTab(edit, "Edit")
+        self.all_notes = QListWidget()
+        self.all_notes.setAccessibleName("All your notes")
+        self.all_notes.itemActivated.connect(self.open_note)
+        self.sections.addTab(self.all_notes, "All notes")
+        self.sections.currentChanged.connect(lambda index: index == 1 and self.load_notes())
+        layout.addWidget(self.sections, 1)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel | QDialogButtonBox.StandardButton.Help)
         buttons.helpRequested.connect(lambda: hasattr(self.window, "help") and self.window.help("to_view_your_notes.htm"))
         buttons.accepted.connect(self.save)
@@ -173,6 +244,25 @@ class NotesDialog(QDialog):
     def delete(self):
         self.window.store.save_note(self.entry_id, "", self.sense_id, "")
         self.accept()
+
+    def load_notes(self):
+        self.all_notes.clear()
+        notes = self.window.store.notes()
+        labels = entry_labels(self.window.index_path, [(note["entry_id"], note["sense_id"]) for note in notes])
+        for note, label in zip(notes, labels):
+            first = (note["title"] or note["content"]).strip().splitlines()
+            item = QListWidgetItem(f"{label} — {first[0] if first else ''}")
+            item.setToolTip(note["content"])
+            item.setData(Qt.ItemDataRole.UserRole, (note["entry_id"], note["sense_id"]))
+            self.all_notes.addItem(item)
+        if not notes:
+            self.all_notes.addItem(QListWidgetItem("You have no notes yet."))
+
+    def open_note(self, item):
+        target = item.data(Qt.ItemDataRole.UserRole)
+        if target:
+            self.window.open_entry(*target)
+            self.accept()
 
     def delete_all(self):
         if QMessageBox.question(self, "Delete all notes", "Permanently delete all your notes for this dictionary?") == QMessageBox.StandardButton.Yes:
