@@ -151,6 +151,7 @@ class PreferencesDialog(QDialog):
         buttons.helpRequested.connect(lambda: hasattr(self.window, "help") and self.window.help("to_customise_the_dictionary.htm"))
         buttons.accepted.connect(self.save)
         buttons.rejected.connect(self.reject)
+        layout.addStretch()
         layout.addWidget(buttons)
 
     def save(self):

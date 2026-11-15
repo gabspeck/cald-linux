@@ -198,7 +198,7 @@ class DiscoveryDialog(QDialog):
         self.results.activated.connect(self.open_result)
         splitter.addWidget(self.results)
         splitter.setSizes([300, 700])
-        layout.addWidget(splitter)
+        layout.addWidget(splitter, 1)
         self.message = QLabel("Choose filters and Find." if advanced else "Choose a category to explore related vocabulary.")
         self.message.setWordWrap(True)
         layout.addWidget(self.message)

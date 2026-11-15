@@ -711,3 +711,67 @@ def test_activation_and_clipboard_lookup_paths(index_path, tmp_path, monkeypatch
     wait_until(app, lambda: window.current_location.query == "abandon")
     window.close()
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+
+
+def test_tall_dialogs_give_spare_height_to_their_content(index_path, tmp_path, monkeypatch, qt_app):
+    """Labels, bars and buttons keep their natural height when a window is tall.
+
+    Qt's web view only has a Preferred size policy, so siblings without a
+    stretch share the spare height with it (seen in Study and Exercises)."""
+    from pathlib import Path
+    from PySide6.QtCore import QCoreApplication, QEvent
+    from PySide6.QtWebEngineWidgets import QWebEngineView
+    from PySide6.QtWidgets import (QAbstractScrollArea, QGroupBox, QScrollBar, QSplitter, QSplitterHandle,
+        QStackedWidget, QTabWidget, QWidget)
+    from cald_native.discovery import DiscoveryDialog
+    from cald_native.exercises import ExercisesDialog
+    from cald_native.help import HelpWindow
+    from cald_native.library import ListsDialog, NotesDialog
+    from cald_native.media import PronunciationDialog
+    from cald_native.preferences import PreferencesDialog
+    from cald_native.resources_dialog import PicturesDialog
+    from cald_native.study import StudyDialog
+    from cald_native.window import MainWindow
+    for key in ("XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_CONFIG_HOME"):
+        monkeypatch.setenv(key, str(tmp_path / key.lower()))
+    app = qt_app
+    window = MainWindow(Path(__file__).resolve().parents[1] / "CALD3", index_path=index_path)
+    window.show()
+    wait_until(app, lambda: window.ready)
+    window.open_entry("000010061")
+    wait_until(app, lambda: window.current_location is not None)
+    containers = (QAbstractScrollArea, QWebEngineView, QSplitter, QSplitterHandle, QScrollBar, QTabWidget,
+                  QStackedWidget, QGroupBox)
+
+    def stretched(dialog):
+        dialog.resize(1000, 1300)
+        dialog.show()
+        deadline = time.monotonic() + .5
+        while time.monotonic() < deadline:
+            app.processEvents()
+        line = dialog.fontMetrics().height()
+        found = []
+        for child in dialog.findChildren(QWidget):
+            if not child.isVisible() or child.window() is not dialog or isinstance(child, containers):
+                continue
+            if type(child) is QWidget:  # plain containers and the web view's render widget
+                continue
+            hint = max(child.sizeHint().height(), child.minimumSizeHint().height())
+            if child.height() > max(3 * line, 2 * hint + line):
+                found.append(f"{type(child).__name__} {child.accessibleName()!r} {child.height()}px")
+        dialog.close()
+        return found
+
+    exercises = ExercisesDialog(window)
+    exercises.open_exercise(0, page=0)
+    dialogs = {
+        "study": StudyDialog(window, 0, 0), "exercises": exercises,
+        "smart": DiscoveryDialog(window, code="KJA"), "advanced": DiscoveryDialog(window, advanced=True),
+        "lists": ListsDialog(window), "notes": NotesDialog(window, "000010061"),
+        "preferences": PreferencesDialog(window), "help": HelpWindow(window), "pictures": PicturesDialog(window),
+        "pronunciation": PronunciationDialog(window.audio, "abandon", None, None, window),
+    }
+    problems = {name: found for name, dialog in dialogs.items() if (found := stretched(dialog))}
+    assert problems == {}
+    window.close()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)

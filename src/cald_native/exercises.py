@@ -13,7 +13,7 @@ import re
 
 from PySide6.QtCore import QTimer, Qt, QUrl
 from PySide6.QtGui import QPainter, QColor
-from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QPushButton, QSplitter, QTreeWidget,
+from PySide6.QtWidgets import (QDialog, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSplitter, QTreeWidget,
     QTreeWidgetItem, QVBoxLayout, QWidget)
 
 from .corpus import clean_path
@@ -123,7 +123,7 @@ class ScoreBar(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.values = (0, 0, 1)
-        self.setMinimumHeight(10)
+        self.setFixedHeight(10)
         self.setAccessibleName("Score")
 
     def set_values(self, correct, wrong, unanswered):
@@ -183,11 +183,13 @@ class ExercisesDialog(QDialog):
         right = QWidget()
         right_layout = QVBoxLayout(right)
         right_layout.setContentsMargins(0, 0, 0, 0)
-        right_layout.addWidget(self.view)
+        # The exercise page takes all spare height.
+        right_layout.addWidget(self.view, 1)
         self.score = ScoreBar()
         right_layout.addWidget(self.score)
         self.answer = QLabel("[0 answered]")
         self.answer.setAccessibleName("Answers")
+        self.answer.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
         right_layout.addWidget(self.answer)
         controls = QHBoxLayout()
         self.more_button = QPushButton("More")
@@ -216,7 +218,7 @@ class ExercisesDialog(QDialog):
         splitter.addWidget(self.tree)
         splitter.addWidget(right)
         splitter.setSizes([300, 800])
-        layout.addWidget(splitter)
+        layout.addWidget(splitter, 1)
         # The page queues score changes and feedback sounds; read them here.
         self.poller = QTimer(self)
         self.poller.setInterval(200)

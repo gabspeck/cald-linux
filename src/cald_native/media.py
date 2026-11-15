@@ -205,6 +205,7 @@ class PronunciationDialog(QDialog):
         close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close | QDialogButtonBox.StandardButton.Help)
         close.rejected.connect(self.reject)
         close.helpRequested.connect(self.show_help)
+        layout.addStretch()
         layout.addWidget(close)
         self.update_buttons(False)
 
