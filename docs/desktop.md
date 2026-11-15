@@ -36,7 +36,11 @@ geometry after a restart.
 ## Looking up text from other applications
 
 The original QUICKfind captured the word under the mouse in other Windows
-programs through a system hook. The native port offers three routes:
+programs through a system hook. The native port does not: Wayland gives a
+window no access to text selected in other applications unless it has focus,
+and an X11-only selection monitor would cover only some sessions, so automatic
+capture was dropped (a scope exception approved on 2026-11-15). The application
+reads other applications' text only from the clipboard, when asked. Two routes:
 
 1. **Look up clipboard** (Tools menu, Ctrl+Shift+V): copy a word anywhere, switch
    to CALD3 and look it up. Whitespace is collapsed and surrounding quotes and
@@ -61,20 +65,13 @@ programs through a system hook. The native port offers three routes:
    `cald-native --clipboard --quickfind`; KDE System Settings → Shortcuts →
    Custom Shortcuts; Hyprland `bind = SUPER, D, exec, cald-native --clipboard --quickfind`;
    Sway `bindsym $mod+d exec cald-native --clipboard --quickfind`.
-3. **Automatic lookup of selected text** (opt-in, Preferences): while QUICKfind or
-   SUPERwrite is open, selecting text in another application looks it up,
-   through the desktop's primary selection. CALD3 ignores selections it owns,
-   so selecting text in the dictionary does not trigger a lookup, and repeats
-   of the same text are looked up once. The lookup updates the compact window
-   without taking focus. Preferences states whether the current session
-   supports it; the X11 and Wayland behaviour is described below.
 
 `tests/test_activation.py` checks the message format, the launcher forwarding to
-a running instance from a separate process, text normalization, and the
-capture monitor (own selections, repeats, compact-mode gating).
+a running instance from a separate process, text normalization, and that no
+module reads or watches the primary selection.
 `tests/test_gui_integration.py::test_activation_and_clipboard_lookup_paths`
-checks forwarded lookups before and after loading, clipboard lookups, empty and
-oversized text, and captured lookups.
+checks forwarded lookups before and after loading, clipboard lookups, and empty
+and oversized text.
 
 ## Copy and print
 

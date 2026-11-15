@@ -283,6 +283,26 @@ def test_more_help_lookup_and_print(exercises, qt_app, tmp_path, monkeypatch):
 
 
 @GUI
+def test_dropped_interaction_types_are_reported_not_built(exercises, qt_app):
+    # Click, dictation, anagram, drag-and-drop and hint logics are out of scope:
+    # no supplied page uses them. A page that did would be reported.
+    d = exercises.open_page(lambda e: e.path == "gram/adjadv.txt/e00.html")
+    before = d.js("Exercise.aQuestions.length")
+    dropped = ["clickQuestion", "wordDictationQuestion", "sentenceDictationQuestion", "anagramQuestion",
+               "dragDropInQuestion", "singleDropDonor", "endlessDropDonor", "hint"]
+    del d.view.content_page.console[:]
+    d.js(f"""(()=>{{for (const logic of {dropped!r}) {{const n=document.createElement('span'); n.setAttribute('logic', logic);
+        document.body.appendChild(n); Exercise.visit(n, logic, document);}} return true;}})()""")
+    wait_until(qt_app, lambda: len(d.view.content_page.console) >= len(dropped))
+    assert d.js("Exercise.aQuestions.length") == before and d.js("Exercise.aDragDonors.length") == 0
+    warnings = [message for level, message, _, _ in d.view.content_page.console if level >= 1]
+    assert warnings == [f"exercise: unsupported interaction type {logic}" for logic in dropped]
+    # The supported types still build questions through the same lookup.
+    d.js("(()=>{const n=document.querySelector('[logic=selectBoxQuestion]').cloneNode(true); document.body.appendChild(n); Exercise.visit(n, 'selectBoxQuestion', document); return true;})()")
+    assert d.js("Exercise.aQuestions.length") == before + 1
+
+
+@GUI
 def test_every_reachable_exercise_page_runs_without_unsupported_script(exercises, qt_app):
     from PySide6.QtCore import QUrl
     from cald_native.exercises import exercise_url

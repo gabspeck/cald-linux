@@ -21,11 +21,15 @@ The application SHALL expose all bundled grammar, vocabulary, picture, FCE, CAE,
 - **THEN** its actual interactive content opens with all referenced resources, rather than a placeholder or static screenshot
 
 ### Requirement: Preserve exercise interaction families
-The application SHALL support the source's single-choice, multiple-choice, clickable-answer, text-entry, sentence-dictation, select-box, drag-and-drop, and anagram interaction families, including their supplied accepted answers and hints.
+The application SHALL support the interaction families used by the supplied exercise pages (single-choice, multiple-choice, select-box, text-entry, and picture word matching), including their supplied accepted answers. The original engine's click, word and sentence dictation, anagram, drag-and-drop, and hint types are out of scope because no supplied page uses them; the application MUST report a page that uses one rather than silently ignore it.
 
 #### Scenario: Evaluate each interaction family
 - **WHEN** the user enters a known correct and a known incorrect response in an exercise from each source interaction family
 - **THEN** feedback and scoring follow the supplied answer rules, including source-supported alternate answers
+
+#### Scenario: Unsupported interaction type
+- **WHEN** an exercise page uses an interaction type outside the supported families
+- **THEN** the application reports the unsupported type and does not present it as a working question
 
 ### Requirement: Exercise commands and learning links
 The application SHALL preserve Check Answers, Show Answers, Clear, Show Me, More, Help, and print actions wherever offered by the source, along with lookup of selected exercise text.

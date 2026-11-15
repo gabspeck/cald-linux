@@ -84,8 +84,6 @@ def apply_preferences(window):
         return
     factor = TEXT_SIZES.get(window.store.get("text_size", "Medium"), 1.0)
     apply_view_preferences(window.store, window.view, getattr(window, "mode", "main"))
-    if hasattr(window, "capture"):
-        window.capture.set_wanted(window.store.get("automatic_lookup", False))
     # Scale the native word and result lists with the entry text.
     for name in ("word_view", "result_view"):
         widget = getattr(window, name, None)
@@ -130,17 +128,6 @@ class PreferencesDialog(QDialog):
         form.addRow("Play pronunciation automatically", self.sound)
         form.addRow("Appearance", self.theme)
         layout.addLayout(form)
-        from .capture import capabilities
-        from PySide6.QtWidgets import QLabel
-        support = capabilities()
-        self.automatic = QCheckBox("In QUICKfind and SUPERwrite, look up text selected in other applications")
-        self.automatic.setChecked(window.store.get("automatic_lookup", False))
-        self.automatic.setEnabled(support["automatic"])
-        layout.addWidget(self.automatic)
-        note = QLabel(support["summary"])
-        note.setWordWrap(True)
-        note.setAccessibleName("Automatic lookup availability")
-        layout.addWidget(note)
         self.checks = {}
         for key, (label, _) in VISIBILITY.items():
             control = QCheckBox(label)
@@ -159,7 +146,6 @@ class PreferencesDialog(QDialog):
         store.set("text_size", self.size.currentText())
         store.set("autoplay", self.sound.currentText())
         store.set("theme", self.theme.currentText())
-        store.set("automatic_lookup", self.automatic.isChecked())
         for key, control in self.checks.items():
             store.set("display_" + key, control.isChecked())
         apply_preferences(self.window)

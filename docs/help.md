@@ -8,8 +8,8 @@ The original Help popup loaded the RoboHelp WebHelp centre from `help.skn`
   topics in 16 books, in their original order.
 - A **CALD3 on Linux** book adds pages the Windows help could not have: CALD3
   on Linux (corpus selection, data locations, first start), Keyboard shortcuts,
-  Looking up words from other applications (clipboard, desktop shortcuts,
-  automatic lookup and its Wayland limits), Pronunciation practice, and Solving
+  Looking up words from other applications (clipboard and desktop shortcuts),
+  Pronunciation practice, and Solving
   problems (missing or damaged collections, rebuilding the index, audio,
   backups of personal data).
 - Topics are rendered without the RoboHelp scripts. Links between topics stay

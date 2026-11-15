@@ -16,8 +16,8 @@
   "evidence": "Compact result list. tests/test_catalogs_discovery.py; docs/discovery.md"
  },
  "00668245b8e01729": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "00824e2caf050fcd": {
   "status": "verified",
@@ -132,8 +132,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "057a963dc5f36e8e": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "059debfda1058622": {
   "status": "verified",
@@ -216,8 +216,8 @@
   "evidence": "output.py (newSkin). tests/test_output.py; docs/desktop.md"
  },
  "08ef3f5f3d9fcaa7": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "090c838b5d727c48": {
   "status": "verified",
@@ -560,8 +560,8 @@
   "evidence": "Offered in the advanced search form with its original token. tests/test_catalogs_discovery.py::test_advanced_search_form_matches_source_filters_and_combines_them; docs/discovery.md"
  },
  "17ec1480312d4d8c": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "17ed802dd88572a7": {
   "status": "verified",
@@ -1000,8 +1000,8 @@
   "evidence": "Postings intersection with GUID/display de-duplication. tests/test_catalogs_discovery.py::test_advanced_search_form_matches_source_filters_and_combines_them; docs/discovery.md"
  },
  "2d56685d8e72a32e": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "2d5fb22e6642fee5": {
   "status": "verified",
@@ -1164,8 +1164,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "34154731361df620": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "34214f6c2097c017": {
   "status": "verified",
@@ -1230,6 +1230,10 @@
  "37a10c5662be0c47": {
   "status": "verified",
   "evidence": "Toolbar Copy menu. tests/test_output.py; docs/desktop.md"
+ },
+ "37cd8e5491d0763c": {
+  "status": "excluded",
+  "evidence": "Dropped: part of automatic capture of text in other applications (the Windows QuickFind hook), scope exception approved by the user on 2026-11-15. Lookups from other applications go through the clipboard on explicit user action. tests/test_activation.py::test_nothing_reads_other_applications_selections; docs/desktop.md"
  },
  "38254ad4dd9ad93f": {
   "status": "verified",
@@ -1436,12 +1440,12 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "43cc0953db308088": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "447b3ef6b5a65105": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "44cb870d24f6a7b3": {
   "status": "verified",
@@ -1512,8 +1516,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "48c02c1be7b9b5d5": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "4940a11717406577": {
   "status": "verified",
@@ -2015,6 +2019,10 @@
   "status": "verified",
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
+ "637eb144ceb0c6da": {
+  "status": "excluded",
+  "evidence": "Dropped: part of automatic capture of text in other applications (the Windows QuickFind hook), scope exception approved by the user on 2026-11-15. Lookups from other applications go through the clipboard on explicit user action. tests/test_activation.py::test_nothing_reads_other_applications_selections; docs/desktop.md"
+ },
  "63c085c2430eef95": {
   "status": "verified",
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
@@ -2184,8 +2192,8 @@
   "evidence": "Offered in the advanced search form with its original token. tests/test_catalogs_discovery.py::test_advanced_search_form_matches_source_filters_and_combines_them; docs/discovery.md"
  },
  "6d7c21c98b4e9475": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "6d96b26d57351235": {
   "status": "verified",
@@ -2468,8 +2476,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "7b43d403f61ac2d9": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "7b7d1f16bb546a0e": {
   "status": "verified",
@@ -2680,8 +2688,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "88bc41519f76f9d8": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "88c7609892e9c47e": {
   "status": "verified",
@@ -2812,8 +2820,8 @@
   "evidence": "Selecting a topic opens its PDF. tests/test_study_preferences.py; docs/learning.md"
  },
  "8f43b7bd8ce616ae": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "900c22009065ebfc": {
   "status": "verified",
@@ -2908,8 +2916,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "950797179057f179": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "9556a23628378188": {
   "status": "verified",
@@ -2964,8 +2972,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "978ec66fbdc7c215": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "9796f3bead84f312": {
   "status": "verified",
@@ -3120,8 +3128,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "9e2f32c99e20a853": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "9e51fcbc3e373a42": {
   "status": "verified",
@@ -3200,8 +3208,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "a0f3aa80c6ff2474": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "a18b3b6c2602aa00": {
   "status": "verified",
@@ -3292,8 +3300,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "a592dde0eb519895": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "a603bf005a8a422c": {
   "status": "verified",
@@ -3504,8 +3512,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "ae7b1281ac8c7610": {
-  "status": "partial",
-  "evidence": "Tools > QUICKfind switches mode (tests/test_gui_integration.py::test_quickfind_and_superwrite_modes; docs/desktop.md). Its cross-application capture listener is tasks 9.3/9.4."
+  "status": "verified",
+  "evidence": "Tools > QUICKfind switches mode (tests/test_gui_integration.py::test_quickfind_and_superwrite_modes; docs/desktop.md). Its capture listener (funcCall=Listener) is dropped, scope exception approved by the user on 2026-11-15."
  },
  "ae8a5e59da891f62": {
   "status": "verified",
@@ -3688,8 +3696,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "b73d74c9306187ae": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "b848eac799133cf9": {
   "status": "verified",
@@ -3952,8 +3960,8 @@
   "evidence": "Offered in the advanced search form with its original token. tests/test_catalogs_discovery.py::test_advanced_search_form_matches_source_filters_and_combines_them; docs/discovery.md"
  },
  "c71ffc588deb6917": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "c7761edf1f5dd9c3": {
   "status": "verified",
@@ -4092,8 +4100,8 @@
   "evidence": "Offered in the advanced search form with its original token. tests/test_catalogs_discovery.py::test_advanced_search_form_matches_source_filters_and_combines_them; docs/discovery.md"
  },
  "cc3a4d06b097ea2d": {
-  "status": "partial",
-  "evidence": "CaptureMonitor: opt-in primary-selection lookup in compact modes, ignoring own selections (tests/test_activation.py). Verification in named X11 and Wayland sessions is tasks 9.3/9.4. docs/desktop.md"
+  "status": "excluded",
+  "evidence": "The binding toggled word capture in other applications through the QuickFind hook, which is dropped (scope exception approved by the user on 2026-11-15). Its stay-on-top part is kept: compact modes request it (tests/test_gui_integration.py::test_quickfind_and_superwrite_modes). tests/test_activation.py::test_nothing_reads_other_applications_selections; docs/desktop.md"
  },
  "cc8d76186ed7e6d2": {
   "status": "verified",
@@ -4424,12 +4432,16 @@
   "evidence": "Catalog entry from exercises_menu.xul; its pages load without script errors. tests/test_exercises.py; docs/learning.md"
  },
  "dc3ad684d57cca41": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  },
  "dd07f4827ad6a82e": {
   "status": "verified",
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
+ },
+ "dd5031500c63d307": {
+  "status": "excluded",
+  "evidence": "Dropped: part of automatic capture of text in other applications (the Windows QuickFind hook), scope exception approved by the user on 2026-11-15. Lookups from other applications go through the clipboard on explicit user action. tests/test_activation.py::test_nothing_reads_other_applications_selections; docs/desktop.md"
  },
  "de09a8abd6402f50": {
   "status": "verified",
@@ -5016,7 +5028,7 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "ffd4536dea49da44": {
-  "status": "partial",
-  "evidence": "The original engine code runs unchanged, but no supplied exercise uses this question type or helper, so it has no source fixture. Scope decision pending. tests/test_exercises.py; docs/learning.md"
+  "status": "excluded",
+  "evidence": "Dropped: part of the click, dictation, anagram, drag-and-drop or hint types, which no supplied exercise page uses; scope exception approved by the user on 2026-11-15. A page using one is reported instead of half-working. tests/test_exercises.py::test_dropped_interaction_types_are_reported_not_built; docs/learning.md"
  }
 }

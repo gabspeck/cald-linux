@@ -86,9 +86,6 @@ class MainWindow(QMainWindow):
         self.audio = Audio(self.corpus, self.paths.cache, self)
         self.audio.error.connect(self.statusBar().showMessage)
         self.audio.playing.connect(self.mark_playing)
-        from .capture import CaptureMonitor
-        self.capture = CaptureMonitor(self)
-        self.capture.captured.connect(self.captured_lookup)
         self.references = []
         self.reference_ancestors = []
         self.entry_ids = frozenset()
@@ -724,12 +721,10 @@ class MainWindow(QMainWindow):
         if visible:
             self.show()
         self.apply_preferences()
-        if hasattr(self, "capture"):
-            self.capture.set_enabled(compact)
         self.search_box.setFocus()
 
     def receive_activation(self, message):
-        """A lookup from the launcher, a desktop shortcut or automatic capture."""
+        """A lookup from the launcher or a desktop shortcut."""
         if message.get("quick"):
             self.switch_mode("quick")
         self.showNormal()
@@ -785,13 +780,6 @@ class MainWindow(QMainWindow):
             f'<tr><td><b style="color:{colour}">{name}</b></td><td>=</td><td>{meaning}</td></tr>' for name, colour, meaning in rows) + "</table>"
         from .resources_dialog import HtmlDialog
         HtmlDialog(self, "Colour key", document(body, title="Colour key")).show()
-
-    def captured_lookup(self, text):
-        # Automatic capture updates the compact window without taking focus
-        # from the application the text was selected in.
-        if self.ready and self.mode != "main":
-            self.search_box.setText(text)
-            self.search()
 
     def selection_lookup(self):
         text = self.view.selectedText().strip()

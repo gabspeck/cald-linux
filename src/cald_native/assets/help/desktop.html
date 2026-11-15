@@ -1,6 +1,7 @@
 <h1>Looking up words from other applications</h1>
 <p>The original QUICKfind looked up the word under the mouse in other Windows
-programs. On Linux there are three ways to do this.</p>
+programs. Linux desktops do not let one program read what you point at or
+select in another, so on Linux you copy the word first.</p>
 <h2>Copy, then look up</h2>
 <p>Copy a word in any application, switch to CALD3 and choose
 <b>Tools → Look up clipboard</b> (Ctrl+Shift+V). This works everywhere.</p>
@@ -16,12 +17,5 @@ looks up a given word.</p>
 <li>Hyprland: <code>bind = SUPER, D, exec, cald-native --clipboard --quickfind</code></li>
 <li>Sway or i3: <code>bindsym $mod+d exec cald-native --clipboard --quickfind</code></li>
 </ul>
-<h2>Automatic lookup of selected text</h2>
-<p>In an X11 session, turn on <b>Preferences → In QUICKfind and SUPERwrite, look up
-text selected in other applications</b>. While a compact window is open,
-selecting a word in another program looks it up. Text you select inside CALD3 is
-ignored.</p>
-<p>Wayland sessions do not let a window read what you select in other programs
-unless it has the keyboard focus, so automatic lookup is not available there;
-the preferences window says so. Use the keyboard shortcut instead. Some Wayland
-desktops also ignore the request to keep QUICKfind above other windows.</p>
+<p>Some Wayland desktops ignore the request to keep QUICKfind above other
+windows.</p>

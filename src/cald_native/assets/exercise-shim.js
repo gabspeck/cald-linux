@@ -18,28 +18,24 @@
 
   if (isTop) {
     if (typeof CExercise === 'function') {
+      // The question types the supplied pages use. The engine's click, word
+      // and sentence dictation, anagram and drag-and-drop types, and its hint
+      // and drag donor logics, are not supported: no supplied page uses them.
+      const SUPPORTED = new Set(['radioQuestion', 'multiQuestion', 'typeInQuestion', 'selectBoxQuestion']);
+      const DROPPED = new Set(['singleDropDonor', 'endlessDropDonor', 'hint']);
       // CExercise.prototype.visit, with a name lookup instead of eval().
       CExercise.prototype.visit = function (nRoot, sLogic, oDoc) {
-        switch ('' + sLogic) {
-          case 'singleDropDonor':
-            this.aDragDonors.push(new CDragDonorSingle(nRoot, this, oDoc));
-            break;
-          case 'endlessDropDonor':
-            this.aDragDonors.push(new CDragDonorEndless(nRoot, this, oDoc));
-            break;
-          case 'hint':
-            CreateSimpleEventHandler(nRoot, this, oDoc, [['onMouseDown',
-              function (oObj, nNode, eEvent, oOwnerObj, oHintDoc) { createHint(eEvent, nNode, oHintDoc); }]]);
-            // Falls through, as in the original.
-          default: {
-            const name = CExercise.translation[sLogic];
-            if (!name || typeof window[name] !== 'function') break;
-            const question = new window[name]();
-            this.aQuestions.push(question);
-            return question.init(nRoot, this, oDoc);
-          }
+        const logic = '' + sLogic;
+        const name = CExercise.translation[logic];
+        if (DROPPED.has(logic) || (name && !SUPPORTED.has(logic))) {
+          // Reported (and failed by the exercise-wide test), never half-working.
+          console.warn('exercise: unsupported interaction type ' + logic);
+          return this;
         }
-        return this;
+        if (!name || typeof window[name] !== 'function') return this;
+        const question = new window[name]();
+        this.aQuestions.push(question);
+        return question.init(nRoot, this, oDoc);
       };
     }
 

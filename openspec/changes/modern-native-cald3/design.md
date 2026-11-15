@@ -18,7 +18,7 @@ Observed inputs:
 
 **Goals:** Keep original corpus identity and cross-links, isolate platform dependencies, reuse source content without retaining the obsolete runtime, and make feature completeness auditable. Support a read-only corpus and a responsive desktop during cold indexing.
 
-**Non-Goals:** Reproducing the old skin pixel for pixel, modifying original data, Windows/macOS ports, cloud synchronization, replacing Cambridge content with online definitions, or claiming a platform fallback is identical to automatic capture. These boundaries do not exclude any original user-facing dictionary or learning feature.
+**Non-Goals:** Reproducing the old skin pixel for pixel, modifying original data, Windows/macOS ports, cloud synchronization, replacing Cambridge content with online definitions, or automatic capture of text in other applications (an approved scope exception). These boundaries do not exclude any original user-facing dictionary or learning feature.
 
 ## Decisions
 
@@ -28,7 +28,7 @@ Use Python with Qt Widgets for the native shell, Qt WebEngine for entry/exercise
 
 This combines direct standard-library binary parsing, zlib, and SQLite with one UI toolkit. GTK/WebKit is viable but would require separate PDF and media integration. C++/Qt adds build complexity without an established native codebase to reuse. A browser-only shell would not implement the agreed native controls.
 
-Layout at the repository root: the `src/cald_native/` package (one module per area: corpus, lookup, content, window, media, storage, capture, …) with its assets, `tests/`, `docs/`, `pyproject.toml`, and desktop assets. `CALD3/` contains only the original distribution and is ignored by version control, since the corpus is proprietary and supplied locally.
+Layout at the repository root: the `src/cald_native/` package (one module per area: corpus, lookup, content, window, media, storage, activation, …) with its assets, `tests/`, `docs/`, `pyproject.toml`, and desktop assets. `CALD3/` contains only the original distribution and is ignored by version control, since the corpus is proprietary and supplied locally.
 
 ```text
 Original CALD3 tables and JAR assets (read only)
@@ -68,7 +68,7 @@ Translate source XML into modern semantic HTML while preserving all meaningful n
 
 Serve resources with a dedicated Qt WebEngine URL handler rather than an HTTP server or unrestricted `file://` access. Use an isolated profile, request interception, a restrictive content policy, and a small validated bridge for entry lookup, audio, picture links, and native actions. Reject arbitrary file access, shell execution, and unsolicited network requests. Theme adapted HTML alongside native controls and provide predictable focus transitions and keyboard links.
 
-Retain exercise HTML, prompts, supplied answers, styles, and useful logic, adapting browser APIs and event handling in an application-owned compatibility layer. Replace XPCOM and obsolete drag handlers; verify radio, multi-choice, click, type-in, dictation, select-box, drag/drop, and anagram behavior individually. A static rendering is insufficient. Scope JavaScript to exercise views; only adapted application scripts are allowed. Open PDF bytes in Qt PDF and translate supplied dictionary references through application navigation. Keep copy/print rendering separate from interactive controls.
+Retain exercise HTML, prompts, supplied answers, styles, and useful logic, adapting browser APIs and event handling in an application-owned compatibility layer. Replace XPCOM handlers; verify radio, multi-choice, select-box, type-in, and picture word-matching behavior individually. The engine's click, dictation, anagram, drag-and-drop, and hint types are not ported because no supplied page uses them; a page that uses one is reported. A static rendering is insufficient. Scope JavaScript to exercise views; only adapted application scripts are allowed. Open PDF bytes in Qt PDF and translate supplied dictionary references through application navigation. Keep copy/print rendering separate from interactive controls.
 
 ### 5. Shared services across native views
 
@@ -78,9 +78,9 @@ Native media services own playback and recording state, stop overlapping playbac
 
 ### 6. Desktop integration is capability driven
 
-Provide a command-line/desktop activation entry point for text lookup and an explicit clipboard action on every session. On X11, use supported selection and shortcut interfaces and test actual cross-application capture. Qt documents [X11 selection separately from the clipboard](https://doc.qt.io/qt-6/qclipboard.html). On Wayland, prefer the [GlobalShortcuts portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.GlobalShortcuts.html) when the session implements it; a shortcut does not itself grant access to text in another application. Probe actual capabilities and compositor-approved integrations rather than equating session type with successful capture.
+Provide a command-line/desktop activation entry point for text lookup and an explicit clipboard action on every session. Where the session implements the [GlobalShortcuts portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.GlobalShortcuts.html), register a lookup shortcut through it; otherwise document binding the launcher command in the desktop's settings. A shortcut does not grant access to text in another application, so lookup reads the clipboard after the user copies.
 
-Keep automatic capture opt-in, ignore the application's own selection feedback, and expose unavailable capabilities in plain language. Include copy-then-lookup fallback and documented desktop shortcut activation. No unrestricted keylogger or silent screenshot/OCR substitute. If automatic capture cannot be reproduced on a target session, record that source behavior as unresolved; full parity cannot be declared without a working adapter or a user-approved scope exception.
+Automatic capture (the original's Windows hook) is not carried over: the X11 primary selection would cover X11 sessions only, and Wayland gives unfocused windows no access to other applications' selections. This is an approved scope exception. No keylogger or screenshot/OCR substitute.
 
 ### 7. Verify parity against source behavior, not screen presence
 
@@ -101,7 +101,7 @@ relationships are added.
 - Binary paging and file-boundary conventions are only partly verified -> Complete bounded-reader fixtures across every field width and collection before relying on counts or offsets.
 - Legacy XBL transformations and source search-engine semantics are not portable directly -> Build explicit adapters and source-derived fixtures; unresolved behaviors stay on the parity ledger.
 - Native controls plus embedded rendering increase dependencies and focus complexity -> Pin and smoke-test the complete Qt deployment, including WebEngine helpers, PDF, media, and keyboard traversal.
-- Arbitrary cross-application text capture varies by session -> Capability probes and documented fallback retain lookup utility; unsupported automation remains a parity blocker.
+- Cross-application text capture is not portable across Linux sessions -> Dropped as an approved scope exception; lookup reads the clipboard on explicit user action.
 - Complete decompression does not prove every PDF, nested help archive, picture hotspot, or exercise works -> Scan references and validate each content family, with catalog-wide coverage reports.
 - Proprietary content is already supplied locally -> Package application code separately and reference the user's corpus, preserving attribution and avoiding embedding the corpus into install artifacts.
 

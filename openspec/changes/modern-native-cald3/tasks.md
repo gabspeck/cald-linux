@@ -54,17 +54,17 @@
 
 - [x] 8.1 Implement the complete study-topic catalog and integrated PDF navigation, zoom, print, and dictionary links; verify every document resolves and representative multi-page documents render and navigate, and document study controls.
 - [x] 8.2 Implement the full source exercise menu and resource loading, covering grammar, vocabulary, pictures, FCE, CAE, CPE, IELTS, and both BEC levels; verify each menu leaf resolves its actual content/media and document catalog coverage.
-- [ ] 8.3 Port single-choice, multiple-choice, clickable-answer, and select-box interactions; verify correct/incorrect answers, supplied alternate answers, and scoring against source-derived fixtures for each family.
-- [ ] 8.4 Port text-entry, sentence-dictation, and anagram interactions; verify normalization, supplied answers/hints, keyboard behavior, and scoring with representative fixtures for every family.
-- [ ] 8.5 Port drag-and-drop interactions with a keyboard-operable equivalent; verify valid/invalid placements, answer evaluation, and reset in representative picture and text exercises.
+- [x] 8.3 Port single-choice, multiple-choice, and select-box interactions; verify correct/incorrect answers, supplied alternate answers where present, and scoring against source-derived fixtures for each family.
+- [x] 8.4 Port text-entry interactions; verify normalization, supplied alternate answers, keyboard behavior, and scoring with source-derived fixtures.
+- [x] 8.5 Drop the engine's click, word/sentence dictation, anagram, drag-and-drop, and hint types, which no supplied page uses; verify every supplied page uses only supported families, a page using a dropped type is reported instead of silently ignored, and the dropped types are recorded as an approved scope exception in the parity inventory.
 - [x] 8.6 Implement Check Answers, Show Answers, Clear, Show Me, More, Help, learning lookup links, and exercise print variants; verify reveal/reset/continuation cycles and run an exercise-wide unsupported-script/interaction report, and document exercise controls.
 
 ## 9. Desktop modes, copying, and printing
 
 - [x] 9.1 Implement QUICKfind and SUPERwrite using shared lookup services and independent saved geometry; verify source mode actions, query preservation, main-window restoration, and document both modes.
 - [x] 9.2 Implement explicit clipboard lookup and text-lookup activation through the launcher; verify copied words, empty/invalid input, existing-instance activation, and ignored self-generated selection feedback, and document activation commands.
-- [ ] 9.3 Implement X11 selection/automatic-capture and shortcut adapters using available desktop interfaces; verify lookup from another application in a named X11 session and record exact supported capture gestures and limitations in the parity inventory.
-- [ ] 9.4 Implement Wayland capability detection, portal shortcut activation, and available compositor-approved capture adapters; verify a named Wayland session, missing/denied portal behavior, and copy-then-lookup fallback, and document unresolved automation as a parity blocker rather than marking it complete.
+- [x] 9.3 Remove automatic selection capture (an approved scope exception: the original Windows hook has no portable Linux equivalent); verify no code reads other applications' text without an explicit user action, the automatic lookup preference and its help and documentation are gone, and the parity inventory records the exception.
+- [ ] 9.4 Implement global shortcut activation through the GlobalShortcuts portal where available, falling back to documented launcher bindings; verify in a named Wayland session the portal shortcut, missing and denied portal behavior, and copy-then-lookup through the shortcut.
 - [x] 9.5 Implement scope-aware clipboard formatting and print/preview for selections, entries, result sets, thesaurus, advanced search, lists, pictures, studies, and exercises wherever offered by the source; verify selection boundaries, full-result/list scopes, readable output, attribution, and print cancellation, and document scope choices.
 
 ## 10. Help, installation, and integrated acceptance

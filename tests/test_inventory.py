@@ -24,3 +24,14 @@ def test_original_controls_and_preferences_have_inventory_entries():
 def test_checked_in_inventory_is_reproducible():
     expected = markdown(scan(CORPUS), load_evidence(CORPUS.parent / "docs/parity-evidence.json"))
     assert (CORPUS.parent / "docs/feature-parity.md").read_text() == expected
+
+
+def test_excluded_rows_must_name_their_approval(tmp_path):
+    import json
+    import pytest
+    path = tmp_path / "evidence.json"
+    path.write_text(json.dumps({"x": {"status": "excluded", "evidence": "Not needed."}}))
+    with pytest.raises(ValueError, match="approval"):
+        load_evidence(path)
+    path.write_text(json.dumps({"x": {"status": "excluded", "evidence": "Scope exception approved by the user."}}))
+    assert load_evidence(path)["x"]["status"] == "excluded"

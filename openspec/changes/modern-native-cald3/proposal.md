@@ -8,8 +8,8 @@ CALD3 contains a complete offline dictionary and learning suite, but its executa
 
 - Add a native Linux application at the repository root, leaving `CALD3/` as the unchanged original Windows distribution and data. Use native controls with embedded rendering for rich entries and exercises, and an integrated PDF viewer for study pages, as agreed during exploration.
 - Read the supplied SKN tables, compressed content, XML, MP3s, pictures, PDFs, and support resources without Windows DLLs or Wine; build a disposable local search index.
-- Preserve dictionary browsing/search, spelling assistance, SMART thesaurus, advanced filters, linked entry supplements, pronunciation playback and recording, pictures, study pages, and all exercise families.
-- Preserve notes, vocabulary lists, history, preferences, copy/print actions, help, QUICKfind, and SUPERwrite. Provide explicit desktop capability detection and user-invoked lookup where cross-application automation is unavailable.
+- Preserve dictionary browsing/search, spelling assistance, SMART thesaurus, advanced filters, linked entry supplements, pronunciation playback and recording, pictures, study pages, and every exercise interaction family the supplied exercises use.
+- Preserve notes, vocabulary lists, history, preferences, copy/print actions, help, QUICKfind, and SUPERwrite. Look up text from other applications through the clipboard on explicit user action (in the application, through the launcher, or a desktop shortcut); automatic capture of text selected in other applications is not carried over.
 - Deliver a modern keyboard-accessible interface, offline operation, installation instructions, and a source-to-port feature parity inventory. Full completion requires every inventory item to have implementation and verification evidence; unavailable desktop automation must remain an explicit limitation rather than be counted as exact parity.
 
 ## Capabilities
@@ -20,7 +20,7 @@ CALD3 contains a complete offline dictionary and learning suite, but its executa
 - `dictionary-lookup`: Browsing, search, spelling suggestions, entry rendering, supplements, and navigation.
 - `lexical-discovery`: SMART thesaurus, advanced search, and interactive picture dictionary.
 - `pronunciation-practice`: UK/US playback, autoplay, and microphone recording/comparison.
-- `learning-content`: Study PDFs and every bundled interactive exercise family.
+- `learning-content`: Study PDFs and the interactive exercise families used by the supplied exercises.
 - `personal-library`: Persistent lists, annotations, history, preferences, and supported legacy data migration.
 - `desktop-integration`: QUICKfind, SUPERwrite, cross-application lookup, copying, and printing.
 - `native-application`: Native shell, accessibility, offline lifecycle, help, packaging, and parity acceptance.

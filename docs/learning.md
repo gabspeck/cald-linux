@@ -93,8 +93,12 @@ choice (4). Type-in answers ignore case and leading or trailing spaces and
 punctuation, and accept the supplied alternatives (`correct2`, `correct3`, …;
 26 inputs have them).
 
-The engine also contains click, word and sentence dictation, anagram and
-drag-and-drop question types, but no supplied page uses them.
+The engine also contains click, word and sentence dictation, anagram,
+drag-and-drop and hint types. No supplied page uses them, so they are not
+supported (a scope exception approved on 2026-11-15): the page adapter builds
+only the five families above, and a page using one of the others logs
+"exercise: unsupported interaction type …", which the exercise-wide test
+treats as a failure. The parity inventory marks their engine code `excluded`.
 
 `tests/test_exercises.py` checks the catalog against the original menu, page
 adaptation, each data-backed family with real pages (right and wrong answers,

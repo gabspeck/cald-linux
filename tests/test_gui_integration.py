@@ -702,13 +702,6 @@ def test_activation_and_clipboard_lookup_paths(index_path, tmp_path, monkeypatch
     QApplication.clipboard().setText("serendipity")
     window.receive_activation({"text": None, "clipboard": True, "quick": False})
     wait_until(app, lambda: window.current_location.query == "serendipity")
-    # Automatic capture only acts in compact modes.
-    window.switch_mode("main")
-    window.captured_lookup("ignored")
-    assert window.search_box.text() == "serendipity"
-    window.switch_mode("quick")
-    window.captured_lookup("abandon")
-    wait_until(app, lambda: window.current_location.query == "abandon")
     window.close()
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 

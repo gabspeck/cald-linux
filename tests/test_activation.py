@@ -51,60 +51,18 @@ def test_lookup_text_normalizes_copied_text():
     assert lookup_text(" ... ") == "" and lookup_text(None) == ""
 
 
-def test_capture_ignores_own_selection_and_repeats(qt_app, monkeypatch):
-    from PySide6.QtCore import QObject, Signal
-    from PySide6.QtGui import QClipboard
-    from cald_native.capture import CaptureMonitor
-
-    class Clipboard(QObject):
-        selectionChanged = Signal()
-        def __init__(self):
-            super().__init__()
-            self.owned, self.value = False, ""
-        def ownsSelection(self):
-            return self.owned
-        def text(self, mode):
-            assert mode == QClipboard.Mode.Selection
-            return self.value
-
-    clipboard = Clipboard()
-    monitor = CaptureMonitor(clipboard=clipboard)
-    monitor.delay.setInterval(0)
-    captured = []
-    monitor.captured.connect(captured.append)
-
-    def select(text, owned=False):
-        clipboard.value, clipboard.owned = text, owned
-        clipboard.selectionChanged.emit()
-        deadline = time.monotonic() + 1
-        while time.monotonic() < deadline:
-            qt_app.processEvents()
-            time.sleep(0.01)
-
-    select("ignored while off")
-    monitor.set_wanted(True)
-    select("still off outside compact modes")
-    monitor.set_enabled(True)
-    select(" serendipity. ")
-    select("serendipity")            # same text again: one lookup
-    select("own text", owned=True)   # selected in CALD3 itself
-    select("x" * 300)                # not a word or short expression
-    select("look up")
-    monitor.set_enabled(False)
-    select("after leaving QUICKfind")
-    assert captured == ["serendipity", "look up"]
+def test_nothing_reads_other_applications_selections():
+    # Automatic capture was dropped: other applications' text is only read
+    # from the clipboard when the user asks for a lookup.
+    from pathlib import Path
+    import cald_native
+    package = Path(cald_native.__file__).parent
+    for path in package.rglob("*.py"):
+        source = path.read_text()
+        for name in ("Mode.Selection", "selectionChanged", "ownsSelection", "supportsSelection"):
+            assert name not in source, f"{path.name} uses {name}"
 
 
-def test_capabilities_describe_the_session(qt_app):
-    from cald_native.capture import capabilities
-    result = capabilities()
-    assert set(result) == {"platform", "session", "selection", "automatic", "summary"}
-    assert result["summary"]
-    # The test platform is offscreen: no automatic capture is claimed.
-    assert result["platform"] == "offscreen" and result["automatic"] is False
-
-
-@pytest.mark.skipif(os.environ.get("CALD_SKIP_IPC") == "1", reason="test environment disallows local sockets")
 def test_launcher_forwards_lookup_to_the_running_instance(tmp_path, qt_app, monkeypatch):
     """`cald-native --lookup … --quickfind` hands the word to the running copy and exits."""
     import subprocess

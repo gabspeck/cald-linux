@@ -20,16 +20,23 @@ The application SHALL provide a compact SUPERwrite writing-companion mode preser
 - **WHEN** the user switches from the dictionary to SUPERwrite and performs a lookup
 - **THEN** the source mode's writing-reference actions remain available and returning to the main window preserves the lookup
 
-### Requirement: Cross-application lookup capabilities
-The application SHALL support source-equivalent cross-application lookup through available desktop interfaces, detect capabilities for the active X11 or Wayland session, and provide explicit clipboard lookup and a configurable user-invoked shortcut where supported. It MUST disclose unavailable automatic text capture and avoid claiming that fallback behavior is exact parity.
+### Requirement: Cross-application lookup
+The application SHALL let the user look up text from other applications by copying it and invoking clipboard lookup, from within the application or through the launcher bound to a desktop shortcut, and SHALL register a global lookup shortcut through the desktop portal where the session provides one.
 
-#### Scenario: Automatic lookup is supported
-- **WHEN** the user enables cross-application lookup in a session with a working adapter and selects source-supported text in another application
-- **THEN** QUICKfind receives the intended word and displays the matching entry
+#### Scenario: Copy then look up
+- **WHEN** the user copies a word in another application and invokes clipboard lookup from the application or a desktop shortcut
+- **THEN** the requested window shows the matching entry without the user typing the word
 
-#### Scenario: Automatic capture is unavailable
-- **WHEN** the current desktop provides no supported automatic text-capture interface
-- **THEN** the application explains that limitation and allows the user to copy text and invoke clipboard lookup without losing access to compact modes
+#### Scenario: Global shortcut unavailable
+- **WHEN** the session provides no global-shortcut portal or the user denies the shortcut request
+- **THEN** the application explains how to bind the launcher command in the desktop's settings, and clipboard lookup keeps working without losing access to compact modes
+
+### Requirement: No automatic text capture
+The application MUST NOT read text from other applications except on an explicit user action. Automatic capture of text selected or pointed at in other applications, which the original performed through a Windows hook, is an approved scope exception.
+
+#### Scenario: Selecting text elsewhere
+- **WHEN** the user selects text in another application while QUICKfind or SUPERwrite is open
+- **THEN** the application performs no lookup until the user invokes clipboard lookup or the lookup shortcut
 
 ### Requirement: Copy and print scopes
 The application SHALL copy and print current selections, entries, search results, thesaurus and advanced-search results, lists, pictures, study content, and exercises wherever the original offers these scopes, preserving readable text, meaningful structure, and source attribution.
