@@ -3157,7 +3157,7 @@
  },
  "643a425db75cc6e4": {
   "status": "verified",
-  "evidence": "Hotspots open the entry at their sense in the main window instead of a separate lookup popup; the picture stays open. tests/test_gui_integration.py::test_picture_dictionary_hotspot_opens_sense_and_picture_stays; docs/discovery.md"
+  "evidence": "Hotspots, the picture and its word list open the Picture Look Up window with that meaning's as.skn record; the main window does not change until Show. tests/test_gui_integration.py::test_picture_dictionary_hotspot_opens_sense_and_picture_stays; docs/discovery.md"
  },
  "646bae8e06bc27ef": {
   "status": "verified",
@@ -7425,7 +7425,7 @@
  },
  "ec3c13f8a247c75e": {
   "status": "verified",
-  "evidence": "The picture-lookup popup's Show button: a native hotspot opens the sense in the main window directly. tests/test_gui_integration.py::test_picture_dictionary_hotspot_opens_sense_and_picture_stays"
+  "evidence": "Picture Look Up's Show in main dictionary opens the entry at that sense in the main window. tests/test_gui_integration.py::test_picture_dictionary_hotspot_opens_sense_and_picture_stays; docs/discovery.md"
  },
  "ec812254a8c5d0ff": {
   "status": "verified",

@@ -87,9 +87,13 @@ picture window:
   (476 pictures have one) or a scaled copy of the picture itself. The filter box
   narrows the list. The window selects the picture it opened on.
 - The picture keeps its source image map. An entry link's area is outlined.
-  Clicking an area, or one of the "Words in this picture" links under the image
-  (the keyboard route), opens that word at the right sense in the main window.
-  The picture window stays open, so the illustration remains one click away.
+  Clicking an area, the picture itself, or one of the "Words in this picture"
+  links under the image (the keyboard route) opens the "Picture Look Up" window
+  beside the picture, as the original did: that meaning's record from
+  `as.skn` (headword, pronunciation, definition, picture and SMART links). One
+  window is reused for later clicks. **Show in main dictionary** opens the entry
+  at that sense in the main window and brings it forward. Until then the main
+  window does not change; it is often hidden behind the picture window.
 - Back and Forward move between pictures viewed in the window.
 
 The source names five areas with no target; they stay inert. 51 area IDs used

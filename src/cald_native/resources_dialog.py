@@ -146,6 +146,92 @@ class PicturesDialog(ResourceDialog):
             self.focus_area = None
             self.load("pict", index.data(Qt.ItemDataRole.UserRole), index.data(Qt.ItemDataRole.DisplayRole))
 
+    def navigate(self, url):
+        """Hotspots, the picture and its word list open the Picture Look Up
+        window beside the picture (picture.js areaClick), not the main window."""
+        parsed = urlsplit(url)
+        if parsed.scheme == "cald" and parsed.netloc == "entry" and parsed.fragment:
+            from .validation import id_path
+            entry_id, sense_id = unquote(parsed.path.lstrip("/")), unquote(parsed.fragment)
+            try:
+                id_path(entry_id)
+                id_path(sense_id)
+            except Exception as error:
+                self.window.statusBar().showMessage(str(error))
+                return
+            if self.lookup is None:
+                self.lookup = PictureLookupDialog(self.window, self)
+            if self.lookup.show_sense(entry_id, sense_id):
+                return
+        super().navigate(url)
+
+    lookup = None
+
+    def done(self, result):
+        if self.lookup is not None:
+            self.lookup.close()
+        super().done(result)
+
+
+class PictureLookupDialog(QDialog):
+    """The original Picture Look Up popup: the clicked meaning, from its
+    as.skn record, with a button to show it in the main dictionary."""
+
+    def __init__(self, window, parent):
+        super().__init__(parent)
+        self.window = window
+        self.entry_id = self.sense_id = None
+        self.setWindowTitle("Picture Look Up")
+        self.resize(440, 320)
+        layout = QVBoxLayout(self)
+        self.view = ContentView(window.corpus)
+        self.view.setAccessibleName("Picture look up")
+        self.view.content_page.action.connect(window.action)
+        self.view.content_page.navigate.connect(window.navigate)
+        from .output import attributed_copy
+        self.view.loadFinished.connect(self.apply_preferences)
+        self.view.loadFinished.connect(lambda ok: ok and attributed_copy(self.view))
+        layout.addWidget(self.view, 1)
+        controls = QHBoxLayout()
+        controls.addStretch()
+        self.show_button = QPushButton("Show in main dictionary")
+        self.show_button.clicked.connect(self.show_in_main)
+        controls.addWidget(self.show_button)
+        layout.addLayout(controls)
+
+    def apply_preferences(self, *args):
+        if getattr(self.window, "store", None):
+            from .preferences import apply_view_preferences
+            apply_view_preferences(self.window.store, self.view)
+
+    def show_sense(self, entry_id, sense_id):
+        """Show one meaning; False when it has no record (the caller then opens the entry)."""
+        from .content import Renderer, document, parse_xml
+        from .validation import id_path
+        try:
+            source = self.window.corpus.read("as", id_path(sense_id))
+        except Exception:
+            return False
+        renderer = Renderer(self.window.corpus)
+        renderer.entry_id = entry_id
+        body = renderer.node(parse_xml(source))
+        self.entry_id, self.sense_id = entry_id, sense_id
+        self.view.show_html(document(body, title="Picture Look Up"))
+        self.show()
+        self.raise_()
+        return True
+
+    def show_in_main(self):
+        if self.entry_id:
+            self.window.open_entry(self.entry_id, self.sense_id)
+            self.window.showNormal()
+            self.window.raise_()
+            self.window.activateWindow()
+
+    def done(self, result):
+        self.view.stop()
+        super().done(result)
+
 
 class PictureRows(QAbstractListModel):
     def __init__(self, corpus, topics, parent=None):

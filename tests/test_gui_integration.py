@@ -1,5 +1,6 @@
 """Opt-in real WebEngine acceptance; requires Chromium's normal sandbox support."""
 
+import json
 import os
 import time
 
@@ -489,14 +490,33 @@ def test_picture_dictionary_hotspot_opens_sense_and_picture_stays(index_path, tm
     # Eight labelled areas plus the whole-image target (the foot itself).
     assert run_js(app, dialog.view, "document.querySelectorAll('map area[href]').length") == 8
     assert run_js(app, dialog.view, "document.querySelectorAll('a > img').length") == 1
-    # Activating the labelled hotspot opens that sense; the picture stays open.
-    run_js(app, dialog.view, "document.querySelector('area[href*=\"000005490\"]').click(); true")
+    # A real click inside the hotspot opens Picture Look Up beside the picture
+    # (picture.js areaClick); the main window stays where it was.
+    from PySide6.QtCore import QPoint
+    from PySide6.QtTest import QTest
+    before = window.current_location
+    point = run_js(app, dialog.view, """(()=>{const a=document.querySelector('area[href*="000005490"]'); const img=document.querySelector('img[usemap]');
+        const c=a.coords.split(',').map(Number); let x=0,y=0; for(let i=0;i<c.length;i+=2){x+=c[i];y+=c[i+1];}
+        const r=img.getBoundingClientRect(), n=c.length/2;
+        return JSON.stringify([r.x+x/n*r.width/img.naturalWidth, r.y+y/n*r.height/img.naturalHeight]);})()""")
+    x, y = json.loads(point)
+    assert "area" in run_js(app, dialog.view, f"document.elementFromPoint({x},{y}).tagName.toLowerCase()")
+    QTest.mouseClick(dialog.view.focusProxy(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPoint(int(x), int(y)))
+    wait_until(app, lambda: dialog.lookup is not None and dialog.lookup.isVisible())
+    wait_until(app, lambda: "Achilles tendon" in text_of(app, dialog.lookup.view) and "Show" in dialog.lookup.show_button.text())
+    assert (dialog.lookup.entry_id, dialog.lookup.sense_id) == ("000005483", "000005490")
+    assert window.current_location is before and dialog.isVisible()
+    # Show in main dictionary opens that meaning there.
+    dialog.lookup.show_button.click()
     wait_until(app, lambda: window.current_location is not None and window.current_location.sense_id == "000005490")
     assert window.current_location.entry_id == "000005483"
-    assert dialog.isVisible()
-    # Keyboard route: the named word list has the same targets.
-    run_js(app, dialog.view, "[...document.querySelectorAll('ul a')].find(a => a.textContent === 'big toe').click(); true")
-    wait_until(app, lambda: window.current_location.sense_id != "000005490")
+    # The named word list reuses the same window.
+    lookup_window = dialog.lookup
+    link = json.loads(run_js(app, dialog.view, """JSON.stringify((()=>{const a=[...document.querySelectorAll('ul a')].find(a => a.textContent === 'big toe');
+        a.scrollIntoView(); const r=a.getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2];})())"""))
+    QTest.mouseClick(dialog.view.focusProxy(), Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPoint(int(link[0]), int(link[1])))
+    wait_until(app, lambda: "the largest toe on your foot" in text_of(app, dialog.lookup.view))
+    assert dialog.lookup is lookup_window and window.current_location.sense_id == "000005490"
     # Category list, filter and back/forward within the picture window.
     dialog.search.setText("planes")
     rows = [dialog.proxy.index(i, 0).data() for i in range(dialog.proxy.rowCount())]
