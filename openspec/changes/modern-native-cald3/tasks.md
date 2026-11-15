@@ -64,7 +64,7 @@
 - [x] 9.1 Implement QUICKfind and SUPERwrite using shared lookup services and independent saved geometry; verify source mode actions, query preservation, main-window restoration, and document both modes.
 - [x] 9.2 Implement explicit clipboard lookup and text-lookup activation through the launcher; verify copied words, empty/invalid input, existing-instance activation, and ignored self-generated selection feedback, and document activation commands.
 - [x] 9.3 Remove automatic selection capture (an approved scope exception: the original Windows hook has no portable Linux equivalent); verify no code reads other applications' text without an explicit user action, the automatic lookup preference and its help and documentation are gone, and the parity inventory records the exception.
-- [ ] 9.4 Implement global shortcut activation through the GlobalShortcuts portal where available, falling back to documented launcher bindings; verify in a named Wayland session the portal shortcut, missing and denied portal behavior, and copy-then-lookup through the shortcut.
+- [x] 9.4 Implement global shortcut activation through the GlobalShortcuts portal where available, falling back to documented launcher bindings; verify in a named Wayland session the portal shortcut, missing and denied portal behavior, and copy-then-lookup through the shortcut.
 - [x] 9.5 Implement scope-aware clipboard formatting and print/preview for selections, entries, result sets, thesaurus, advanced search, lists, pictures, studies, and exercises wherever offered by the source; verify selection boundaries, full-result/list scopes, readable output, attribution, and print cancellation, and document scope choices.
 
 ## 10. Help, installation, and integrated acceptance

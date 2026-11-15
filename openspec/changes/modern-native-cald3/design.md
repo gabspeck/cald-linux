@@ -78,7 +78,7 @@ Native media services own playback and recording state, stop overlapping playbac
 
 ### 6. Desktop integration is capability driven
 
-Provide a command-line/desktop activation entry point for text lookup and an explicit clipboard action on every session. Where the session implements the [GlobalShortcuts portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.GlobalShortcuts.html), register a lookup shortcut through it; otherwise document binding the launcher command in the desktop's settings. A shortcut does not grant access to text in another application, so lookup reads the clipboard after the user copies.
+Provide a command-line/desktop activation entry point for text lookup and an explicit clipboard action on every session. Where the session implements the [GlobalShortcuts portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.GlobalShortcuts.html), register a lookup shortcut through it, using jeepney on a worker thread because PySide's QtDBus cannot marshal the portal's `a(sa{sv})` argument; otherwise document binding the launcher command in the desktop's settings. A shortcut does not grant access to text in another application, so lookup reads the clipboard after the user copies.
 
 Automatic capture (the original's Windows hook) is not carried over: the X11 primary selection would cover X11 sessions only, and Wayland gives unfocused windows no access to other applications' selections. This is an approved scope exception. No keylogger or screenshot/OCR substitute.
 

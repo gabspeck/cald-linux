@@ -17,5 +17,21 @@ looks up a given word.</p>
 <li>Hyprland: <code>bind = SUPER, D, exec, cald-native --clipboard --quickfind</code></li>
 <li>Sway or i3: <code>bindsym $mod+d exec cald-native --clipboard --quickfind</code></li>
 </ul>
+<h2>A global shortcut from CALD3</h2>
+<p>Desktops with the global shortcuts service (GNOME, KDE Plasma, Hyprland and
+others) let CALD3 register its own key. In <b>Preferences</b>, turn on
+<b>Global shortcut: look up the clipboard in QUICKfind</b> and save. The desktop
+only grants shortcuts to installed applications, so choose <b>Install desktop
+entry</b> first if Preferences asks for it.</p>
+<ul>
+<li>GNOME and KDE Plasma ask you to confirm the shortcut and choose its key.</li>
+<li>Hyprland lists it as <code>cald-native:lookup-clipboard</code>; bind a key to it in
+your configuration: <code>bind = SUPER, D, global, cald-native:lookup-clipboard</code>
+in <code>hyprland.conf</code>, or
+<code>hl.bind("SUPER + D", hl.dsp.global("cald-native:lookup-clipboard"))</code>
+in <code>hyprland.lua</code>.</li>
+</ul>
+<p>Preferences shows the assigned key, or why the desktop refused. The command
+above works on every desktop either way.</p>
 <p>Some Wayland desktops ignore the request to keep QUICKfind above other
 windows.</p>

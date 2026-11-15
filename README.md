@@ -46,7 +46,9 @@ checkout); the working directory if it is a CALD3 folder or contains one named
 read-only.
 
 The runtime requires Qt Widgets, WebEngine (including its helper process), PDF,
-Multimedia, and a SQLite build with FTS5. PySide6 is pinned in `pyproject.toml`.
+Multimedia, and a SQLite build with FTS5. PySide6 is pinned in `pyproject.toml`,
+with `jeepney` (pure Python) for the optional global shortcut through the
+desktop portal.
 Headless dependency/window verification can use
 `QT_QPA_PLATFORM=offscreen cald-native --smoke-test`.
 

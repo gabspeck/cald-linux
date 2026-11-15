@@ -40,7 +40,7 @@ programs through a system hook. The native port does not: Wayland gives a
 window no access to text selected in other applications unless it has focus,
 and an X11-only selection monitor would cover only some sessions, so automatic
 capture was dropped (a scope exception approved on 2026-11-15). The application
-reads other applications' text only from the clipboard, when asked. Two routes:
+reads other applications' text only from the clipboard, when asked. Three routes:
 
 1. **Look up clipboard** (Tools menu, Ctrl+Shift+V): copy a word anywhere, switch
    to CALD3 and look it up. Whitespace is collapsed and surrounding quotes and
@@ -65,10 +65,42 @@ reads other applications' text only from the clipboard, when asked. Two routes:
    `cald-native --clipboard --quickfind`; KDE System Settings → Shortcuts →
    Custom Shortcuts; Hyprland `bind = SUPER, D, exec, cald-native --clipboard --quickfind`;
    Sway `bindsym $mod+d exec cald-native --clipboard --quickfind`.
+3. **Global shortcut through the desktop portal** (opt-in, Preferences): CALD3
+   registers "Look up the clipboard in QUICKfind" (`lookup-clipboard`) with the
+   `org.freedesktop.portal.GlobalShortcuts` portal and does the same as
+   `--clipboard --quickfind` when it is pressed. The portal only reports the key
+   press; the text still comes from the clipboard. GNOME and KDE ask the user to
+   confirm and pick a key (CALD3 suggests Ctrl+Alt+L). Hyprland lists it as
+   `cald-native:lookup-clipboard`, bound with
+   `bind = SUPER, D, global, cald-native:lookup-clipboard` (hyprland.conf) or
+   `hl.bind("SUPER + D", hl.dsp.global("cald-native:lookup-clipboard"))`
+   (hyprland.lua, 0.57). Portals grant shortcuts only to installed applications:
+   CALD3 registers its connection as `cald-native` with the host registry, which
+   needs the desktop entry (Preferences → Install desktop entry). Preferences shows
+   the assigned key or the reason it failed: no portal, no desktop entry, or a
+   declined request. A failure is not retried until Preferences is saved again, so
+   the desktop is not asked repeatedly. The portal connection runs on a background
+   thread with `jeepney`, because PySide's QtDBus cannot send the portal's
+   `a(sa{sv})` shortcut list.
 
 `tests/test_activation.py` checks the message format, the launcher forwarding to
 a running instance from a separate process, text normalization, and that no
-module reads or watches the primary selection.
+module reads or watches the primary selection. `tests/test_shortcuts.py` runs the
+global shortcut against a fake portal on a private D-Bus daemon: registration and
+the reported key, activation of only this session's shortcut, a portal without an
+assigned key, no portal and no bus, a missing desktop entry, declined requests at
+either step, and that a failure is not requested again.
+
+Verified on 2026-11-15 in a Hyprland 0.57.1 Wayland session (xdg-desktop-portal
+1.22.1 with xdg-desktop-portal-hyprland 1.5.0, GlobalShortcuts version 1):
+without the desktop entry the portal answered "An app id is required" and
+Preferences asked for the entry; with it, Hyprland listed
+`cald-native:lookup-clipboard`. With CALD3 unfocused (Ghostty focused), another
+client copied "serendipity" (`wl-copy`), `hyprctl dispatch
+'hl.dsp.global("cald-native:lookup-clipboard")'` fired the shortcut, and CALD3
+switched to QUICKfind and opened the serendipity entry, so the clipboard was
+current although the window had no focus. Hyprland's portal binds without asking,
+so it cannot decline; declined requests are covered by the fake portal tests.
 `tests/test_gui_integration.py::test_activation_and_clipboard_lookup_paths`
 checks forwarded lookups before and after loading, clipboard lookups, and empty
 and oversized text.

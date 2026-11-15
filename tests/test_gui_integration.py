@@ -702,6 +702,20 @@ def test_activation_and_clipboard_lookup_paths(index_path, tmp_path, monkeypatch
     QApplication.clipboard().setText("serendipity")
     window.receive_activation({"text": None, "clipboard": True, "quick": False})
     wait_until(app, lambda: window.current_location.query == "serendipity")
+    # The portal's global shortcut does the same as --clipboard --quickfind.
+    window.switch_mode("main")
+    assert window.global_shortcut.current[0] == "off"
+    QApplication.clipboard().setText("abandon")
+    window.global_shortcut.activated.emit()
+    wait_until(app, lambda: window.current_location.query == "abandon")
+    assert window.mode == "quick"
+    # Preferences: the shortcut is opt-in and its state is explained.
+    from cald_native.preferences import PreferencesDialog
+    dialog = PreferencesDialog(window)
+    assert not dialog.shortcut.isChecked() and "cald-native --clipboard --quickfind" in dialog.shortcut_note.text()
+    window.global_shortcut.state.emit("denied", "The global shortcut was declined.")
+    assert dialog.shortcut_note.text() == "The global shortcut was declined."
+    dialog.close()
     window.close()
     QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
 

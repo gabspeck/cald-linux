@@ -84,6 +84,8 @@ def apply_preferences(window):
         return
     factor = TEXT_SIZES.get(window.store.get("text_size", "Medium"), 1.0)
     apply_view_preferences(window.store, window.view, getattr(window, "mode", "main"))
+    if hasattr(window, "global_shortcut"):
+        window.global_shortcut.set_enabled(window.store.get("global_shortcut", False))
     # Scale the native word and result lists with the entry text.
     for name in ("word_view", "result_view"):
         widget = getattr(window, name, None)
@@ -128,6 +130,7 @@ class PreferencesDialog(QDialog):
         form.addRow("Play pronunciation automatically", self.sound)
         form.addRow("Appearance", self.theme)
         layout.addLayout(form)
+        self.add_shortcut_controls(window, layout)
         self.checks = {}
         for key, (label, _) in VISIBILITY.items():
             control = QCheckBox(label)
@@ -141,8 +144,55 @@ class PreferencesDialog(QDialog):
         layout.addStretch()
         layout.addWidget(buttons)
 
+    def add_shortcut_controls(self, window, layout):
+        """Global lookup shortcut through the desktop portal (opt-in)."""
+        from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton
+        self.shortcut = QCheckBox("Global shortcut: look up the clipboard in QUICKfind")
+        self.shortcut.setChecked(window.store.get("global_shortcut", False))
+        layout.addWidget(self.shortcut)
+        self.shortcut_note = QLabel()
+        self.shortcut_note.setWordWrap(True)
+        self.shortcut_note.setAccessibleName("Global shortcut status")
+        layout.addWidget(self.shortcut_note)
+        row = QHBoxLayout()
+        self.install_entry = QPushButton("Install desktop entry")
+        self.install_entry.setToolTip("Add CALD3 to the application menu. Desktops grant global shortcuts only to installed applications.")
+        self.install_entry.clicked.connect(self.install_desktop_entry)
+        row.addWidget(self.install_entry)
+        row.addStretch()
+        layout.addLayout(row)
+        service = getattr(window, "global_shortcut", None)
+        if service is not None:
+            service.state.connect(self.show_shortcut_state)
+            self.show_shortcut_state(*service.current)
+        else:
+            self.show_shortcut_state("off", "")
+
+    def show_shortcut_state(self, kind, text):
+        from .desktop import installed
+        if kind == "off":
+            text = ("Off. Copy a word anywhere, then press the key your desktop assigns to look it up. "
+                    "Without it, bind 'cald-native --clipboard --quickfind' in your desktop's keyboard settings.")
+        self.shortcut_note.setText(text)
+        self.install_entry.setText("Reinstall desktop entry" if installed() else "Install desktop entry")
+
+    def install_desktop_entry(self):
+        from .desktop import install
+        try:
+            install(self.window.root)
+        except OSError as error:
+            self.shortcut_note.setText(f"Could not install the desktop entry: {error}")
+            return
+        self.install_entry.setText("Reinstall desktop entry")
+        self.shortcut_note.setText("Installed CALD3 in the application menu. Turn on the global shortcut and save.")
+
     def save(self):
         store = self.window.store
+        store.set("global_shortcut", self.shortcut.isChecked())
+        # Saving asks the desktop again after a refusal or a missing entry.
+        service = getattr(self.window, "global_shortcut", None)
+        if service is not None and self.shortcut.isChecked() and service.current[0] in service.FAILED:
+            service.stop()
         store.set("text_size", self.size.currentText())
         store.set("autoplay", self.sound.currentText())
         store.set("theme", self.theme.currentText())

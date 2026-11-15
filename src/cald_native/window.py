@@ -86,6 +86,12 @@ class MainWindow(QMainWindow):
         self.audio = Audio(self.corpus, self.paths.cache, self)
         self.audio.error.connect(self.statusBar().showMessage)
         self.audio.playing.connect(self.mark_playing)
+        from .shortcuts import GlobalShortcut
+        self.global_shortcut = GlobalShortcut(self)
+        # The portal key does what `cald-native --clipboard --quickfind` does.
+        self.global_shortcut.activated.connect(
+            lambda: self.receive_activation({"text": None, "clipboard": True, "quick": True}))
+        self.global_shortcut.state.connect(self.shortcut_state)
         self.references = []
         self.reference_ancestors = []
         self.entry_ids = frozenset()
@@ -862,8 +868,13 @@ class MainWindow(QMainWindow):
             self.jobs.cancel(channel)
         self.statusBar().showMessage("Operation cancelled")
 
+    def shortcut_state(self, kind, text):
+        if kind in self.global_shortcut.FAILED:
+            self.statusBar().showMessage(text, 15000)
+
     def closeEvent(self, event):
         self.closing = True
+        self.global_shortcut.stop()
         self.remember_scroll()
         self.save_personal_state()
         # Close child content dialogs so their pages stop with the main view.

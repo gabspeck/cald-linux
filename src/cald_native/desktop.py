@@ -58,6 +58,10 @@ def install(corpus=None):
     return {"desktop_entry": str(entry), "icon": str(icon), "exec": command}
 
 
+def installed():
+    return (data_home() / "applications/cald-native.desktop").is_file()
+
+
 def uninstall():
     removed = []
     for path in (data_home() / "applications/cald-native.desktop", data_home() / "icons/hicolor/scalable/apps/cald-native.svg"):
