@@ -432,8 +432,8 @@
   "evidence": "Result activation opens the focused entry. tests/test_catalogs_discovery.py::test_advanced_search_form_matches_source_filters_and_combines_them; docs/discovery.md"
  },
  "11e6275ffd456b98": {
-  "status": "partial",
-  "evidence": "Capture session created on Record only. Real microphone/speaker session pending (task 7.2). tests/test_media.py; docs/pronunciation.md"
+  "status": "verified",
+  "evidence": "Capture session created on Record only. Real microphone/speaker session on 2026-11-15. tests/test_media.py; docs/pronunciation.md"
  },
  "126eeba578fe17ae": {
   "status": "verified",
@@ -1736,8 +1736,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "5502a330d0c066b2": {
-  "status": "partial",
-  "evidence": "Record (toggle) with ten-second limit, default microphone, 22,050 Hz mono WAV; state checks only. Real microphone/speaker session pending (task 7.2). tests/test_media.py; docs/pronunciation.md"
+  "status": "verified",
+  "evidence": "Record (toggle) with ten-second limit, default microphone, 22,050 Hz mono WAV. Real microphone/speaker session on 2026-11-15. tests/test_media.py; docs/pronunciation.md"
  },
  "5526d25bfe4e12b2": {
   "status": "verified",
@@ -2348,8 +2348,8 @@
   "evidence": "Print button in the colour key. tests/test_output.py; docs/desktop.md"
  },
  "75d3bc24380937c3": {
-  "status": "partial",
-  "evidence": "Record/stop toggle and timeout. Real microphone/speaker session pending (task 7.2). tests/test_media.py; docs/pronunciation.md"
+  "status": "verified",
+  "evidence": "Record/stop toggle and timeout. Real microphone/speaker session on 2026-11-15. tests/test_media.py; docs/pronunciation.md"
  },
  "75ead89f594046e0": {
   "status": "verified",
@@ -3180,8 +3180,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "a082c3b697dcb664": {
-  "status": "partial",
-  "evidence": "Replay of the recording. Real microphone/speaker session pending (task 7.2). tests/test_media.py; docs/pronunciation.md"
+  "status": "verified",
+  "evidence": "Replay of the recording. Real microphone/speaker session on 2026-11-15. tests/test_media.py; docs/pronunciation.md"
  },
  "a0876eed3a353e74": {
   "status": "verified",
@@ -3484,8 +3484,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "acfda4c1c74fdc5d": {
-  "status": "partial",
-  "evidence": "Stop and file completion. Real microphone/speaker session pending (task 7.2). tests/test_media.py; docs/pronunciation.md"
+  "status": "verified",
+  "evidence": "Stop and file completion. Real microphone/speaker session on 2026-11-15. tests/test_media.py; docs/pronunciation.md"
  },
  "ad5c975216625f6c": {
   "status": "verified",
@@ -3636,8 +3636,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "b4fc12f37adf343c": {
-  "status": "partial",
-  "evidence": "Stop; state checks only. Real microphone/speaker session pending (task 7.2). tests/test_media.py; docs/pronunciation.md"
+  "status": "verified",
+  "evidence": "Stop. Real microphone/speaker session on 2026-11-15. tests/test_media.py; docs/pronunciation.md"
  },
  "b4ff93fff8935652": {
   "status": "verified",
@@ -4536,8 +4536,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "e3514051d8ad0610": {
-  "status": "partial",
-  "evidence": "Practice window. Real microphone/speaker session pending (task 7.2). tests/test_media.py; docs/pronunciation.md"
+  "status": "verified",
+  "evidence": "Practice window. Real microphone/speaker session on 2026-11-15. tests/test_media.py; docs/pronunciation.md"
  },
  "e35896b0027b5096": {
   "status": "verified",
@@ -4804,8 +4804,8 @@
   "evidence": "Listed in the picture window with an icon; the picture, its images and hotspot targets resolve. tests/test_pictures.py"
  },
  "f3e52d7f5155e1fb": {
-  "status": "partial",
-  "evidence": "Listen after the recorder finishes; state checks only. Real microphone/speaker session pending (task 7.2). tests/test_media.py; docs/pronunciation.md"
+  "status": "verified",
+  "evidence": "Listen after the recorder finishes. Real microphone/speaker session on 2026-11-15. tests/test_media.py; docs/pronunciation.md"
  },
  "f48433a3081ac438": {
   "status": "verified",

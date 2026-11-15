@@ -73,6 +73,10 @@ overlapping playback, the playing indicator, practice links per microphone,
 the Test/Record/Stop/Listen cycle, the recording format, denied access, device
 changes and retry, the ten-second timeout, and cleanup.
 `tests/test_gui_integration.py` checks rapid navigation, block selection and the
-help page in the real entry view. A session with real speech through the
-microphone and speakers is still required before claiming hardware
-verification; the automated tests do not capture sound.
+help page in the real entry view. The automated tests do not capture sound, so the hardware path was checked by
+hand on 2026-11-15 (Hyprland on Wayland, PipeWire 1.6.11, PySide6 6.10.2 with
+FFmpeg 7.1.2, the default microphone and speakers): UK/US reference playback;
+Test; Record, Stop and Listen with comparison against the reference; the
+automatic stop after ten seconds; no capture before Record; and closing the
+window while recording. Missing microphones and denied access are covered by
+the automated tests above.

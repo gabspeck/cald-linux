@@ -47,7 +47,7 @@
 ## 7. Audio and pronunciation practice
 
 - [x] 7.1 Implement UK/US reference playback, stop/replacement behavior, and autoplay; verify correct source variant selection, missing audio, rapid navigation, output-device failure, and fixture-backed source-to-audio mappings.
-- [ ] 7.2 Implement native Test, Record, Stop, and Listen controls with ten-second capture limit and close cleanup; verify record/replay/reference comparison, automatic timeout, no capture before Record, no microphone, and denied access using automated state checks plus a real-device session.
+- [x] 7.2 Implement native Test, Record, Stop, and Listen controls with ten-second capture limit and close cleanup; verify record/replay/reference comparison, automatic timeout, no capture before Record, no microphone, and denied access using automated state checks plus a real-device session.
 - [x] 7.3 Add audio-device recovery messages and pronunciation help; verify retry after a device change and document the tested multimedia backend and recording lifecycle.
 
 ## 8. Study content and exercises
