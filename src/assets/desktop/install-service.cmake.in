@@ -1,0 +1,4 @@
+set(service_dir "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}/@KDE_INSTALL_DBUSSERVICEDIR@")
+file(MAKE_DIRECTORY "${service_dir}")
+file(WRITE "${service_dir}/@CALD3_APP_ID@.service"
+    "[D-BUS Service]\nName=@CALD3_APP_ID@\nExec=\"${CMAKE_INSTALL_PREFIX}/@KDE_INSTALL_BINDIR@/cald\"\n")

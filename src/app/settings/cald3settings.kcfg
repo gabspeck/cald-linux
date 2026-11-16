@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name="cald3rc"/>
+  <group name="Appearance">
+    <entry name="TextSize" type="Enum">
+      <label>Text size of entries and lists</label>
+      <choices>
+        <choice name="Small"/>
+        <choice name="Medium"/>
+        <choice name="Large"/>
+      </choices>
+      <default>Medium</default>
+    </entry>
+    <entry name="ColorScheme" type="Enum">
+      <label>Light or dark appearance</label>
+      <choices>
+        <choice name="FollowSystem"/>
+        <choice name="Light"/>
+        <choice name="Dark"/>
+      </choices>
+      <default>FollowSystem</default>
+    </entry>
+    <entry name="ShowMenuBar" type="Bool">
+      <label>Show the menu bar</label>
+      <default>false</default>
+    </entry>
+  </group>
+  <group name="Pronunciation">
+    <entry name="Autoplay" type="Enum">
+      <label>Pronunciation played when an entry opens</label>
+      <choices>
+        <choice name="Off"/>
+        <choice name="UK"/>
+        <choice name="US"/>
+      </choices>
+      <default>Off</default>
+    </entry>
+  </group>
+  <group name="Entries">
+    <entry name="ShowPhonetics" type="Bool"><label>Show phonetics</label><default>true</default></entry>
+    <entry name="ShowUkSpeakers" type="Bool"><label>Show UK pronunciation buttons</label><default>true</default></entry>
+    <entry name="ShowUsSpeakers" type="Bool"><label>Show US pronunciation buttons</label><default>true</default></entry>
+    <entry name="ShowMicrophones" type="Bool"><label>Show pronunciation practice buttons</label><default>true</default></entry>
+    <entry name="ShowGrammar" type="Bool"><label>Show grammar labels</label><default>true</default></entry>
+    <entry name="ShowIrregularEndings" type="Bool"><label>Show irregular word endings</label><default>true</default></entry>
+    <entry name="ShowSmart" type="Bool"><label>Show SMART thesaurus panels</label><default>true</default></entry>
+    <entry name="ShowOtherButtons" type="Bool"><label>Show collocations, learner errors, extra examples, usage notes, word building and verb endings</label><default>true</default></entry>
+  </group>
+  <group name="Dictionary">
+    <entry name="GlobalShortcut" type="Bool">
+      <label>Enable the desktop portal shortcut for clipboard lookup</label>
+      <default>false</default>
+    </entry>
+    <entry name="CorpusFolder" type="Path">
+      <label>The original CALD3 folder</label>
+      <default></default>
+    </entry>
+  </group>
+</kcfg>

@@ -1,0 +1,4 @@
+#pragma once
+
+#define CALD3_APP_ID "@CALD3_APP_ID@"
+#define CALD3_VERSION_STRING "@PROJECT_VERSION@"

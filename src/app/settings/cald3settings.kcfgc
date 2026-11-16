@@ -1,0 +1,7 @@
+File=cald3settings.kcfg
+ClassName=Settings
+Singleton=true
+Mutators=true
+DefaultValueGetters=true
+GenerateProperties=true
+QmlRegistration=true

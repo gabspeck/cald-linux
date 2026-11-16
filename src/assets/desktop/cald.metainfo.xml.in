@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>@CALD3_APP_ID@</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <developer id="io.gabriels"><name>CALD3 Linux contributors</name></developer>
+  <name>Cambridge Advanced Learner’s Dictionary</name>
+  <summary>Look up English words in your own offline CALD3 corpus</summary>
+  <description>
+    <p>Read Cambridge Advanced Learner’s Dictionary, third edition, from your own copy of the original distribution. Search words and phrases, hear pronunciations, explore the thesaurus, and use the original learning materials offline.</p>
+    <p>The application includes no dictionary content. A local CALD3 corpus is required.</p>
+  </description>
+  <launchable type="desktop-id">@CALD3_APP_ID@.desktop</launchable>
+  <provides><binary>cald</binary></provides>
+  <categories><category>Education</category><category>Dictionary</category></categories>
+  <content_rating type="oars-1.1"/>
+  <releases><release version="@PROJECT_VERSION@" date="2026-11-15"/></releases>
+</component>

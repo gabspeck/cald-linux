@@ -1,0 +1,25 @@
+<h1>Solving problems</h1>
+<h2>"Select the original CALD3 directory"</h2>
+<p>CALD3 could not find or read the dictionary files. Choose the folder that
+contains <code>cald3.data</code> and <code>chrome</code>. The files can be
+read-only.</p>
+<h2>A collection is missing or damaged</h2>
+<p>Messages naming a collection (for example sounds or pictures) mean that part
+of your copy is incomplete. The rest of the dictionary keeps working. Copy the
+<code>cald3.data</code> folder again from the CD-ROM, then check it with</p>
+<pre>cald-tool validate --corpus /path/to/CALD3</pre>
+<p>which lists each collection, its size and any problems.</p>
+<h2>Searches return nothing or the index seems wrong</h2>
+<p>Use <b>Preferences → Search Index → Rebuild</b>. The index is rebuilt in
+<code>~/.cache/cald3</code>. Your lists, notes and history are kept elsewhere
+and are not affected.</p>
+<h2>No sound, or the microphone does not record</h2>
+<p>See <a href="cald://action/help?topic=pronunciation">Pronunciation practice</a>.</p>
+<h2>The window or text is too small</h2>
+<p>Use Ctrl+= to enlarge the text, or <b>Preferences → Appearance and Text</b>. The interface also
+follows your desktop's scaling and font settings.</p>
+<h2>Your personal data</h2>
+<p>Your data is in <code>~/.local/share/cald3/personal.sqlite</code>. Before changing
+its format, CALD3 saves a copy next to it named
+<code>personal.sqlite.before-v…sqlite</code>. To restore a backup, close CALD3,
+keep a copy of the current database and replace it with the chosen backup.</p>

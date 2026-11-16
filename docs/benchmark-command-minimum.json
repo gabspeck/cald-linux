@@ -1,0 +1,71 @@
+{
+    "budgets_met": true,
+    "cache": "warm",
+    "calibration": {
+        "cpus": [
+            4,
+            5,
+            6,
+            7
+        ],
+        "date": "2026-11-15T19:14:41Z",
+        "deviation": 0.0007273989138562816,
+        "host_cpu": "Intel(R) Core(TM) Ultra 7 356H",
+        "host_score": 2765,
+        "host_score_source": "Geekbench 6 single-core, LaptopMedia average",
+        "memory_max_bytes": 4294967296,
+        "period_us": 5000,
+        "quota_us": 1526,
+        "slowdown_vs_host": 5.027272727272727,
+        "tier_cpu": "Intel Core i5-2520M (2 cores, 4 threads); Raspberry Pi 5 scores 775",
+        "tier_score": 550,
+        "tier_score_source": "Geekbench 6 single-core, Geekbench Browser uploads",
+        "workload_host_ms": 44.669048,
+        "workload_target_ms": 224.56348676363635,
+        "workload_tier_core_free_ms": 63.508605,
+        "workload_verified_ms": 224.726834
+    },
+    "comparable": true,
+    "frame_interval_target_ms": 16.666666666666668,
+    "launches": [
+    ],
+    "memory": {
+    },
+    "not_comparable_reasons": [
+    ],
+    "private_memory_kib": 38720,
+    "results": [
+        {
+            "budget_ms": 300,
+            "failures": [
+            ],
+            "median_ms": 133.999649,
+            "name": "command",
+            "p95_ms": 168.945366,
+            "passed": true,
+            "samples_ms": [
+                168.945366,
+                76.056952,
+                163.970227,
+                121.005657,
+                119.092591,
+                101.843278,
+                65.664782,
+                119.966272,
+                140.866815,
+                133.999649,
+                149.826846,
+                109.004595,
+                110.732859,
+                170.238674,
+                139.944905,
+                154.84524,
+                121.11594,
+                140.248739,
+                164.454383,
+                144.898124
+            ]
+        }
+    ],
+    "tier": "minimum"
+}

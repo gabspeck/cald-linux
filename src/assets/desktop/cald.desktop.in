@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=Cambridge Advanced Learner’s Dictionary
+GenericName=English Dictionary
+Comment=Look up words in your own offline CALD3 corpus
+Exec=cald
+Icon=@CALD3_APP_ID@
+Terminal=false
+Categories=Education;Dictionary;
+Keywords=English;dictionary;Cambridge;CALD;QUICKfind;
+StartupNotify=true
+DBusActivatable=true
+Actions=QUICKfind;Clipboard;
+
+[Desktop Action QUICKfind]
+Name=QUICKfind
+Exec=cald --quickfind
+
+[Desktop Action Clipboard]
+Name=Look Up Clipboard
+Exec=cald --clipboard

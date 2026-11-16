@@ -1,94 +1,93 @@
-# Personal lists, notes, and history
+# Personal lists, notes and history
 
-Use **My lists** in the native toolbar to create, rename, and delete vocabulary
-lists. Open a dictionary entry and choose **Add current entry** in the list
-dialog to save it. Select a saved entry and press Enter to open it, or choose
-**Remove entry** to remove its membership. Deleting a list removes its memberships
-without affecting dictionary content or notes. Names are trimmed, nonempty,
-limited to 100 characters, and unique without regard to case. **Full entries**
-shows the list's entries in full, one after another (at most 200, as in the
-original), instead of their names; double-clicking a word there looks it up in
-the main window, and entry links open there too.
+The Qt Quick application stores personal data separately from the original
+CALD3 installation and its disposable search index. Lists, notes and history
+are associated with the dictionary content hash and source entry/meaning IDs.
+Deleting or rebuilding the search index preserves them.
 
-Choose **Note** in the toolbar or an entry's note action to write a plain-text
-annotation with an editable title. Lists and notes retain the selected meaning,
-so two meanings of the same headword can be saved separately. Save, delete that
-note, or use **Delete all notes…**. Bulk deletion
-always asks for confirmation; cancelling leaves the notes untouched. The **All
-notes** tab of the same window lists every note with its entry, like the
-original's List section; activating one opens that entry at the noted meaning.
+## File locations
 
-Personal data is kept in the XDG application-data directory's `user.sqlite`,
-separate from the search cache. Data is scoped to the original corpus fingerprint
-and entry IDs, with committed transactions for edits. Closing and reopening the
-application preserves notes, lists, the last query, and navigation history.
-Deleting/rebuilding the search index does not delete personal data.
-
-The database records its format version. A newer format is never downgraded.
-The current format retains sense IDs and note titles; version 1 and 2 native
-databases are upgraded transactionally after creating a SQLite backup. Older
-entry-only records keep their entry association, and no old text is discarded.
-An unrecognized schema is backed up and reported without guessed conversion.
-Backups sit beside the database with a `.backup` suffix.
-
-## Preferences and restored state
-
-**Tools → Preferences** holds the original Options popup's settings. Defaults
-match the original's `initPref`: Medium text, sound off, and every display
-option on.
-
-| Original preference | Native setting | Applies to |
+| File | Linux default | XDG override |
 | --- | --- | --- |
-| `skpref.fontsize` (Small/Medium/Large) | `text_size` | Entry view, content windows, word and result lists; also Ctrl+= / Ctrl+- / Ctrl+0 |
-| `skpref.playlang` (UK/US/off) | `autoplay` | Every entry opened from search, lists, history or links |
-| `skpref.phonetic`, `usspeak`, `ukspeak`, `micro`, `grammar`, `irregular`, `SMART`, `other` | `display_*` | Entry view and content windows |
-| `skpref.lastSearch` | `last_query` | Search box at startup |
-| `skpref.lastIdSelected` | (derived) | Word list is positioned at the last query at startup |
-| `skpref.lastRsIdSelected` | `history`, `history_position` | The restored entry is reopened and selected in the re-run result list |
-| `skpref.topicIndex` | `selected_list` | My lists reopens the list chosen last |
-| `skpref.lookupposx/y` | none | Position of the original lookup popup. Native lookups open in the main window, and QUICKfind/SUPERwrite keep their own geometry instead |
+| Personal database | `~/.local/share/cald3/personal.sqlite` | `$XDG_DATA_HOME/cald3/personal.sqlite` |
+| Display, audio and dictionary settings | `~/.config/cald3rc` | `$XDG_CONFIG_HOME/cald3rc` |
+| Window and corpus session state | `~/.local/state/cald3staterc` | `$XDG_STATE_HOME/cald3staterc` |
 
-Appearance (System/Light/Dark) is a native addition.
+The database uses `QStandardPaths::AppDataLocation`; the configuration and
+state files use KConfig's standard locations. `tst_sessionstate` checks all
+three paths in a running application with private XDG directories. The old
+Python prototype's `user.sqlite` is not read or migrated.
 
-`tests/test_gui_integration.py::test_preferences_history_and_lists_survive_restart`
-changes every option, restarts the window, and checks the restored query,
-history, list choice, autoplay variant and text size. It checks that each display
-option hides its elements in entries opened from history, lists and search, and
-that a content window opens at the chosen text size.
+## My Lists
 
-## Original profile import
+Open **Personal → My Lists** (Ctrl+Shift+M). The page toolbar and
+**Personal → List Actions** offer New List, Rename, Delete, Add Current Entry,
+Remove and Open. Enter or a double-click opens a selected saved meaning.
+Name edits stay in the page; deletion requires confirmation and removes the
+list and its memberships while preserving notes and dictionary content.
 
-Choose **Tools → Import original profile** and select the original application's
-Mozilla profile directory: the folder that holds `prefs.js` and some of the
-`MyTopic/`, `annotation/` and `panier/` folders. The distribution does not record
-where the Windows installation put its profile, so look for that combination of
-files. Review the preview before choosing **Import supported data**. It lists
-recognized lists and notes, and every unsupported or unresolved record with its
-file and line. Importing never writes to the profile and keeps existing native
-notes and preferences. Importing the same files again adds nothing; the dialog
-says so.
+Names are trimmed, contain 1–100 characters, and are unique under Unicode
+normalization and case folding. Saving the same meaning twice adds no duplicate;
+different meanings of one headword remain distinct. The selected list is
+remembered across restarts.
 
-| Original data | Original code | File format | Native result |
-| --- | --- | --- | --- |
-| Vocabulary lists | `topic.js`, `skBasketCollection("MyTopic")` | `MyTopic/_basket_index_.txt`: `name TAB b64(list id)` per list; `MyTopic/<id>.txt`: `sense id TAB b64(node name)` per entry | Lists and their saved meanings |
-| Reading history | `skHistory` binding, `skBasketManager` | `panier/*.txt` titled `skHistory`: `idx|sense id TAB b64(label)` | History items (the label becomes the query) |
-| Notes | `skAnnotation.js` | `annotation/*.txt`: title line, then `'idx|sense id' TAB b64(title) TAB b64(text) TAB b64(tree path) TAB` | Notes with title, on the same sense |
-| Settings | `application.js` `initPref` | `prefs.js` `user_pref("skpref.…", …)` | Text size, autoplay, last query, display options |
+Copy and Print offer the selected saved entry or the whole list, including
+source attribution. Print opens a native preview. Closing the preview leaves
+the list and navigation unchanged. Ctrl+F returns to dictionary search.
 
-`b64` is the original's `btoa(encodeURIComponent(…))`. Entries are matched by
-their source sense ID, so list items and notes keep the meaning they were saved
-on.
+## Notes
 
-Limitations: list files that `_basket_index_.txt` does not name are ignored, as
-the original ignores them, and are reported. `panier/` baskets other than
-`skHistory` are reported as unsupported. History has no scroll positions in the
-original, so imported items open at their sense. Sense IDs missing from the
-selected dictionary and settings other than the ones above are reported and
-skipped. The `history.skn` collection in the dictionary data is a static label
-lookup, not a user's history. A failed import rolls back all of that attempt's
-changes.
+**Personal → Note for This Entry** (Ctrl+Shift+N) opens a plain-text editor with
+an optional title. Source note buttons open their associated meaning. Choose
+**Save Note** to commit the draft. Saving an empty title and body removes the
+annotation. An entry header message indicates saved notes and offers
+**View Notes**.
 
-`tests/test_legacy.py` builds a profile with the original writers' formats and
-checks the preview, sense associations, malformed and unsupported records,
-repeated imports, rollback, symlink escapes, and that profile files are
-unchanged.
+**All Notes** lists saved annotations. Enter or a double-click edits the
+selected note. **Open Note Entry** returns to its dictionary entry and meaning.
+**Delete Note** removes the current annotation. **Delete All Notes…** requires
+confirmation and preserves vocabulary lists. Save failures restore committed
+model data, keep the attempted draft editable and report the error inline.
+
+## History, settings and window state
+
+Back, Forward and History restore the entry, its search query and reading
+position. The history retains the last 20 pages, including supplementary
+word-building and verb-ending pages. Startup restores the last query and
+history position. A lookup started during launch takes precedence over
+restored history.
+
+Window size and maximized state are saved in `cald3staterc`, along with
+per-corpus query, history position and selected-list state. The history entries
+are in `personal.sqlite`. On platforms that allow application positioning,
+the saved position is restored within the available screen; Wayland leaves
+positioning to the compositor.
+
+**Configure CALD3…** saves display and audio choices immediately in `cald3rc`.
+Text size and visibility choices apply when opening entries from search,
+history, lists and supplements. The Audio setting selects Off, UK or US;
+playback is still tracked by OpenSpec task 7.1. See [interface.md](interface.md)
+for the settings pages and keyboard controls.
+
+## Durability and verification
+
+One personal-data thread owns the SQLite connection. Edits run in ordered
+transactions with WAL, foreign keys and `synchronous=NORMAL`. Queued writes
+are drained before shutdown. Copy the database while the application is closed,
+or use SQLite's backup facilities, to include committed WAL data.
+
+The schema version is 1 (`PRAGMA user_version`). Before each migration,
+`VACUUM INTO` creates a self-contained snapshot beside the database, named
+`personal.sqlite.before-v<version>-<UTC timestamp>-<unique id>.sqlite`.
+This includes initialization from an empty format. A failed backup prevents
+migration. Unknown unversioned schemas and newer formats are refused without
+conversion. The main window explains storage failures inline while lookup
+remains available.
+
+| Test | Evidence |
+| --- | --- |
+| `tst_personaldata` | Worker ownership, schema/pragmas, backups, rollback, shutdown drain, interrupted writes and newer formats |
+| `tst_personalfailure` | Keyboard lookup stays usable with an incompatible database; original database unchanged |
+| `tst_lists` | List lifecycle, restart and selected list, meanings, settings, copy/PDF scopes, deletion and failed writes |
+| `tst_notes` | Navigation/restart, titles and literal text, source meanings, indicators, failed saves and bulk deletion |
+| `tst_sessionstate` | Fresh-process history/query/geometry restoration, index deletion/rebuild, early user lookup and runtime file locations |

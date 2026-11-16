@@ -1,5 +1,139 @@
 # Full-corpus checks and acceptance
 
+## Qt Quick rewrite checks
+
+The C++ rewrite is in progress. Build and run its current suite with:
+
+```sh
+nix develop
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+cmake --build build
+ctest --test-dir build --output-on-failure -j 1
+```
+
+The supplied `CALD3/` folder is detected automatically, or configure with
+`-DCALD_TEST_CORPUS=/path/to/CALD3`. CTest builds a shared `.cidx` fixture and
+passes it to the core and GUI suites. Use the Nix shell for the Qt runtime
+paths. Optimized builds and serial tests are needed for timing assertions;
+comparable tier measurements are separate (`docs/performance.md`).
+
+On 2026-11-16, all 47 native CTest checks passed in 157.0 seconds on NixOS
+with Qt 6.12.0 and Kirigami 6.31.0, using the supplied corpus,
+RelWithDebInfo and the offscreen platform. This includes validation of the
+installed desktop entry and AppStream metadata after the temporary-install
+fixture. The user explicitly deferred the missing project homepage warning:
+only `url-homepage-missing` is downgraded to info with
+`--override=url-homepage-missing=info`. Other warnings and errors remain
+failures. A negative check with a missing AppStream description still failed
+with `app-description-required` and exit status 3.
+
+The earlier `CALD_BUILD_GUI=OFF` build also passed all 22 core checks in
+45.3 seconds, including the native maintenance tools. That historical count
+included ECM's generic AppStream check; packaging validation now belongs to
+the GUI installation suite.
+
+The passing checks include every exercise page and interaction family,
+all 69 help topics and their links, native copy/PDF scopes, preview
+cancellation, compact windows, single-instance forwarding, mocked global
+shortcuts, settings/personal-data persistence, and an actual temporary
+installation. The installed launcher starts its GUI helper, owns
+`io.gabriels.cald3`, forwards a second invocation and passes the installed
+maintenance smoke test. `tst_tool` verifies every inventory ID, the same 39
+approved exclusions and the complete native corpus check.
+
+Both calibrated tiers pass the launcher command target: 65.5 ms reference
+and 168.9 ms minimum at the 95th percentile, against 300 ms. These are
+filtered command measurements, not complete release benchmark runs. The
+memory failure remains deferred by user decision; the memory and release
+gates are still open. See `docs/performance.md`.
+
+The newly added native minimum-tier interaction checks expose two further
+failures: 99th-percentile scrolling is 17.06 ms against 16.67 ms, and the
+longest interface event is 109.7 ms against 100 ms. Their treatment is
+explicitly deferred by the user on 2026-11-16, in addition to memory. Their
+budgets and release gates remain unchanged.
+
+The settings tests exercise all modules, form bindings, a fresh-process
+settings round trip, and settings across search, direct entry opening,
+history and supplements. `tst_lists` verifies the personal-list settings route
+and a full list lifecycle across a fresh-process restart. `tst_notes` verifies
+note persistence, source meanings, the entry indicator, failed saves and
+deletion confirmation. Entry tests read the accessibility text and
+hyperlink interfaces and activate a link.
+
+The current Kirigami/desktop-style build logs null-property binding warnings
+while destroying configuration pages (`ScrollablePage.qml` and
+`ScrollBar.qml`). Page creation, form changes, reopening and lookup pass;
+the warnings remain visible in test logs for the manual desktop review.
+
+Manual screen-reader acceptance is **pending**. Orca is unavailable in the
+current environment; automated tests use the offscreen platform. Tasks 4.5
+and 5.7 remain open until their manual checks have evidence. On a desktop
+with Orca enabled:
+
+1. Launch `build/bin/cald --corpus CALD3`, type `run` and press Enter.
+2. Use F6 to visit results and the entry. Check announcements of the current
+   word, document name, entry text and link names.
+3. Read beyond the first viewport, follow an entry link and use Back. Check
+   updated text/links and the restored reading position.
+4. Use Tab/Shift+Tab through controls and links. Check visible focus,
+   activation and a route back to search.
+5. Open settings from the keyboard, change text size and appearance, and
+   visit Entry Content and About. Check useful names for every control.
+6. Record the date, desktop, Orca/Qt versions and any failures here.
+
+Manual microphone acceptance for the C++ practice page (task 7.2) is
+**pending**. Automated tests use a substitute microphone and a muted output.
+With speakers and a microphone connected:
+
+1. Launch `build/bin/cald --corpus CALD3`, look up `abandon` and activate the
+   UK and US buttons. Check that each variety is heard and that the second
+   stops the first.
+2. Set Preferences → Audio → Autoplay to UK, search `abandonment`, and check
+   that the run-on's recording plays.
+3. Activate the microphone button. Check that no microphone is in use
+   (desktop indicator) before Record.
+4. Record a word, Stop, Listen; then Test UK and Test US. Check that the take
+   and both references are heard.
+5. Record without pressing Stop and check that recording ends after ten
+   seconds.
+6. Record, then go Back while recording. Check that the microphone is
+   released and no `practice-*.wav` remains in `~/.cache/cald3`.
+7. Disconnect the microphone with the page open, check the message and the
+   disabled Record button, reconnect it and record again.
+8. Record the date, desktop, audio server, Qt version and any failures here.
+
+## Native full-corpus maintenance check
+
+```sh
+build/bin/cald-tool --corpus CALD3 --index build/test-index.cidx \
+  full-check build/full-corpus-native.json
+build/bin/cald-tool --corpus CALD3 --evidence docs/parity-evidence.json \
+  --output docs/feature-parity.md inventory
+```
+
+The reviewed report is [`full-corpus-native.json`](full-corpus-native.json).
+It records 36,840 native entry documents, 686,822 anchors, no unknown tags,
+41,886 reachable headwords, 2,177 SMART categories and 80,250 linked SMART
+records, 99 advanced filters, 677 decoded pictures with 1,875 hotspots,
+32 study PDFs with 74 pages, 123 exercises with 262 reachable pages and
+63 original help topics. Every one of the 1,024 original files has the same
+checksum before and after the run.
+
+Raw validation still reports the 34 missing SMART references in the supplied
+distribution. The report distinguishes those exact reviewed source gaps
+from unexpected errors; there are no unexpected errors. The application
+reconstructs the three absent category pages from surviving evidence. The
+source-gap catalog cannot exempt other errors or change the original files.
+
+The generated inventory retains all 2,011 source IDs: 1,285 verified,
+687 internal and 39 approved exclusions, with no pending/partial/blocked
+row. Its native test citations do not replace manual accessibility,
+desktop or performance release checks.
+
+The following sections preserve Python prototype evidence. They do not
+certify parity, manual acceptance or release readiness of the C++ rewrite.
+
 ## Reproducible commands
 
 From the repository root, with the runtime from the README:
@@ -59,7 +193,7 @@ were only read.
 audio state, every exercise page and family, and copy/print scopes; their
 documents in `docs/` describe what each checks.
 
-## Hands-on acceptance (task 10.4)
+## Historical prototype acceptance (prototype task 10.4)
 
 The user accepted task 10.4 on 2026-11-15 without a separate integrated run.
 What has hands-on evidence, and what was accepted on automated evidence only:

@@ -1,0 +1,30 @@
+<h1>Looking up words from other applications</h1>
+<p>Copy a word in another application, then invoke clipboard lookup to read
+it in CALD3. Selecting or pointing at text by itself does not trigger a lookup.</p>
+<h2>Copy, then look up</h2>
+<p>Copy a word in any application, switch to CALD3 and choose
+<b>Dictionary → Look Up Clipboard</b> (Ctrl+Shift+V). This works everywhere.</p>
+<h2>A keyboard shortcut</h2>
+<p>Add a shortcut in your desktop's keyboard settings that runs</p>
+<pre>cald --clipboard --quickfind</pre>
+<p>Copy a word, press the shortcut, and the compact QUICKfind window shows it.
+If CALD3 is already open, the running window is used. <code>cald --lookup WORD</code>
+looks up a given word.</p>
+<ul>
+<li>GNOME: Settings → Keyboard → Keyboard Shortcuts → Custom Shortcuts.</li>
+<li>KDE Plasma: System Settings → Shortcuts → Custom Shortcuts.</li>
+<li>Hyprland: <code>bind = SUPER, D, exec, cald --clipboard --quickfind</code></li>
+<li>Sway or i3: <code>bindsym $mod+d exec cald --clipboard --quickfind</code></li>
+</ul>
+<h2>A global shortcut from CALD3</h2>
+<p>After installing CALD3's desktop entry, open <b>Settings → Dictionary Folder
+→ Desktop Lookup</b> and enable <b>Global shortcut for clipboard lookup</b>.
+The setting is saved immediately. CALD3 suggests Ctrl+Alt+L; your desktop
+controls assignment and approval.</p>
+<p>The setting shows the assigned key or the reason registration failed.
+<b>Retry Shortcut Registration</b> starts a fresh request. If the desktop has
+no shortcut service or declines it, bind the launcher command above in the
+desktop's keyboard settings. Clipboard lookup and compact windows remain
+available.</p>
+<p>Some Wayland desktops ignore the request to keep QUICKfind above other
+windows.</p>

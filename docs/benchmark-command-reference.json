@@ -1,0 +1,75 @@
+{
+    "budgets_met": true,
+    "cache": "warm",
+    "calibration": {
+        "cpus": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+        ],
+        "date": "2026-11-15T19:14:02Z",
+        "deviation": -0.03954312508577996,
+        "host_cpu": "Intel(R) Core(TM) Ultra 7 356H",
+        "host_score": 2765,
+        "host_score_source": "Geekbench 6 single-core, LaptopMedia average",
+        "memory_max_bytes": 8589934592,
+        "period_us": 5000,
+        "quota_us": 3130,
+        "slowdown_vs_host": 2.453416149068323,
+        "tier_cpu": "Intel Core i5-8250U (4 cores, 8 threads)",
+        "tier_score": 1127,
+        "tier_score_source": "Geekbench 6 single-core, CPU-Monkey ranking",
+        "workload_host_ms": 45.308983,
+        "workload_target_ms": 111.1617905900621,
+        "workload_tier_core_free_ms": 63.667997,
+        "workload_verified_ms": 106.766106
+    },
+    "comparable": true,
+    "frame_interval_target_ms": 16.666666666666668,
+    "launches": [
+    ],
+    "memory": {
+    },
+    "not_comparable_reasons": [
+    ],
+    "private_memory_kib": 38720,
+    "results": [
+        {
+            "budget_ms": 300,
+            "failures": [
+            ],
+            "median_ms": 50.442341,
+            "name": "command",
+            "p95_ms": 65.529403,
+            "passed": true,
+            "samples_ms": [
+                50.442341,
+                31.645781,
+                49.186704,
+                41.597117,
+                52.764975,
+                40.321156,
+                31.512025,
+                40.762188,
+                51.899508,
+                65.529403,
+                48.951547,
+                42.977606,
+                44.960309,
+                57.190495,
+                70.119093,
+                60.294171,
+                55.677724,
+                55.596025,
+                61.941812,
+                59.256939
+            ]
+        }
+    ],
+    "tier": "reference"
+}

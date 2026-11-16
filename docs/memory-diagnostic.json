@@ -1,0 +1,65 @@
+{
+  "memory": {
+    "after_lookups_private_kib": 241716,
+    "close_limit_bytes": 220000000,
+    "closed_views": [
+      {
+        "breakdown_kib": {
+          "corpus": 27588,
+          "heap_and_anonymous": 109900,
+          "index": 55808,
+          "libraries": 104516
+        },
+        "passed": false,
+        "private_kib": 297812,
+        "view": "help",
+        "web_views_destroyed": true
+      },
+      {
+        "breakdown_kib": {
+          "corpus": 27668,
+          "heap_and_anonymous": 130060,
+          "index": 55872,
+          "libraries": 104516
+        },
+        "passed": false,
+        "private_kib": 318116,
+        "view": "exercises",
+        "web_views_destroyed": true
+      },
+      {
+        "breakdown_kib": {
+          "corpus": 29728,
+          "heap_and_anonymous": 140860,
+          "index": 55872,
+          "libraries": 108116
+        },
+        "passed": false,
+        "private_kib": 334576,
+        "view": "study",
+        "web_views_destroyed": true
+      }
+    ],
+    "lookup_breakdown_kib": {
+      "corpus": 26836,
+      "heap_and_anonymous": 99424,
+      "index": 55424,
+      "libraries": 60032
+    },
+    "lookup_limit_bytes": 200000000,
+    "lookup_peak_private_kib": 242356,
+    "lookups": 500,
+    "passed": false,
+    "sample_interval_ms": 10,
+    "settle_after_close_ms": 3000
+  },
+  "conditions": {
+    "date": "2026-11-15",
+    "architecture": "x86-64",
+    "corpus": "complete supplied corpus",
+    "index": "current",
+    "tier": "unconstrained",
+    "platform": "offscreen",
+    "comparable_tier_run": false
+  }
+}

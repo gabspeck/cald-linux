@@ -1,41 +1,115 @@
-# Main window and keyboard use
+# Main window, settings and keyboard use
 
-The main window has a menu bar, a toolbar, the Words/Results lists on the left
-and the entry on the right. The splitter and the window can be resized; the
-minimum size is 720 × 480. The menu bar repeats every toolbar command, so all
-commands stay reachable at any width and from the keyboard (Alt+letter).
+The C++ application (`build/bin/cald`) uses Qt Quick and Kirigami. Wide windows
+show Words/Results beside the entry; narrow windows show one page at a time.
+Opening a result brings the entry forward. The page-row Back arrow returns
+to the list in a narrow window. The entry's Back, Forward and History commands
+restore earlier entries, search text and reading positions.
+
+The search field has focus at launch. Typing positions the alphabetical word
+list; Enter searches and opens the first result. Choosing a word from the list
+also works for spellings that cannot be entered as queries. Unsuccessful
+searches offer spelling suggestions; malformed queries are explained inline.
+Initial index preparation shows progress, Cancel and Resume in the window.
+
+Every command appears in the hamburger menu. Ctrl+M toggles the optional menu
+bar and saves that choice. Features still being ported have disabled commands.
 
 | Keys | Action |
 | --- | --- |
-| Ctrl+F | Focus the search box |
-| Enter (search box) | Search |
-| Typing in the search box | Position the alphabetical word list |
-| Enter (word or result list) | Open the selected word or entry |
-| F6 / Shift+F6 | Move between search box, visible list and entry |
-| Tab / Shift+Tab (entry) | Move between links and buttons in the entry |
-| Alt+Left / Alt+Right | Back / Forward |
-| Ctrl+L | Look up the text selected in the entry |
-| Ctrl+Shift+V | Look up the clipboard text |
-| Ctrl+= or Ctrl++ / Ctrl+- / Ctrl+0 | Larger / smaller / normal text |
-| Ctrl+Shift+M | My lists |
-| Ctrl+Shift+N | Note for the current entry |
-| Ctrl+, | Preferences (platform shortcut) |
-| Escape | Leave QUICKfind or SUPERwrite |
+| Ctrl+F | Focus and select the search text |
+| Enter in search | Search and open the first result |
+| Down in search | Focus the visible word or result list |
+| Enter in a list | Open the selected word or result |
+| F6 / Shift+F6 | Cycle between search, the visible list and the entry |
+| Tab / Shift+Tab in the entry | Move between links; leave at the ends |
+| Enter on an entry link | Follow the link |
+| Alt+Left / Alt+Right | Restore the previous / next history page |
+| Ctrl+L | Look up selected entry text |
+| Ctrl+Shift+V | Look up clipboard text |
+| Ctrl+C in the entry | Copy the selection |
+| Ctrl+Shift+C | Copy the entry selection from the menu |
+| Ctrl++ / Ctrl+- / Ctrl+0 | Larger / smaller / normal text |
+| Ctrl+M | Show or hide the menu bar |
+| Preferences shortcut shown in the menu | Configure CALD3 |
 | Ctrl+Q | Quit |
 
-F6 is the way out of the entry view: Tab cycles inside the web content, like a
-browser page. Compact modes hide the menu bar, but its shortcuts keep working.
+Standard shortcuts follow the desktop's `QKeySequence::StandardKey` settings.
+Double-clicking an entry word looks it up; Back restores the earlier entry
+and position. Selection can span paragraphs. The entry context menu offers
+copy and lookup.
 
-Every focusable native control has an accessible name. Text size follows the
-original's three sizes (Small, Medium, Large) and applies to the entry and to
-the word and result lists. Appearance can follow the system or be forced to
-Light or Dark. Forced appearances also set an explicit Qt palette, because some
-platform themes ignore Qt's color-scheme request; the entry page switches with
-it through CSS `light-dark()` colors.
+## Settings
 
-Typing and pressing Enter quickly cancels the pending word-list positioning, so
-the result list stays in front.
+**Configure CALD3…** opens a Kirigami Addons ConfigurationView. Changes are
+saved immediately in `$XDG_CONFIG_HOME/cald3rc` (normally `~/.config/cald3rc`)
+using a generated KConfigXT class. Lookup stays available while settings are open.
 
-`tests/test_gui_integration.py::test_main_shell_keyboard_focus_names_scaling_and_appearance`
-checks accessible names, menu coverage, keyboard lookup, F6 and Tab movement in
-and out of the entry, text scaling, both appearances, and the minimum size.
+| Page | Controls |
+| --- | --- |
+| Appearance and Text | Follow System, Light or Dark; Small, Medium or Large text; menu bar visibility |
+| Audio | Autoplay Off, UK or US; playback remains part of task 7.1 |
+| Entry Content | Phonetics, UK/US speakers, practice buttons, grammar, irregular endings, SMART and other supplements |
+| Dictionary Folder | Current folder and chooser; remembered after a successful open |
+| Search Index | Rebuild, progress and Cancel; the current index remains usable during a rebuild |
+| About CALD3 | KAboutData version, platform information and original content acknowledgments |
+
+Text size affects entries, supplements, alphabetical words and result rows.
+Visibility changes rebuild the displayed entry on the lookup thread and keep
+its reading position. Cached entries made with older settings are invalidated.
+Back and Forward use the current settings. Choosing another dictionary folder
+clears the previous corpus's results and cached entries and restores the chosen
+corpus's saved session. Personal data remains associated with its corpus.
+
+Light and Dark select the installed Breeze schemes and set Qt's color-scheme
+hint. Follow System restores the desktop's choice. Entry formats follow the
+live Kirigami theme palette. The Nix shell supplies the Breeze schemes and icons.
+
+## Verification
+
+`tests/qml/tst_mainwindow.cpp` covers lookup, adaptive columns, history, menus,
+shortcuts and focus cycling. `tests/qml/tst_preferences.cpp` covers each settings
+page, form bindings, non-modal behavior, persistence in a fresh process, and
+settings across search, direct entry opening, history and supplements.
+Tests use private configuration and data folders.
+
+`tests/qml/tst_entrycontroller.cpp` covers selection, keyboard links and the
+text/hyperlink accessibility API. Manual screen-reader checks remain in
+`docs/acceptance.md`; the page checklist is in `docs/hig-conformance.md`.
+`tests/qml/tst_lists.cpp` covers the My Lists page and settings when opening a
+saved meaning. Compact modes and other prototype features remain tracked by
+the active OpenSpec change.
+
+## My Lists
+
+Open **Personal → My Lists** (Ctrl+Shift+M). The page toolbar and
+**Personal → List Actions** offer New List, Rename, Delete, Add Current Entry,
+Remove and Open. Enter or a double-click opens the selected saved meaning.
+Ctrl+F returns to search. Name editing stays in the page; deleting a list
+requires confirmation. Removing an entry removes only that membership.
+
+Copy and Print offer the selected saved entry or the whole list, with the
+dictionary's attribution. Print opens a native preview. Closing it leaves
+the list and reading history unchanged. Saved lists survive restarting and
+are associated with the corpus content hash rather than the search index.
+
+## Notes
+
+**Personal → Note for This Entry** (Ctrl+Shift+N) opens the note for the current
+meaning. Type an optional title and plain text, then choose **Save Note**.
+Source note buttons open their associated meaning. An entry with saved notes
+shows a message with **View Notes**.
+
+**All Notes** lists saved annotations. Enter or a double-click edits the
+selected note; **Open Note Entry** opens its source entry and meaning. Note
+actions are also in the Personal menu. Deleting all notes requires
+confirmation and leaves lists intact. A failed save leaves the draft editable
+and reports the error inline. `tst_notes` verifies navigation and restart
+persistence, distinct meanings, editing, rollback and bulk deletion.
+
+## Restored state
+
+History, the last query, the selected vocabulary list and window state survive
+restart and search-index rebuilds. Wayland leaves window placement to the
+compositor. See [personal-data.md](personal-data.md) for the file locations,
+and durability checks.

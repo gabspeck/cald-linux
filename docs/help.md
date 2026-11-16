@@ -1,37 +1,47 @@
 # Help
 
-The original Help popup loaded the RoboHelp WebHelp centre from `help.skn`
-(`help_cald3.htm`), whose frames, contents and search were built by scripts.
-**Help → Help contents** (F1) opens the native help window instead:
+F1 or **Help → CALD3 Handbook** opens a Kirigami page containing the original help
+topics and Linux-specific guidance. The native contents list replaces the
+original RoboHelp frames and scripted contents/search interface.
 
-- The contents tree is read from the original `whxdata/whtdata0.xml`: 63
-  topics in 16 books, in their original order.
-- A **CALD3 on Linux** book adds pages the Windows help could not have: CALD3
-  on Linux (corpus selection, data locations, first start), Keyboard shortcuts,
-  Looking up words from other applications (clipboard and desktop shortcuts),
-  Pronunciation practice, and Solving
-  problems (missing or damaged collections, rebuilding the index, audio,
-  backups of personal data).
-- Topics are rendered without the RoboHelp scripts. Links between topics stay
-  in the help window, with Back and Forward; images come from the help
-  collection; web addresses in the acknowledgements open only when clicked.
-- **Find a help topic** narrows the contents to topics whose title or text
-  contains all the words typed, in place of the original Search tab.
+- The original `whxdata/whtdata0.xml` supplies 63 topics in 16 books, in
+  source order.
+- A **CALD3 on Linux** book adds six topics: CALD3 on Linux, Keyboard
+  shortcuts, Looking up words from other applications, Pronunciation
+  practice, Colour key, and Solving problems.
+- **Find a help topic** matches every word typed against the topic's title
+  and body, ignoring case. Matching topics retain their parent books.
+  Topic text is prepared on the background pool; filtering reads no corpus
+  files on the interface thread. Clear the field to restore all topics.
+- Topic links stay within help. Back and Forward follow its reading
+  history. The requested topic follows link navigation, so selecting an
+  earlier topic in the contents always opens it again.
+- An explicit click on an HTTP or HTTPS link opens the desktop browser.
+  Embedded network requests and redirects remain blocked. Missing topics
+  produce an inline error.
 
-Every window has a Help route: F1 opens the main dictionary, QUICKfind or
-SUPERwrite topic for the current mode, and Help buttons in the SMART thesaurus,
-advanced search, picture, study, exercise, list, note, preferences, content and
-colour key windows open their original topic (`help.ROUTES`); pronunciation
-practice opens its native page. The Help menu also lists the legal notices and
-the editorial and software acknowledgements.
+The contents and topic view sit side by side in a wide window and stack
+vertically in a narrow window. The topic list supports keyboard selection
+and Enter. Named Back and Forward actions sit in the page toolbar.
 
-`help.skn` also contains `CALD help centre 170108.zip`, a January 2008 archive of
-the same 349 files. Its pages differ only in byte layout; the visible text of
-every page matches, and the original code never opens it, so the native help
-uses the extracted files.
+The browser and its off-the-record profile are created on first opening
+and destroyed when the page is hidden. Original help scripts are disabled;
+images and styles come from the local help collection. Native topics are
+application resources and contain the C++ application's commands and XDG
+storage locations.
 
-`tests/test_help.py` checks the contents, that every topic renders without
-RoboHelp scripts and all its links and images resolve offline, the native
-pages' links, and the archive. `tests/test_gui_integration.py::test_help_contents_links_search_and_routes`
-opens all 68 topics in the real view and checks links, Back/Forward, finding a
-topic and the F1 and window routes.
+Application Help routes select topics for the dictionary, SMART, advanced
+search, pictures, study pages, exercises, lists, notes and preferences.
+The handbook includes legal, editorial and software acknowledgements. The
+Help menu also provides the colour key and About CALD3.
+`HelpBrowser::topic()` holds the route mapping.
+
+`help.skn` also contains `CALD help centre 170108.zip`, a January 2008 archive
+of the same help resources. The application serves the extracted collection;
+the reader also supports the nested archive.
+
+`tests/qml/tst_helppage.cpp` opens all 69 topics, verifies their local links
+and images, searches body text with multiple words, follows real anchors,
+checks external-browser dispatch, and exercises Back/Forward. It also
+checks lazy browser creation, off-the-record storage, and rejection of
+file/data/HTTP/HTTPS/WS/WSS content transports.

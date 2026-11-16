@@ -8,29 +8,31 @@ lists, "Vocabulary, Grammar, Pronunciation" (14 topics) and "General Information
 (18 topics), and showed the selected PDF through the Acrobat plugin. Entries link
 to particular topics with `openStudyPage(group, row)`.
 
-**Tools → Study pages**, or a study link in an entry, opens the native window:
+**Tools → Study Pages**, or a study link in an entry, opens a Kirigami page:
 
-- A tree with the same two groups and 32 topics, read from the original arrays.
+- A topic list with the same two groups and 32 topics, read from the original arrays.
   An entry link selects its topic.
 - The PDF is rendered with Qt PDF from the `study_pages` collection, through a
-  temporary copy in the user's temporary directory.
+  temporary copy under `QStandardPaths::CacheLocation` (`~/.cache/cald3` by default),
+  removed when the topic changes or the page closes.
 - **Previous page**, **Next page** and the page box move through the document;
-  the zoom box sets 25–400 %, and **Fit width** fits the page to the window.
-- **Print** opens the system print dialog and prints the chosen page range;
+  **Zoom In** and **Zoom Out** set 25–400 %, and **Fit Width** fits the page to the window.
+- **Print** opens the system print dialog and prints the document;
   cancelling prints nothing.
 
-The PDFs contain no link annotations, so links go one way, from entries into
-study pages. The Acrobat plugin's own text search and selection are not
-reproduced.
+The supplied PDFs contain no dictionary reference links. QtPdf detects web
+addresses and email-like text (including phonetic examples); these are not
+dictionary references. Entry study links select their source topic.
 
-`tests/test_study_preferences.py` opens and renders all 32 PDFs, follows an entry
-link to "Geographical names", uses the page and zoom controls and the
-Previous/Next buttons, and prints to a PDF file (checking the page count), with
-a cancelled print producing nothing.
+`tests/qml/tst_studypage.cpp` opens all 32 PDFs in `PdfMultiPageView`, inventories
+their links, follows an entry link to "Irregular verbs", uses the page and zoom
+controls and the Previous/Next buttons, prints to a PDF file (checking the page
+count), and verifies that closing and reopening removes and recreates the
+temporary document.
 
 ## Exercises
 
-**Tools → Exercises** opens the exercise window. The catalog is read from the
+**Tools → Exercises** opens a Kirigami page with a grouped catalog and an integrated exercise view. The catalog is read from the
 original `content/popup/exercises_menu.xul` in `cald3.jar`: Grammar (8),
 Vocabulary (8), Pictures (58) and Exam practice (49, in nine groups: FCE
 Reading, FCE Use of English, CAE Reading, CAE English in Use, CPE Reading, CPE
@@ -59,7 +61,7 @@ application's `exercise-shim.js`:
 
 The engine's two string timers (`setTimeout("CTimerTick()")`) are rewritten to
 function timers when `exercise.js` is served. The page never navigates to report
-results; the window reads the score and feedback sounds from the page five
+results; the native controls read the score and feedback sounds from the page five
 times a second.
 
 ### Controls
@@ -70,8 +72,8 @@ times a second.
 | Show Answers | Fills in the correct answers and resets the count |
 | Clear | Empties the answers; for pictures, restores the word list |
 | More (grammar and vocabulary) | Next page of the exercise, wrapping round; the first page is random, as in the original |
-| Show Me (pictures) | Press and hold to outline the selected word's object |
-| Print | Prints the exercise with its print style sheet (the print-only task wording and answer lines); a picture exercise prints its header, word list and picture together, like the original `print.html` |
+| Show Me (pictures) | Hold the Show Me button to outline the selected object, or toggle the Show Me page/menu action |
+| Print | Prepares the exercise with its print style sheets, title and source attribution, then opens a non-modal native print preview; picture output includes the source picture frames and word list |
 | Help | Opens the original help topic "To do an exercise" |
 
 In picture exercises, choose a word, then click its object in the picture. A
@@ -96,15 +98,33 @@ punctuation, and accept the supplied alternatives (`correct2`, `correct3`, …;
 The engine also contains click, word and sentence dictation, anagram,
 drag-and-drop and hint types. No supplied page uses them, so they are not
 supported (a scope exception approved on 2026-11-15): the page adapter builds
-only the five families above, and a page using one of the others logs
-"exercise: unsupported interaction type …", which the exercise-wide test
+only the five families above, and a page using one of the others reports
+"exercise: unsupported interaction type …" in an inline message, which the exercise-wide test
 treats as a failure. The parity inventory marks their engine code `excluded`.
 
-`tests/test_exercises.py` checks the catalog against the original menu, page
-adaptation, each data-backed family with real pages (right and wrong answers,
-alternatives, keyboard typing, scoring, Show Answers, Clear), the picture flow
-(selection, guesses, sounds, Show Me, Clear), More wrapping, double-click
-lookup, Help, and printing of a text and a picture exercise, with a cancelled
-print producing nothing. It also loads every one of the 262 reachable pages and
-fails on any script error, unsupported inline handler or console warning from
-the engine.
+The page actions are also available under **Tools → Exercise Actions** in
+the hamburger menu and optional menu bar. Check Answers and Show Answers are
+shown for text exercises; Show Me is shown for pictures; More is offered for
+multi-page grammar and vocabulary exercises. The answer count and proportion
+bar accompany the source content. Unsupported interactions and failed loads
+produce inline errors.
+
+Opening Help above an exercise preserves the loaded exercise and its answers.
+Closing the exercise releases its browser and off-the-record profile; reopening
+returns to the selected exercise. Double-clicking selected exercise text looks
+it up in the main dictionary. Browser script replies carry the current page's
+generation so old results cannot replace a newly chosen exercise's state.
+
+Printing runs Chromium's PDF preparation asynchronously and renders the native
+preview pages on the thread pool. Print-only headings and source attribution
+are removed after preparation, and closing the preview leaves exercise
+navigation and answers unchanged.
+
+`tests/qml/tst_exercisepage.cpp` checks the 123-item catalog and menus, evaluates
+correct and incorrect answers for all five supplied interaction families,
+checks alternate type-in answers and normalization, exercises Check/Show/Clear,
+picture guesses and feedback sounds, Show Me, More wrapping, Help and lookup.
+It verifies text and picture PDF contents and preview cancellation, loads all
+262 reachable pages with their pictures, and checks that unsupported types are
+reported without building a question. The source-derived interaction probes
+are in `tests/qml/data/exercise-probes.js`.

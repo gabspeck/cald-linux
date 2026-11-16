@@ -1,0 +1,176 @@
+{
+  "format": 1,
+  "provenance": "The 34 missing SMART references in the supplied original distribution, recorded in docs/validation-baseline.json. No other error is exempt.",
+  "errors": [
+    {
+      "collection": "as",
+      "resource": "00001/0000183/000018367.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "as",
+      "resource": "00001/0000183/000018374.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "as",
+      "resource": "00003/0000398/000039820.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "as",
+      "resource": "00037/0003748/000374804.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "as",
+      "resource": "00046/0004647/000464729.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "as",
+      "resource": "00047/0004741/000474187.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "as",
+      "resource": "00061/0006186/000618623.xml",
+      "message": "Unresolved SMART category: st/KJAA/KJAA.xml"
+    },
+    {
+      "collection": "as",
+      "resource": "00066/0006639/000663943.xml",
+      "message": "Unresolved SMART category: st/F+B_/F+B.xml"
+    },
+    {
+      "collection": "as",
+      "resource": "00081/0008145/000814581.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "fs",
+      "resource": "00001/0000183/000018360.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "fs",
+      "resource": "00003/0000398/000039813.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "fs",
+      "resource": "00037/0003747/000374797.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "fs",
+      "resource": "00046/0004647/000464713.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "fs",
+      "resource": "00047/0004741/000474180.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "fs",
+      "resource": "00061/0006186/000618616.xml",
+      "message": "Unresolved SMART category: st/KJAA/KJAA.xml"
+    },
+    {
+      "collection": "fs",
+      "resource": "00066/0006639/000663936.xml",
+      "message": "Unresolved SMART category: st/F+B_/F+B.xml"
+    },
+    {
+      "collection": "fs",
+      "resource": "00081/0008145/000814574.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00001/0000183/000018361.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00001/0000183/000018364.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00001/0000183/000018371.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00003/0000398/000039814.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00003/0000398/000039817.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00037/0003747/000374798.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00037/0003748/000374801.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00046/0004647/000464714.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00046/0004647/000464726.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00047/0004741/000474181.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00047/0004741/000474184.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00061/0006186/000618617.xml",
+      "message": "Unresolved SMART category: st/KJAA/KJAA.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00061/0006186/000618620.xml",
+      "message": "Unresolved SMART category: st/KJAA/KJAA.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00066/0006639/000663937.xml",
+      "message": "Unresolved SMART category: st/F+B_/F+B.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00066/0006639/000663940.xml",
+      "message": "Unresolved SMART category: st/F+B_/F+B.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00081/0008145/000814575.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    },
+    {
+      "collection": "popup_fs",
+      "resource": "00081/0008145/000814578.xml",
+      "message": "Unresolved SMART category: st/IID_/IID.xml"
+    }
+  ]
+}

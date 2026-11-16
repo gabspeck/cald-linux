@@ -1,5 +1,11 @@
 # CALD3 Native
 
+The current Qt 6/QML/C++ rewrite is documented in [Desktop integration](docs/desktop.md)
+and [Native acceptance checks](docs/acceptance.md). Build and run that version
+with CMake inside `nix develop`. Its release performance and manual desktop
+checks remain open. The Python prototype and the historical instructions
+below are retained until the rewrite's release gates pass.
+
 Native Linux version of the supplied Cambridge Advanced Learner's Dictionary,
 third edition. It reads the original CALD3 files in place, needs no Windows
 components or Wine, and works offline. Implementation is tracked in

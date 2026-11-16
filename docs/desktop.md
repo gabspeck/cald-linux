@@ -1,148 +1,138 @@
-# Compact modes and desktop integration
+# Desktop integration
 
-## QUICKfind and SUPERwrite
+## Compact windows
 
-The original `swapAll` switched one window between three layouts: the main
-dictionary (800 × 600), QUICKfind (328 × 419) and SUPERwrite (488 × 374). The
-compact layouts kept the search box, Find, Words/Results, the entry, Back to
-main dictionary, Copy, Print and Help; they stayed on top of other windows and
-turned on the cross-application lookup listener.
+**View → QUICKfind** and **View → SUPERwrite** open separate compact windows.
+They share the corpus, search worker, preferences, audio player and personal
+library with the main dictionary. Words/Results and the entry are stacked
+vertically. Switching windows preserves the query, selected entry, history
+and reading position. **Main Dictionary**, Escape, or closing a compact
+window returns to the main dictionary at its previous size and position.
+Each compact window saves its own size and position in `cald3staterc`.
 
-**Tools → QUICKfind** or **Tools → SUPERwrite** switches the native window:
+Compact windows request the window manager's stay-on-top flag. Placement and
+activation remain subject to the compositor's rules. QUICKfind follows the
+source's compact entry rules: pronunciation, SMART, pictures and supplements
+are hidden. SUPERwrite keeps writing references such as collocations, learner
+errors, usage notes, examples, word building and verb endings. Its More menu
+also provides Study Pages and mode-specific Help.
 
-- The search box keeps its query, and Words/Results and the entry stay
-  available, stacked vertically. Lookups use the same search and entry services
-  as the main window.
-- The menu bar and the main-only toolbar items (My lists, Note, Tools, History,
-  Cancel) are hidden; **Main dictionary** (Escape) returns. Menu shortcuts keep
-  working.
-- Each mode opens at the original size the first time and then keeps its own
-  size and position, saved across restarts. Returning to the main dictionary
-  restores its geometry.
-- Compact modes ask the window manager to keep the window on top. X11 window
-  managers honour this; most Wayland compositors decide placement themselves
-  and may ignore it.
-- QUICKfind shows entries like the original `qf.css`: no pronunciation,
-  SMART thesaurus, pictures or supplements. SUPERwrite, the writing companion,
-  follows `sw.css`: it keeps collocations, learner errors, usage notes, extra
-  examples, word building and verb endings, and hides pronunciation, SMART and
-  pictures.
+`tst_desktop` drives both windows against the full corpus, checks query and
+entry preservation, independent geometry, return to the main dictionary,
+stay-on-top requests, explicit clipboard lookup and second-process forwarding.
+Manual Plasma/non-Plasma and Orca reviews remain open.
 
-`tests/test_gui_integration.py::test_quickfind_and_superwrite_modes` checks
-query preservation, layout, on-top state, the hidden and kept entry content in
-each mode, lookup in a compact mode, main geometry restoration and per-mode
-geometry after a restart.
+## Launcher commands and D-Bus
 
-## Looking up text from other applications
+| Command | Action |
+| --- | --- |
+| `cald --lookup WORD` | Look up a word or quoted phrase in the active window |
+| `cald --clipboard` | Read the clipboard once and look it up |
+| `cald --quickfind` | Open QUICKfind |
+| `cald --clipboard --quickfind` | Look up the clipboard in QUICKfind |
+| `cald --corpus DIR` | Select a corpus when starting the application |
 
-The original QUICKfind captured the word under the mouse in other Windows
-programs through a system hook. The native port does not: Wayland gives a
-window no access to text selected in other applications unless it has focus,
-and an X11-only selection monitor would cover only some sessions, so automatic
-capture was dropped (a scope exception approved on 2026-11-15). The application
-reads other applications' text only from the clipboard, when asked. Three routes:
+`KDBusService` owns the single-instance service `io.gabriels.cald3`. A second
+invocation forwards its arguments to the running process and exits. Queries
+received during index preparation wait until lookup is ready; newer pending
+requests supersede older ones. Lookup accepts a word or phrase of at most
+256 characters, with whitespace collapsed. Empty or oversized clipboard text
+is explained in the window. `--lookup` and `--clipboard` are mutually exclusive.
+`--corpus` is a startup option; it does not switch a running instance's corpus.
 
-1. **Look up clipboard** (Tools menu, Ctrl+Shift+V): copy a word anywhere, switch
-   to CALD3 and look it up. Whitespace is collapsed and surrounding quotes and
-   punctuation are dropped, so `“look↵ up”` becomes `look up`. Empty text and
-   text over 256 characters are refused with a message.
-2. **Launcher commands**, for a desktop keyboard shortcut or a script:
+The desktop file is D-Bus activatable. Its QUICKfind and Look Up Clipboard
+actions also work through `org.freedesktop.Application.ActivateAction` at
+`/io/gabriels/cald3`. The desktop file, icon, metainfo component and service
+name derive from the single CMake `CALD3_APP_ID` setting.
 
-   | Command | Effect |
-   | --- | --- |
-   | `cald-native --lookup WORD` | Look up WORD |
-   | `cald-native --clipboard` | Look up the clipboard text |
-   | `cald-native --quickfind` | Show the compact QUICKfind window |
-   | `cald-native --clipboard --quickfind` | Both: the usual shortcut binding |
+## Global shortcut
 
-   When CALD3 is already running, the command hands the request to it over a
-   per-user local socket and exits; the running window comes forward. A request
-   made while the dictionary index is still loading is kept and run when it is
-   ready. Only a lookup text (at most 256 characters), a clipboard flag and a
-   QUICKfind flag are accepted.
+In **Settings → Dictionary Folder → Desktop Lookup**, enable **Global shortcut
+for clipboard lookup**. The asynchronous QtDBus client registers
+`lookup-clipboard`, suggests Ctrl+Alt+L, and displays the desktop's assigned key.
+The desktop may ask for consent or require its own shortcut configuration.
+Install the desktop entry before enabling registration. The application
+identifies itself to the host portal registry with its desktop ID.
 
-   Examples: GNOME Settings → Keyboard → Custom Shortcuts with the command
-   `cald-native --clipboard --quickfind`; KDE System Settings → Shortcuts →
-   Custom Shortcuts; Hyprland `bind = SUPER, D, exec, cald-native --clipboard --quickfind`;
-   Sway `bindsym $mod+d exec cald-native --clipboard --quickfind`.
-3. **Global shortcut through the desktop portal** (opt-in, Preferences): CALD3
-   registers "Look up the clipboard in QUICKfind" (`lookup-clipboard`) with the
-   `org.freedesktop.portal.GlobalShortcuts` portal and does the same as
-   `--clipboard --quickfind` when it is pressed. The portal only reports the key
-   press; the text still comes from the clipboard. GNOME and KDE ask the user to
-   confirm and pick a key (CALD3 suggests Ctrl+Alt+L). Hyprland lists it as
-   `cald-native:lookup-clipboard`, bound with
-   `bind = SUPER, D, global, cald-native:lookup-clipboard` (hyprland.conf) or
-   `hl.bind("SUPER + D", hl.dsp.global("cald-native:lookup-clipboard"))`
-   (hyprland.lua, 0.57). Portals grant shortcuts only to installed applications:
-   CALD3 registers its connection as `cald-native` with the host registry, which
-   needs the desktop entry (Preferences → Install desktop entry). Preferences shows
-   the assigned key or the reason it failed: no portal, no desktop entry, or a
-   declined request. A failure is not retried until Preferences is saved again, so
-   the desktop is not asked repeatedly. The portal connection runs on a background
-   thread with `jeepney`, because PySide's QtDBus cannot send the portal's
-   `a(sa{sv})` shortcut list.
+Registration follows the [XDG GlobalShortcuts interface](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.GlobalShortcuts.html)
+and subscribes to each request's Response before sending the method call.
+Only activation signals for this application's session and shortcut trigger
+a lookup. Disabling the option closes the portal session. Declined, missing,
+closed or timed-out sessions display the fallback command; failures are retried
+only when requested. **Retry Shortcut Registration** starts a fresh attempt.
+`tst_shortcutportal` uses a private D-Bus daemon without service autoactivation
+to check granted, denied, missing and closed sessions, real `a(sa{sv})`
+marshalling, immediate replies, activation filtering and cleanup.
 
-`tests/test_activation.py` checks the message format, the launcher forwarding to
-a running instance from a separate process, text normalization, and that no
-module reads or watches the primary selection. `tests/test_shortcuts.py` runs the
-global shortcut against a fake portal on a private D-Bus daemon: registration and
-the reported key, activation of only this session's shortcut, a portal without an
-assigned key, no portal and no bus, a missing desktop entry, declined requests at
-either step, and that a failure is not requested again.
-
-Verified on 2026-11-15 in a Hyprland 0.57.1 Wayland session (xdg-desktop-portal
-1.22.1 with xdg-desktop-portal-hyprland 1.5.0, GlobalShortcuts version 1):
-without the desktop entry the portal answered "An app id is required" and
-Preferences asked for the entry; with it, Hyprland listed
-`cald-native:lookup-clipboard`. With CALD3 unfocused (Ghostty focused), another
-client copied "serendipity" (`wl-copy`), `hyprctl dispatch
-'hl.dsp.global("cald-native:lookup-clipboard")'` fired the shortcut, and CALD3
-switched to QUICKfind and opened the serendipity entry, so the clipboard was
-current although the window had no focus. Hyprland's portal binds without asking,
-so it cannot decline; declined requests are covered by the fake portal tests.
-`tests/test_gui_integration.py::test_activation_and_clipboard_lookup_paths`
-checks forwarded lookups before and after loading, clipboard lookups, and empty
-and oversized text.
+If the portal is unavailable or denied, bind `cald --clipboard --quickfind`
+to a key in your desktop's keyboard settings. Clipboard lookup and both
+compact windows remain usable. No code monitors text selections, the primary
+selection, pointer locations or clipboard changes. Text is read only after
+an explicit command, button or shortcut activation.
 
 ## Copy and print
 
-Copy and print follow the original `copyType` and `printType` scopes. Copies go
-to the clipboard as plain text and HTML and end with the attribution
-"Cambridge Advanced Learner's Dictionary - 3rd Edition © Cambridge University
-Press 2008". Buttons (audio, pronunciation practice, notes) and the supplement
-panels the original removed (SMART, collocations, learner errors, usage notes,
-extra examples, word building, verb endings) are left out. Printing opens a
-preview with the dictionary header and copyright footer; cancelling the preview
-prints nothing and changes nothing else.
+The Dictionary menu copies and previews selected text, the entry, or search
+results; Ctrl+P previews the entry. Compact windows expose these scopes in
+More. SMART and Advanced Search provide Copy/Print Selection and Copy/Print
+Results below their results; expanded results keep their visible meanings.
+Picture Dictionary has Print Picture. Lists, study PDFs and exercises provide
+their own print actions.
 
-| Window | Copy | Print |
-| --- | --- | --- |
-| Main dictionary (toolbar Copy/Print, Dictionary menu) | current selection (Ctrl+Shift+C; with nothing selected, the selected block), entry, search results | current selection, entry (Ctrl+P), search results |
-| QUICKfind, SUPERwrite | current selection, search results | current selection, search results |
-| SMART thesaurus, Advanced search | current selection (Ctrl+C: the selected result), search results | the same |
-| My lists | current selection (Ctrl+C), all (list name and entries) | the same |
-| Pictures, word building, verb endings, colour key | | the page (Print button) |
-| Study pages, exercises | | see [learning](learning.md) |
+Native snapshots keep paragraphs, emphasis and result colors. Entry and result
+copies include plain text and HTML with source attribution. A selection's plain
+text stays exactly the selected words; its HTML and print output include
+attribution. Pictures keep the illustration. Study and exercise output includes
+the source title and Cambridge attribution. Every print action opens a nonmodal
+preview. Cancelling preserves selection, query/history, study topic, exercise
+answers and personal lists/notes.
 
-Search results are copied as one line per result, at most 1,000 (the original
-`getSearchString(1000)`); the full view of SMART and Advanced search copies at
-most 200 entries (`gi_LimitEntry`). Copied results keep the original result
-colours, which the result list also uses: dark blue main entries and variants,
-green phrasal verbs, light blue phrases, red idioms. **View → Colour key** shows
-that key, as the original Colour key popup did.
+`tst_output` checks native selection/entry/result/SMART/advanced/picture PDFs,
+rich clipboard content and cancellation. `tst_lists`, `tst_studypage` and
+`tst_exercisepage` cover their own PDF scopes and cancellation.
 
-Inside an entry, Ctrl+C is the browser's own copy of the selection, without the
-cleaning above. In content windows (usage notes, collocations, word building,
-verb endings, extra examples and pictures), Ctrl+C copies like the original
-`copyfunc`: the selection without buttons, followed by the attribution.
+## Installation
 
-A rich clipboard entry made by CALD3 is turned into plain text when the
-application quits: PySide crashes on exit while the clipboard still holds a
-Python-made rich entry, and the text stays available to clipboard managers.
+Build inside `nix develop`, then install to a prefix on your application path:
 
-`tests/test_output.py` checks that a selection copies exactly the selected
-words, that with no selection only the selected block is copied, the entry
-scope without controls, result lines and colours, the attribution, preview
-cancellation leaving navigation and lists unchanged, printing an entry, the
-result colours and colour key, and SMART and list scopes.
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DCMAKE_INSTALL_PREFIX="$HOME/.local"
+cmake --build build
+cmake --install build
+```
+
+Installation includes the small QtCore `cald` launcher, `cald-tool`, and the
+`cald-gui` helper under `libexec`. Second invocations use `KDBusService`
+before any GUI initialization; first launch replaces the launcher process
+with the GUI helper. The desktop file is installed under
+`share/applications`, its scalable icon under `share/icons/hicolor`, AppStream
+metadata under `share/metainfo`, and the D-Bus activation service under
+`share/dbus-1/services`. Add the prefix's `bin` directory to PATH and its
+`share` directory to XDG_DATA_DIRS if your session does not include them.
+The application contains no Cambridge data; supply your own CALD3 directory.
+
+After selecting the corpus and building its search index, check the installed
+tools with:
+
+```sh
+cald-tool --corpus /path/to/CALD3 smoke-test
+```
+
+The command opens the current cached index, searches for `dictionary`, reads
+an entry's XML and returns a JSON report with `ok: true` on success. Use
+`--index /path/to/index.cidx` to select a specific existing index.
+
+CTest installs to `build/test-install` and checks the installed launcher,
+single-instance forwarding, D-Bus name `io.gabriels.cald3`, smoke test, desktop
+entry and AppStream metadata. Run these installation checks alone with:
+
+```sh
+ctest --test-dir build --output-on-failure \
+  -R '^(tst_installed|desktopfiletest|appstreamtest)$'
+```
+
+The project homepage warning is deferred by user decision (2026-11-16).
+AppStream validation uses `--override=url-homepage-missing=info` so that
+diagnostic remains visible without failing the check. Other warnings and
+errors still fail validation. A real project homepage remains follow-up work.

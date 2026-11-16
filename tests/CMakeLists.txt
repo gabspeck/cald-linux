@@ -1,0 +1,5 @@
+set(CALD_TEST_INDEX ${CMAKE_BINARY_DIR}/test-index.cidx)
+add_subdirectory(core)
+if(CALD_BUILD_GUI)
+    add_subdirectory(qml)
+endif()
