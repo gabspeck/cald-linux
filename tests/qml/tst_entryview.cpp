@@ -139,6 +139,40 @@ private Q_SLOTS:
         QVERIFY(view->paragraphBuildCount() - built < quint64(resident));
     }
 
+    void focusBorderStaysBetweenParagraphs()
+    {
+        QQuickWindow window;
+        window.resize(400, 300);
+        window.setColor(Qt::white);
+        auto *view = new EntryView(window.contentItem());
+        view->setWidth(400);
+        view->setViewportHeight(300);
+        view->setFocusColor(Qt::red);
+        auto entry = document(QStringLiteral("focus"), {QStringLiteral("HHHH"), QStringLiteral("HHHH"), QStringLiteral("HHHH")});
+        entry->anchors.push_back({QStringLiteral("middle"), QStringLiteral("sense"), 1, 0, 1, 4});
+        cald::layoutParagraphs(*entry, -1);
+        view->setDocument(entry);
+        view->setHighlights(QStringLiteral("middle"), QStringLiteral("middle"));
+        view->setHeight(entry->laidOutHeight());
+        window.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&window));
+        const QImage image = window.grabWindow();
+        // grabWindow() returns physical pixels without consistently tagging
+        // the QImage's DPR on every scene-graph backend.
+        const qreal ratio = qreal(image.width()) / window.width();
+        int firstBorder = -1, lastBorder = -1;
+        for (int y = 0; y < image.height(); ++y) {
+            const QColor pixel = image.pixelColor(qRound(200 * ratio), y);
+            if (pixel.red() > 200 && pixel.green() < 80 && pixel.blue() < 80) {
+                if (firstBorder < 0) firstBorder = y;
+                lastBorder = y;
+            }
+        }
+        QVERIFY(firstBorder >= 0);
+        QVERIFY(firstBorder / ratio >= entry->paragraphs[0].y + entry->paragraphs[0].height);
+        QVERIFY(lastBorder / ratio < entry->paragraphs[2].y);
+    }
+
     void outOfOrderLayoutsAreIgnored()
     {
         auto entry = document(QStringLiteral("order"), {QStringLiteral("a"), QStringLiteral("b"), QStringLiteral("c")});

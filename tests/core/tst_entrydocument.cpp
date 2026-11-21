@@ -1,5 +1,6 @@
 #include <QElapsedTimer>
 #include <QGuiApplication>
+#include <QFontMetricsF>
 #include <QTest>
 
 #include "corpus.h"
@@ -9,6 +10,7 @@
 #include "htmldocument.h"
 #include "virtualfiles.h"
 #include "searchindex.h"
+#include "queryengine.h"
 #include "testindex.h"
 #include "validation.h"
 
@@ -93,6 +95,12 @@ private Q_SLOTS:
                 if (document->paragraphs.empty() || document->title.isEmpty()) {
                     failures.append(path + QStringLiteral(": empty entry"));
                 }
+                for (const auto &anchor : document->anchors) {
+                    if (anchor.paragraph < 0 || anchor.endParagraph < anchor.paragraph
+                        || anchor.endParagraph >= int(document->paragraphs.size())) {
+                        failures.append(path + QStringLiteral(": invalid anchor bounds ") + anchor.id);
+                    }
+                }
             } catch (const cald::CorpusError &error) {
                 failures.append(path + QStringLiteral(": ") + error.message());
             }
@@ -174,6 +182,53 @@ private Q_SLOTS:
         const auto expanded = build(Run, open);
         QVERIFY(expanded->plainText().contains(QStringLiteral("They stripped naked and ran into the sea.")));
         QVERIFY(expanded->paragraphs.size() > closed->paragraphs.size());
+    }
+
+    void snipingControlGeometry_data()
+    {
+        QTest::addColumn<int>("fontSize");
+        QTest::addColumn<bool>("pixelSize");
+        QTest::addColumn<int>("width");
+        for (const int size : {10, 16, 24}) {
+            for (const bool pixels : {false, true}) {
+                for (const int width : {320, 1000}) {
+                    QTest::newRow(qPrintable(QStringLiteral("%1-%2-%3").arg(size).arg(pixels ? "px" : "pt").arg(width)))
+                        << size << pixels << width;
+                }
+            }
+        }
+    }
+
+    void snipingControlGeometry()
+    {
+        QFETCH(int, fontSize);
+        QFETCH(bool, pixelSize);
+        QFETCH(int, width);
+        const auto matches = cald::QueryEngine(*m_index).search(QStringLiteral("sniping"), cald::index::Dictionary);
+        QVERIFY(!matches.empty());
+        cald::EntryStyle style = m_style;
+        if (pixelSize) style.font.setPixelSize(fontSize);
+        else style.font.setPointSizeF(fontSize);
+        style.width = width;
+        const QString id = m_index->string(m_index->entries()[matches.front().entry].id);
+        const auto document = cald::buildEntryDocument(*m_corpus, cald::idPath(id), style);
+        cald::layoutParagraphs(*document, -1);
+        const qreal iconSize = qRound(QFontMetricsF(document->font).height() * 0.9);
+        for (const auto &icon : document->icons) {
+            const auto &paragraph = document->paragraphs[size_t(icon.paragraph)];
+            const QTextLine line = paragraph.layout->lineForTextPosition(icon.offset);
+            QVERIFY(line.isValid());
+            const qreal advance = line.cursorToX(icon.offset + 1) - line.cursorToX(icon.offset);
+            QVERIFY2(advance >= iconSize, qPrintable(QStringLiteral("%1 icon width %2 exceeds slot %3").arg(icon.name).arg(iconSize).arg(advance)));
+            QVERIFY2(line.height() >= iconSize, "A control icon extends above/below its text line");
+        }
+        for (const auto &anchor : document->anchors) {
+            if (anchor.tag == u"runon" || anchor.tag == u"posblock" || anchor.tag == u"head") {
+                const auto &paragraph = document->paragraphs[size_t(anchor.paragraph)];
+                QVERIFY2(anchor.offset == 0, qPrintable(QStringLiteral("%1 anchor starts inside previous paragraph: %2").arg(anchor.tag, paragraph.text)));
+            }
+        }
+        QVERIFY2(document->plainText().contains(QStringLiteral("plural snipe")), qPrintable(document->plainText()));
     }
 
     void hiddenPreferencesRemoveContent_data()

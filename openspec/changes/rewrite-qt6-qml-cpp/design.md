@@ -172,6 +172,7 @@ homepage is supplied.
 
 1. Build the C++ tree beside `src/cald_native/` in the same repository; the prototype stays runnable as a reference while groups land.
 2. Capture the search golden file from the prototype (group 2), the only artifact taken from it.
-3. When the parity inventory and the benchmark pass, delete `src/cald_native/`, the pytest suite and `pyproject.toml`, rewrite the README, and archive the change.
+3. Delete `src/cald_native/`, the pytest suite and `pyproject.toml`, and rewrite the README. On 2026-11-21 the user explicitly requested removal now, superseding the earlier requirement to retain the prototype until the benchmark passed. The captured search oracle and native parity evidence remain available.
+4. Complete the remaining performance and manual acceptance gates before declaring a release or archiving the change. Prototype removal does not waive those gates.
 
 There is no user data migration and no rollback path for users, because the prototype never shipped.

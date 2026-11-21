@@ -66,4 +66,6 @@ if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
 
+include(cmake/AppImage.cmake)
+
 feature_summary(WHAT ALL INCLUDE_QUIET_PACKAGES FATAL_ON_MISSING_REQUIRED_PACKAGES)

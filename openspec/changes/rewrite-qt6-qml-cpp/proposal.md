@@ -4,11 +4,11 @@
 
 Lookups in the Python/PySide6 prototype take one to several seconds. Measured on the supplied corpus (2026-11-15), each entry open builds a new corpus reader whose virtual-path map costs about 0.9 s cold (3.4 s under the profiler, 165,390 path normalizations), each search opens a new SQLite connection and rebuilds the 68,559-token vocabulary in Python (about 0.1 s), and the result is a 180–450 KB HTML document loaded as a fresh Chromium navigation. Startup also hashes all 526 MB of original files (1.6 s) before the index can be used. The interface is a Qt Widgets port of the original XUL layout and follows no desktop HIG. Lookup speed and usability are the product's main qualities, so the application is rewritten as a C++ Qt 6/QML application designed around latency budgets and the KDE Human Interface Guidelines.
 
-The prototype never shipped. The rewrite keeps none of its storage formats, file locations, command-line interface or serialization code; it is designed from the current main specs and discarded when the rewrite is complete.
+The prototype never shipped. The rewrite keeps none of its storage formats, file locations, command-line interface or serialization code; it is designed from the current main specs. On 2026-11-21 the user explicitly requested removal of the prototype while the deferred performance and manual release checks remain open.
 
 ## What Changes
 
-- Replace the Python prototype in `src/cald_native/` with a C++20 Qt 6 Quick application built with CMake, and delete the prototype once the new application passes the parity inventory.
+- Replace the Python prototype in `src/cald_native/` with a C++20 Qt 6 Quick application built with CMake, and delete the prototype by the user's 2026-11-21 request. Retain the native parity inventory and captured search oracle; removal does not imply completion of the remaining release checks.
 - Build the interface with Kirigami and follow the KDE HIG: adaptive one- or two-column layout, page-based navigation, system theme, icons, fonts and color scheme, inline and passive feedback in place of modal error dialogs, and all commands reachable from a hamburger menu or menu bar and from the keyboard.
 - Render dictionary entries, supplements, SMART pages and advanced-search results natively instead of through a web engine. The web engine is loaded only when help or an exercise is opened, because those pages run original scripts (139 of 192 help pages and the exercise engine).
 - Use a memory-mapped binary search index built once per corpus. Lookups, wildcard expansion, alphabetical positioning and spelling suggestions run against it without per-query setup.

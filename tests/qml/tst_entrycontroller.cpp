@@ -305,7 +305,8 @@ private Q_SLOTS:
         QVERIFY(text);
         const QString all = text->text(0, text->characterCount());
         QVERIFY(all.contains(QStringLiteral("to move along, faster than walking")));
-        QVERIFY(!all.contains(QChar(0x2003)));
+        QVERIFY(!all.contains(QChar(cald::EntryIconSlot)));
+        QVERIFY(!all.contains(QChar(cald::EntryIconGap)));
         QVERIFY(entry->childCount() > 10);
         QAccessibleInterface *link = entry->child(0);
         QCOMPARE(link->role(), QAccessible::Link);

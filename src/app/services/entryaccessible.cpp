@@ -29,7 +29,7 @@ Text documentText(const cald::EntryDocument *document)
             result.text += u'\n';
         }
         result.starts.push_back(int(result.text.size()));
-        result.text += QString(document->paragraphs[size_t(i)].text).replace(QChar(0x2003), u' ').replace(QChar(0x2009), u' ');
+        result.text += QString(document->paragraphs[size_t(i)].text).replace(QChar(cald::EntryIconSlot), u' ').replace(QChar(cald::EntryIconGap), u' ');
     }
     return result;
 }
@@ -81,7 +81,7 @@ public:
             return {};
         }
         const auto &link = m_view->document()->links[size_t(m_link)];
-        return m_view->document()->paragraphs[size_t(link.paragraph)].text.mid(link.start, link.end - link.start).remove(QChar(0x2003)).remove(QChar(0x2009)).trimmed();
+        return m_view->document()->paragraphs[size_t(link.paragraph)].text.mid(link.start, link.end - link.start).remove(QChar(cald::EntryIconSlot)).remove(QChar(cald::EntryIconGap)).trimmed();
     }
     void setText(QAccessible::Text, const QString &) override
     {

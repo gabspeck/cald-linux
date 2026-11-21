@@ -1,0 +1,45 @@
+cmake_minimum_required(VERSION 3.25)
+foreach(required SOURCE_DIR BINARY_DIR APP_VERSION)
+    if(NOT DEFINED ${required} OR "${${required}}" STREQUAL "")
+        message(FATAL_ERROR "AppImage packaging requires ${required}.")
+    endif()
+endforeach()
+if(NOT DEFINED NIX_EXECUTABLE)
+    find_program(NIX_EXECUTABLE nix)
+endif()
+if(NOT NIX_EXECUTABLE OR NOT EXISTS "${NIX_EXECUTABLE}")
+    message(FATAL_ERROR "AppImage packaging requires Nix with flakes support. Install Nix or run this target inside nix develop.")
+endif()
+
+set(staging "${BINARY_DIR}/appimage")
+set(destination "${staging}/CALD3-${APP_VERSION}-x86_64.AppImage")
+set(temporary "${destination}.tmp")
+file(MAKE_DIRECTORY "${staging}")
+file(REMOVE "${temporary}")
+execute_process(
+    COMMAND "${NIX_EXECUTABLE}" --extra-experimental-features "nix-command flakes"
+        build "${SOURCE_DIR}#appimage" --no-update-lock-file --no-write-lock-file
+        --out-link "${staging}/result" --print-out-paths
+    WORKING_DIRECTORY "${SOURCE_DIR}"
+    RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE errors
+    OUTPUT_STRIP_TRAILING_WHITESPACE
+)
+file(WRITE "${staging}/build.log" "${output}\n${errors}")
+if(NOT "${result}" STREQUAL "0")
+    message(FATAL_ERROR "AppImage Nix build failed (${result}). Check ${staging}/build.log.\n${errors}\nAny existing image is from an earlier successful build.")
+endif()
+if(NOT EXISTS "${output}" OR IS_DIRECTORY "${output}")
+    message(FATAL_ERROR "Nix did not return one AppImage file: ${output}. Check ${staging}/build.log; no new image was copied.")
+endif()
+file(COPY_FILE "${output}" "${temporary}" RESULT copied)
+if(NOT "${copied}" STREQUAL "0")
+    file(REMOVE "${temporary}")
+    message(FATAL_ERROR "Could not copy the AppImage: ${copied}. No new image was installed.")
+endif()
+file(CHMOD "${temporary}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+file(RENAME "${temporary}" "${destination}" RESULT renamed)
+if(NOT "${renamed}" STREQUAL "0")
+    file(REMOVE "${temporary}")
+    message(FATAL_ERROR "Could not publish the AppImage: ${renamed}.")
+endif()
+message(STATUS "AppImage ready: ${destination}")

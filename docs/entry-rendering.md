@@ -32,6 +32,11 @@ entries and pages, keeps the reading position and routes links.
   label: UK and US recordings (play), Practise (pronunciation recording),
   Note, Word building, Verb endings. Thumbnails are image paragraphs decoded
   on the lookup thread.
+- Icon slots reserve the base font's line height and measured horizontal
+  advance, independently of the smaller control label. Nonbreaking slots and
+  gaps keep icons with their labels when a narrow pane wraps. Font-size
+  changes retain the font's point or pixel units. Font metrics are resolved
+  during layout so XML parsing remains usable by QCore-only maintenance tools.
 - Links are kept in a table, not in formats: entry and sense references,
   SMART categories (each with the panel's other categories as "See also"),
   study pages, non-defining words (look up), pictures. Every link is checked
@@ -87,6 +92,28 @@ event-loop turn, and an icon not yet loaded is drawn a turn after the entry
 appears.
 
 ## Visual review
+
+The 2026-11-21 `sniping` regression covers point and pixel fonts at 10, 16 and
+24 units in 320- and 1,000-pixel panes. `tst_entrydocument` checks that icons
+fit their reserved width and height, block anchors start at their own
+paragraphs, and inflection labels keep their separating spaces.
+`tst_entryview::focusBorderStaysBetweenParagraphs` checks actual painted
+pixels for a border crossing into a neighboring paragraph. Paragraphs have a
+small vertical inset and highlight borders stay within their section bounds.
+All source entry anchors are checked after trailing empty paragraphs are
+trimmed. Selection, accessible text and printed output remove layout-only
+control markers.
+
+For a targeted light/dark screenshot pair, inside `nix develop`:
+
+```sh
+CALD_TEST_CORPUS="$PWD/CALD3" CALD_TEST_INDEX="$PWD/build/test-index.cidx" \
+  CALD_GALLERY_QUERY=sniping CALD_GALLERY_FONT_SIZE=14 \
+  CALD_GALLERY_DIR="$PWD/build/layout-review" build/bin/tst_entrygallery
+```
+
+`CALD_GALLERY_WIDTH` optionally changes the pane width. The gallery opens at
+the top while retaining the search result's focus/context highlighting.
 
 `build/bin/tst_entrygallery` renders a fixed sample of 52 entries (every
 737th entry plus run and ability) in light and dark colors to

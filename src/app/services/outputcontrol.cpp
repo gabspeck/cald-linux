@@ -62,8 +62,8 @@ std::unique_ptr<QTextDocument> document(const OutputContent &content, const QFon
         QString text = paragraph.text;
         // Reserved icon cells become spaces; no interactive controls are
         // printed, while source emphasis and paragraph boundaries remain.
-        text.replace(QChar(0x2003), u' ');
-        text.replace(QChar(0x2009), u' ');
+        text.replace(QChar(cald::EntryIconSlot), u' ');
+        text.replace(QChar(cald::EntryIconGap), u' ');
         cursor.insertText(text);
         for (const auto &range : paragraph.formats) {
             QTextCursor formatted(doc.get());

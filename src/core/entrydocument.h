@@ -17,6 +17,10 @@ namespace cald {
 
 class Corpus;
 
+// Layout-only control glyph slots; strip these from copied/accessible text.
+inline constexpr char16_t EntryIconSlot = u'\u2007';
+inline constexpr char16_t EntryIconGap = u'\u202f';
+
 // Colors and fonts for rendered entries, taken from the desktop theme on the
 // interface thread and passed by value to the builder on the lookup thread.
 // The text-size preference is applied to `font` before building.
@@ -94,7 +98,7 @@ struct EntryDocument {
         int end;
         QString href;
     };
-    // An icon drawn in the space reserved at `offset` (one em space).
+    // An icon drawn in the explicitly measured slot at `offset`.
     struct Icon {
         int paragraph;
         int offset;

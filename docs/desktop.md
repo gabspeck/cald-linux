@@ -93,7 +93,31 @@ rich clipboard content and cancellation. `tst_lists`, `tst_studypage` and
 
 ## Installation
 
-Build inside `nix develop`, then install to a prefix on your application path:
+On NixOS, use the wrapped flake package for desktop launches. It supplies the
+Qt plugin, QML import and WebEngine paths without `nix develop`. A fresh user
+profile installation is:
+
+```sh
+nix profile add .#cald3
+```
+
+An older manual entry under `~/.local/share/applications` and binaries under
+`~/.local/bin` can override the profile installation. On this machine those
+launchers now use a persistent wrapped package at `~/.local/lib/cald3-native`;
+the desktop entry and D-Bus service invoke `~/.local/bin/cald` by absolute path.
+Update that package with:
+
+```sh
+nix build .#cald3 --out-link "$HOME/.local/lib/cald3-native"
+```
+
+The existing `~/.local/bin/cald` and `cald-tool` symlinks follow that output,
+which also keeps its runtime dependencies available to Nix garbage collection.
+
+For a development CMake installation, build inside `nix develop`, then install
+to a prefix on your application path. On NixOS this plain CMake output still
+needs the development shell's Qt runtime paths; use the wrapped package above
+for menu and D-Bus launches.
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
@@ -136,3 +160,67 @@ The project homepage warning is deferred by user decision (2026-11-16).
 AppStream validation uses `--override=url-homepage-missing=info` so that
 diagnostic remains visible without failing the check. Other warnings and
 errors still fail validation. A real project homepage remains follow-up work.
+
+## AppImage on this NixOS setup
+
+The optional image target supports the current x86-64 NixOS desktop. It is
+separate from the ordinary install commands above. From a configured GUI build:
+
+```sh
+cmake --build build --target appimage
+```
+
+This runs a separate, locked Nix release build and writes the executable
+`build/appimage/CALD3-0.1.0-x86_64.AppImage`. The version follows
+`project(... VERSION ...)` in CMake. Logs and the Nix result link stay under
+`build/appimage`; the target does not install into `~/.local`. Nix with flakes
+support must be available to build the image. The first build can download
+dependencies; subsequent builds reuse the Nix cache. Ordinary CMake builds
+and installs do not invoke packaging.
+
+The package uses the current tracked working tree, including tracked edits.
+Add newly created build/source files to Git before packaging; untracked files
+are not part of a Git-backed flake. Local `CALD3/`, build outputs, indexes and
+personal data are excluded. The package bundles the native launcher, helper,
+maintenance tool and Qt/Kirigami runtime. It has its own Qt paths and does not
+need `nix develop` when launched.
+
+```sh
+./build/appimage/CALD3-0.1.0-x86_64.AppImage --corpus /path/to/CALD3
+```
+
+The current NixOS AppImage interpreter can extract the image automatically.
+Where the embedded runtime is used and FUSE is unavailable, use:
+
+```sh
+./build/appimage/CALD3-0.1.0-x86_64.AppImage --appimage-extract-and-run \
+  --corpus /path/to/CALD3
+```
+
+The namespace runtime needs unprivileged user namespaces; a graphical user
+session and working host graphics/audio remain necessary. No host system
+configuration is changed by packaging. Other distributions and architectures
+have not been targeted by this image. There is no automatic desktop/menu
+registration; running copies retain the native single-instance service name.
+
+Use a leading `--tool` for the bundled maintenance commands:
+
+```sh
+./build/appimage/CALD3-0.1.0-x86_64.AppImage --tool \
+  --corpus /path/to/CALD3 build-index
+./build/appimage/CALD3-0.1.0-x86_64.AppImage --tool \
+  --corpus /path/to/CALD3 smoke-test
+```
+
+`--corpus`, `--lookup`, `--clipboard` and `--quickfind` retain their ordinary
+meaning. Configuration, notes and caches remain in the native application's
+writable user locations outside the image. Dependency acknowledgments and
+their license metadata are in `share/doc/cald3` in the packaged native output.
+The image entrypoint also carries the bundler and type-2 runtime MIT notices
+under `share/doc/cald3-appimage`.
+This host's `appimage-run` prints extraction/cache messages before maintenance
+output; the tool's JSON report follows those messages.
+
+For direct Nix builds, `nix build .#cald3` produces the wrapped native package
+and `nix build .#appimage` produces the image; `result` points to the selected
+output. See `docs/acceptance.md` for actual image acceptance evidence.

@@ -1,0 +1,5 @@
+--- a/appruns/userns-chroot/main.c
++++ b/appruns/userns-chroot/main.c
+@@ -182 +182 @@
+-	const char* nix_from = strprintf("%s/nix", appdir);
++	const char* nix_from = strprintf("%s/nix/store", appdir);

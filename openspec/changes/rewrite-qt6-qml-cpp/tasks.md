@@ -100,9 +100,21 @@ Every task below that verifies with `cald-bench` passes only when the stated bud
 - [x] 11.2 Implement `cald-tool full-check` and run it on the full corpus; verify the report has no errors beyond the documented source gaps
 - [ ] 11.3 Re-calibrate both tiers, run the complete `cald-bench` for each, run the full functional suite natively on x86-64, and record the results in `docs/performance.md`; verify every budget passes for both tiers and the native x86-64 suite passes
 - [ ] 11.4 Review every page against `docs/hig-conformance.md` on Plasma and on one non-Plasma desktop; verify the checklist has no unreviewed page and every deviation has a reason
-- [ ] 11.5 Delete `src/cald_native/`, the pytest suite and `pyproject.toml`, and rewrite the README (build, install, corpus selection, tested environment); verify a clean checkout builds, `ctest` passes, and the README commands run as written
+- [x] 11.5 Delete `src/cald_native/`, the pytest suite and `pyproject.toml`, and rewrite the README (build, install, corpus selection, tested environment); verify a clean checkout builds, `ctest` passes, and the README commands run as written
 
 ## Workflow follow-up
+
+Continuation (2026-11-21): 60/67 tasks are complete. By explicit user request,
+task 11.5 removed the Python prototype, all 27 pytest files and Python package
+metadata while retaining the native search oracle and packaging utilities.
+A clean export of the staged source built with the locked Nix development
+shell and passed all 48 CTest checks in 161.8 seconds with the offscreen
+platform. The README now explicitly selects that platform, since Hyprland
+tiling overrode a geometry test's requested size in the initial Wayland run.
+The native README maintenance commands and a temporary Nix profile install
+also passed, including isolated GUI launch and second-instance forwarding.
+The seven previously deferred manual/performance tasks remain open; this
+cleanup does not declare release readiness or archive the change.
 
 Continuation (2026-11-16): 59/67 tasks are complete. Tasks 10.1–10.5 and
 11.1–11.2 now have native implementation and evidence. The source inventory
@@ -132,10 +144,11 @@ is claimed. The earlier memory deferral remains in effect too.
 
 Manual tasks 4.5, 4.7, 5.7, 7.2 and 11.4 remain open. The memory gate 9.5
 remains deferred and unchecked. Task 11.3 still requires passing complete,
-freshly calibrated runs on both tiers. Task 11.5 retains its design
-prerequisite: delete the prototype only after parity and benchmark gates
-pass. The README points to native build/acceptance instructions while the
-prototype remains present. No archive or release pass is claimed.
+freshly calibrated runs on both tiers. The earlier task 11.5 prerequisite
+to retain the prototype until the benchmark passes was superseded by the
+user's explicit removal request on 2026-11-21. Removal and native README
+verification are tracked independently of the deferred release gates.
+No archive or release pass is claimed.
 
 Current continuation (2026-11-15): task 1.8 is complete, as are 9.3, 9.4 and
 9.6. The exercise suite covers all 123 catalog items and 262 reachable pages,

@@ -2,6 +2,7 @@
 
 #include <QBuffer>
 #include <QElapsedTimer>
+#include <QFontMetricsF>
 #include <QImageReader>
 #include <QRegularExpression>
 #include <QTextOption>
@@ -73,7 +74,18 @@ const QHash<QString, QString> &panels()
 
 qreal baseSize(const QFont &font)
 {
-    return font.pointSizeF() > 0 ? font.pointSizeF() : 10;
+    return font.pointSizeF() > 0 ? font.pointSizeF() : (font.pixelSize() > 0 ? font.pixelSize() : 10);
+}
+
+void relativeFontSize(QTextCharFormat &format, const QFont &font, qreal factor)
+{
+    if (font.pixelSize() > 0) {
+        format.clearProperty(QTextFormat::FontPointSize);
+        format.setProperty(QTextFormat::FontPixelSize, qMax(1, qRound(font.pixelSize() * factor)));
+    } else {
+        format.clearProperty(QTextFormat::FontPixelSize);
+        format.setFontPointSize(baseSize(font) * factor);
+    }
 }
 
 // UK or US, from the speaker icon the original binds its playback to.
@@ -88,7 +100,8 @@ QString pronunciationVariant(const QString &iconType, const QString &title)
     return title.contains(u"American") ? QStringLiteral("US") : QStringLiteral("UK");
 }
 
-const QChar IconSlot(0x2003); // em space, where the view draws an icon
+const QChar IconSlot(EntryIconSlot);
+const QChar IconGap(EntryIconGap);
 
 class Builder
 {
@@ -133,6 +146,7 @@ private:
     void append(QStringView text, const QTextCharFormat &format);
     // A control: an icon slot, a label, linked to `href`.
     void control(const QString &icon, const QString &label, const QString &href);
+    void icon(const QString &name, const QTextCharFormat &labelFormat);
     void image(const QString &source, const QString &href);
     // A space where the source stylesheet had padding or a margin. It is
     // added with the next text, and not at all before closing punctuation
@@ -220,26 +234,25 @@ bool Builder::hidden(const QString &tag, const QXmlStreamAttributes &attributes)
 QTextCharFormat Builder::formatFor(const QString &tag, const QTextCharFormat &inherited) const
 {
     QTextCharFormat format = inherited;
-    const qreal size = baseSize(m_style.font);
     if (tag == u"hw" || tag == u"phrase" || tag == u"w" || tag == u"b") {
         format.setFontWeight(QFont::Bold);
         if (tag == u"hw" && parentTag() == u"head" && !hasAncestor(u"sense")) {
-            format.setFontPointSize(size * 1.8);
+            relativeFontSize(format, m_style.font, 1.8);
         }
     } else if (tag == u"pron") {
         format.setForeground(m_style.muted);
     } else if (tag == u"pos" || tag == u"posabb" || tag == u"gram" || tag == u"region" || tag == u"lab" || tag == u"usage") {
         format.setForeground(m_style.muted);
-        format.setFontPointSize(size * 0.85);
+        relativeFontSize(format, m_style.font, 0.85);
     } else if (tag == u"senseno") {
         format.setFontWeight(QFont::Bold);
         format.setForeground(m_style.accent);
     } else if (tag == u"gw") {
         format.setForeground(m_style.accent);
         format.setFontWeight(QFont::DemiBold);
-        format.setFontPointSize(size * 0.85);
+        relativeFontSize(format, m_style.font, 0.85);
     } else if (tag == u"gwblock_h" || tag == u"idiom_h" || tag == u"phrasal_verb_h" || tag == u"runon_h") {
-        format.setFontPointSize(size * 1.2);
+        relativeFontSize(format, m_style.font, 1.2);
     } else if (tag == u"eg" || tag == u"i" || tag == u"xeg") {
         format.setFontItalic(true);
         if (tag != u"i") {
@@ -251,7 +264,7 @@ QTextCharFormat Builder::formatFor(const QString &tag, const QTextCharFormat &in
         format.setForeground(m_style.link);
     } else if (tag == u"freq") {
         format.setForeground(m_style.accent);
-        format.setFontPointSize(size * 0.75);
+        relativeFontSize(format, m_style.font, 0.75);
     }
     return format;
 }
@@ -319,18 +332,29 @@ void Builder::control(const QString &icon, const QString &label, const QString &
 {
     QTextCharFormat format = m_base;
     format.setForeground(m_style.link);
-    format.setFontPointSize(baseSize(m_style.font) * 0.85);
+    relativeFontSize(format, m_style.font, 0.85);
     if (!current().text.isEmpty() && !current().text.back().isSpace()) {
         append(u" ", m_base);
     }
     const int start = offset();
-    m_entry.icons.push_back({paragraph(), start, icon});
-    current().text += IconSlot;
-    current().text += QChar(0x2009); // thin space between icon and label
-    current().formats.append({start, 2, format});
+    this->icon(icon, format);
     append(label, format);
     m_entry.links.push_back({paragraph(), start, offset(), href});
     append(u" ", m_base);
+}
+
+void Builder::icon(const QString &name, const QTextCharFormat &labelFormat)
+{
+    const int start = offset();
+    m_entry.icons.push_back({paragraph(), start, name});
+    // Keep parsing usable from QCoreApplication maintenance tools. The
+    // GUI-dependent font measurements are applied only when laying out.
+    QTextCharFormat slotFormat = labelFormat;
+    slotFormat.setFont(m_style.font);
+    current().text += IconSlot;
+    current().text += IconGap;
+    current().formats.append({start, 1, slotFormat});
+    current().formats.append({start + 1, 1, labelFormat});
 }
 
 void Builder::image(const QString &source, const QString &href)
@@ -429,6 +453,11 @@ void Builder::element(QXmlStreamReader &reader, const QTextCharFormat &inherited
         return;
     }
     const QString id = m_stack.back().id;
+    // Source element anchors describe their own content, after its block
+    // boundary, rather than the end of the preceding paragraph.
+    if (blockTags().contains(tag) || panels().contains(tag) || tag == u"include") {
+        startParagraph(tag);
+    }
     const size_t anchorIndex = m_entry.anchors.size();
     if (!id.isEmpty()) {
         m_entry.anchors.push_back({id, tag, paragraph(), offset()});
@@ -554,10 +583,7 @@ void Builder::element(QXmlStreamReader &reader, const QTextCharFormat &inherited
         header.setForeground(m_style.link);
         m_entry.supplements.push_back({key, panels().value(tag), paragraph(), expanded});
         const int start = offset();
-        m_entry.icons.push_back({paragraph(), start, expanded ? QStringLiteral("go-down") : QStringLiteral("go-next")});
-        current().text += IconSlot;
-        current().text += QChar(0x2009);
-        current().formats.append({start, 2, header});
+        icon(expanded ? QStringLiteral("go-down") : QStringLiteral("go-next"), header);
         append(panels().value(tag), header);
         m_entry.links.push_back({paragraph(), start, offset(), actionLink(QStringLiteral("expand"), {{QStringLiteral("key"), key}})});
         startParagraph();
@@ -590,12 +616,6 @@ void Builder::element(QXmlStreamReader &reader, const QTextCharFormat &inherited
         return;
     }
 
-    if (blockTags().contains(tag)) {
-        startParagraph(tag);
-    }
-    if (tag == u"include") {
-        startParagraph();
-    }
     const QTextCharFormat format = formatFor(tag, inherited);
     if (tag == u"ussymbol") {
         reader.skipCurrentElement();
@@ -604,13 +624,13 @@ void Builder::element(QXmlStreamReader &reader, const QTextCharFormat &inherited
     }
     if (tag == u"c" && attributes.hasAttribute(u"reglabel")) {
         QTextCharFormat label = m_muted;
-        label.setFontPointSize(baseSize(m_style.font) * 0.85);
+        relativeFontSize(label, m_style.font, 0.85);
         append(QString(attributes.value(u"reglabel").toString() + u' '), label);
     }
     // The source stylesheet spaced these with padding and margins.
     static const QSet<QString> spacedBefore = tagSet({"pron", "gw", "prons", "infgrp", "grams"});
     static const QSet<QString> spacedAfter = tagSet({"pos", "posabb", "gram", "grams", "region", "lab", "usage", "senseno", "gw", "pron", "prons",
-                                                     "hw", "posgram", "infgrp", "freq", "xtext"});
+                                                     "hw", "posgram", "infgrp", "freq", "xtext", "type"});
     if (spacedBefore.contains(tag)) {
         space();
     }
@@ -684,6 +704,16 @@ void Builder::finish()
     while (m_entry.paragraphs.size() > 1 && m_entry.paragraphs.back().text.trimmed().isEmpty() && m_entry.paragraphs.back().imagePath.isEmpty()) {
         m_entry.paragraphs.pop_back();
     }
+    for (auto &anchor : m_entry.anchors) {
+        if (anchor.paragraph >= int(m_entry.paragraphs.size())) {
+            anchor.paragraph = int(m_entry.paragraphs.size()) - 1;
+            anchor.offset = int(m_entry.paragraphs.back().text.size());
+        }
+        if (anchor.endParagraph >= int(m_entry.paragraphs.size())) {
+            anchor.endParagraph = int(m_entry.paragraphs.size()) - 1;
+            anchor.endOffset = int(m_entry.paragraphs.back().text.size());
+        }
+    }
 }
 
 std::unique_ptr<QTextLayout> layoutOne(const EntryDocument &document, const EntryParagraph &paragraph, qreal &height)
@@ -693,13 +723,30 @@ std::unique_ptr<QTextLayout> layoutOne(const EntryDocument &document, const Entr
         return nullptr;
     }
     auto layout = std::make_unique<QTextLayout>(paragraph.text, document.font);
-    layout->setFormats(paragraph.formats);
+    auto formats = paragraph.formats;
+    if (paragraph.text.contains(IconSlot)) {
+        // Icons use 90% of the base line height, which is larger than an
+        // em space in the reduced label font. Reserve the full line height.
+        QFont slotFont = document.font;
+        slotFont.setLetterSpacing(QFont::AbsoluteSpacing, 0);
+        const QFontMetricsF metrics(slotFont);
+        slotFont.setLetterSpacing(QFont::AbsoluteSpacing,
+                                  qMax<qreal>(0, qCeil(metrics.height()) - metrics.horizontalAdvance(IconSlot)));
+        for (auto &range : formats) {
+            if (range.length == 1 && paragraph.text.at(range.start) == IconSlot)
+                range.format.setFont(slotFont);
+        }
+    }
+    layout->setFormats(formats);
     QTextOption option;
     option.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
     layout->setTextOption(option);
     layout->setCacheEnabled(true);
     const qreal available = document.width - 2 * document.margin - paragraph.indent;
-    qreal y = 0;
+    // Keep text and icons clear of a section's highlight border, even when
+    // adjacent paragraphs have no explicit semantic margin.
+    constexpr qreal verticalInset = 2;
+    qreal y = verticalInset;
     layout->beginLayout();
     for (QTextLine line = layout->createLine(); line.isValid(); line = layout->createLine()) {
         line.setLineWidth(qMax<qreal>(available, 10));
@@ -707,7 +754,7 @@ std::unique_ptr<QTextLayout> layoutOne(const EntryDocument &document, const Entr
         y += line.height();
     }
     layout->endLayout();
-    height = y;
+    height = y + verticalInset;
     return layout;
 }
 
@@ -761,7 +808,7 @@ QString EntryDocument::plainText() const
     QStringList lines;
     for (const EntryParagraph &paragraph : paragraphs) {
         if (paragraph.imagePath.isEmpty()) {
-            lines.append(QString(paragraph.text).remove(IconSlot).remove(QChar(0x2009)).trimmed());
+            lines.append(QString(paragraph.text).remove(IconSlot).remove(IconGap).trimmed());
         }
     }
     return lines.join(u'\n');
@@ -793,7 +840,7 @@ void warmTextLayout(const EntryStyle &style)
         for (bool italic : {false, true}) {
             format.setFontWeight(bold ? QFont::Bold : QFont::Normal);
             format.setFontItalic(italic);
-            format.setFontPointSize(baseSize(style.font) * (bold && italic ? 0.85 : 1.0));
+            relativeFontSize(format, style.font, bold && italic ? 0.85 : 1.0);
             paragraph.formats.append({int(paragraph.formats.size()) * 20, 20, format});
         }
     }

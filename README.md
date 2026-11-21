@@ -1,130 +1,116 @@
 # CALD3 Native
 
-The current Qt 6/QML/C++ rewrite is documented in [Desktop integration](docs/desktop.md)
-and [Native acceptance checks](docs/acceptance.md). Build and run that version
-with CMake inside `nix develop`. Its release performance and manual desktop
-checks remain open. The Python prototype and the historical instructions
-below are retained until the rewrite's release gates pass.
+Offline Linux reader for a locally supplied Cambridge Advanced Learner's
+Dictionary, third edition. The application uses C++20, Qt 6 Quick and KDE
+Kirigami, reads the original files in place, and needs no Wine or Windows
+components. Dictionary entries render natively; help and exercises use
+Qt WebEngine, and study pages use Qt PDF.
 
-Native Linux version of the supplied Cambridge Advanced Learner's Dictionary,
-third edition. It reads the original CALD3 files in place, needs no Windows
-components or Wine, and works offline. Implementation is tracked in
-`openspec/changes/modern-native-cald3/tasks.md`.
+You need your own CALD3 folder containing `cald3.data` and `chrome`. No
+dictionary, media or original software is included in application packages.
+The local development copy belongs in the ignored `CALD3/` directory; the
+application never writes to it. Cambridge content copyright Cambridge
+University Press 2008; preserve the original source acknowledgments.
 
-Every user-facing feature of the original is ported and verified
-(`docs/feature-parity.md`), except these scope exceptions, each approved by the
-project owner on 2026-11-15:
+## Build and test
 
-- automatic lookup of text selected or pointed at in other applications (use
-  clipboard lookup, the launcher or the portal global shortcut instead);
-- exercise question types that no supplied exercise uses (click, word and
-  sentence dictation, anagram, drag-and-drop, hints);
-- the separate Look Up popup: double-clicking a word looks it up in the main
-  window, and Back returns;
-- double-click lookup inside SMART and advanced-search result rows;
-- the word lists' jump buttons and slider tooltip.
-
-The original runtime's internal plumbing is not counted. Some hands-on checks
-(X11, a real printer, a screen reader, an isolated offline run) rest on
-automated tests only; see `docs/acceptance.md`.
-
-This repository holds only the native application. `CALD3/` is where a local
-copy of the original Windows distribution goes for development and tests; it is
-not tracked and nothing is written to it.
-
-## Install
-
-The package contains only the application (about 100 KB plus PySide6); it does
-not include the dictionary. You need your own CALD3 folder, the one containing
-`cald3.data` and `chrome`.
-
-With [uv](https://docs.astral.sh/uv/) and Python 3.12–3.14, from this directory:
+The locked Nix flake supplies CMake, Ninja, Qt and KDE dependencies for
+x86-64 Linux. With Nix flakes enabled, run from this checkout:
 
 ```sh
-uv tool install .            # or: pipx install .   or: pip install --user .
-cald-native --install-desktop-entry --corpus /path/to/CALD3
+nix develop
+export CALD_CORPUS="$PWD/CALD3"
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DCALD_TEST_CORPUS="$CALD_CORPUS"
+cmake --build build --parallel 4
+QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure -j 1
 ```
 
-The second command adds "Cambridge Advanced Learner's Dictionary" to your
-desktop's application menu, with QUICKfind and "Look up clipboard" actions,
-and starts it with that dictionary folder. `cald-native --uninstall-desktop-entry`
-removes the menu entry.
+Set `CALD_CORPUS` to your actual corpus path if it lives elsewhere. CTest
+builds its own search index. Without a corpus, full-corpus checks are skipped;
+this does not constitute a full test pass. Optimized builds and serial tests
+are needed for timing assertions.
 
-For development:
+Launch the development build inside the same shell:
 
 ```sh
-uv venv --python 3.12
-uv pip install -e '.[test]'
-uv run --no-sync cald-native
-uv run --no-sync cald-native --smoke-test
+./build/bin/cald --corpus "$CALD_CORPUS" --lookup dictionary
 ```
 
-## Finding the dictionary
+Outside Nix, provide CMake ≥ 3.25, a C++20 compiler, extra-cmake-modules,
+Qt ≥ 6.8 (Core, Gui, Widgets, PrintSupport, Quick, QuickControls2, Sql with
+SQLite, Multimedia, Pdf, PdfQuick, WebEngineQuick, DBus, Test and QuickTest),
+KDE Frameworks ≥ 6.8 (Kirigami, CoreAddons, Config, DBusAddons, I18n,
+ColorScheme and WindowSystem), Kirigami Addons ≥ 1.3, and zlib. Breeze icons
+and the KDE Qt Quick desktop style provide the desktop appearance. Configure,
+build and test with the CMake commands above after supplying those dependencies.
 
-CALD3 uses, in order: `--corpus PATH`; the `CALD3_CORPUS` environment variable;
-the folder chosen before; `CALD3/` beside this source tree (when run from a
-checkout); the working directory if it is a CALD3 folder or contains one named
-`CALD3`. Otherwise it asks for the folder. The folder can be
-read-only.
+## Install on NixOS
 
-The runtime requires Qt Widgets, WebEngine (including its helper process), PDF,
-Multimedia, and a SQLite build with FTS5. PySide6 is pinned in `pyproject.toml`,
-with `jeepney` (pure Python) for the optional global shortcut through the
-desktop portal.
-Headless dependency/window verification can use
-`QT_QPA_PLATFORM=offscreen cald-native --smoke-test`.
-
-User data, cache, and corpus selection use the XDG
-data, cache, and config directories under `cald-native`, outside the original
-distribution. Relative XDG values are ignored. The application can use a read-only
-corpus.
-
-To record and verify all original source files:
+For a fresh user-profile installation from this checkout:
 
 ```sh
-cald-native --corpus CALD3 --manifest > /tmp/cald-original.json
-cald-native --corpus CALD3 --verify-manifest /tmp/cald-original.json
+nix profile add .#cald3
+cald --corpus /absolute/path/to/CALD3
 ```
 
-`docs/original-manifest.json` records the supplied source baseline. Verification
-exits nonzero for changed, missing, or added original files. No source file is
-opened for writing by these commands.
+The wrapped package supplies Qt plugin, QML and WebEngine paths for desktop
+launches. It installs the application-menu entry, QUICKfind and clipboard
+actions, and D-Bus activation. Existing manual launchers can override profile
+entries; see [desktop installation](docs/desktop.md#installation), including
+the update command for this machine's existing installation.
 
-The three missing SMART category pages are reconstructed from their surviving
-labels and index records at read time. See
-[thesaurus reconstruction](docs/thesaurus-reconstruction.md) for the recovered
-content, provenance, and an export command. Hierarchy details absent from the
-source are explicitly marked unavailable.
+For a conventional CMake installation, use `cmake --install build --prefix /your/prefix`
+after building. On NixOS, that plain output needs the development shell's
+runtime paths; use the wrapped package for desktop launches.
 
-On NixOS, PyPI wheels need their runtime libraries in `LD_LIBRARY_PATH`:
-glib, libglvnd, libxkbcommon, fontconfig, freetype, dbus, libxcb, nss, nspr,
-libX11, libXcomposite, libXdamage, libXfixes, libXrandr, libXrender, libXtst,
-libXi, alsa-lib, libgbm, libxshmfence, libxkbfile, krb5, and libpulseaudio.
-PipeWire is optional for the dependency/window check and required for backend
-features that use it. The foundation smoke check was run with PySide6 6.10.2,
-Python 3.12.14, SQLite 3.53.1, the offscreen Qt platform, and these NixOS
-libraries. Real audio and compositor acceptance remain separate checks.
+## AppImage on this NixOS setup
 
-The original dictionary, software, and media remain the supplied local inputs;
-application packages must not include them. Cambridge content copyright
-Cambridge University Press 2008. Preserve original source acknowledgments.
+From a configured GUI build, with Nix available:
 
-## Tested environment
+```sh
+cmake --build build --target appimage
+./build/appimage/CALD3-0.1.0-x86_64.AppImage --corpus /absolute/path/to/CALD3
+```
 
-Clean installation was checked by building the wheel, installing it with its
-dependencies into a new virtual environment, running `cald-native --smoke-test`
-(Qt Widgets, WebEngine, PDF, Multimedia and SQLite FTS5) and running GUI tests
-against the installed package. The wheel includes the application assets and
-none of the CALD3 data; PySide6 supplies Chromium's `QtWebEngineProcess`
-helper. Environment: NixOS 26.11, Python 3.12.14, PySide6 6.10.2 with Qt
-Multimedia's FFmpeg 7.1.2 backend, SQLite 3.53.1, Hyprland (Wayland) and the
-offscreen Qt platform for automated tests. Other distributions with Python 3.12
-or later and a desktop session should work; on NixOS, PyPI wheels need the
-libraries listed above in `LD_LIBRARY_PATH` (plus `wayland` and the `xcb-util`
-libraries for the Wayland and X11 platform plugins).
+The target builds a separate locked release package with its Qt/Kirigami
+runtime. It targets this x86-64 NixOS setup; other distributions have not
+been targeted. It requires unprivileged user namespaces and host graphics
+and audio. See [AppImage usage](docs/desktop.md#appimage-on-this-nixos-setup)
+for extraction, maintenance commands and packaging checks.
 
-## Documentation
+## Dictionary and personal data
 
-`docs/` describes the data formats, search, entry rendering, navigation, the
-main window, personal data, pronunciation, discovery (SMART, advanced search,
-pictures), learning content, desktop integration and help.
+Corpus selection uses `--corpus DIR`, then `CALD_CORPUS`, then the saved
+folder; otherwise the window offers a folder chooser. First launch builds
+a disposable search index with progress and cancellation. The corpus can be
+read-only. Lists, notes, history and settings live separately in standard XDG
+locations; see [personal data](docs/personal-data.md). Data from the removed
+Python prototype is not migrated.
+
+Maintenance tools can build an index and verify lookup without the GUI:
+
+```sh
+./build/bin/cald-tool --corpus "$CALD_CORPUS" build-index --output build/manual.cidx
+./build/bin/cald-tool --corpus "$CALD_CORPUS" smoke-test --index build/manual.cidx
+./build/bin/cald-tool --corpus "$CALD_CORPUS" manifest > build/original-manifest.json
+./build/bin/cald-tool --corpus "$CALD_CORPUS" verify-manifest build/original-manifest.json
+```
+
+## Tested environment and status
+
+The native application and packaging have been checked on x86-64 NixOS 26.11,
+Hyprland/Wayland, Qt 6.12.0 and Kirigami 6.31.0. Automated GUI checks use the
+offscreen platform; the installed application was also checked on the desktop.
+The Python application, its pytest suite and package metadata have been removed.
+Python remains only in optional native packaging inspection/smoke utilities.
+
+Functional tests do not establish release readiness. Memory and minimum-tier
+scrolling/interface-event failures, manual Orca/microphone/HIG reviews, and the
+AppImage content walkthrough remain open. The AppStream homepage warning is
+explicitly deferred. Evidence and remaining checks are recorded in
+[acceptance](docs/acceptance.md), [performance](docs/performance.md),
+[feature parity](docs/feature-parity.md) and [HIG conformance](docs/hig-conformance.md).
+
+The remaining [documentation](docs/) describes the corpus formats, search,
+entry rendering, pronunciation, discovery, learning content and desktop use.

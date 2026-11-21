@@ -1,4 +1,5 @@
 #include <QDir>
+#include <QIcon>
 #include <QQmlComponent>
 #include <QQmlEngine>
 #include <QQuickWindow>
@@ -11,6 +12,7 @@
 #include "entrycontroller.h"
 #include "entryview.h"
 #include "searchindex.h"
+#include "queryengine.h"
 
 Q_IMPORT_QML_PLUGIN(io_gabriels_cald3_servicesPlugin)
 
@@ -51,6 +53,7 @@ private Q_SLOTS:
                     id: flick
                     anchors.fill: parent
                     contentWidth: width
+                    contentHeight: view.implicitHeight
                     EntryView { id: view; objectName: "view"; width: flick.width; height: implicitHeight
                                 viewportTop: flick.contentY; viewportHeight: flick.height }
                 }
@@ -62,16 +65,32 @@ private Q_SLOTS:
         auto *view = root->findChild<EntryView *>(QStringLiteral("view"));
         auto *controller = root->findChild<EntryController *>(QStringLiteral("controller"));
         QVERIFY(QTest::qWaitForWindowExposed(window));
+        QIcon::setThemeName(QStringLiteral("breeze"));
+        const int width = qEnvironmentVariableIntValue("CALD_GALLERY_WIDTH");
+        if (width > 0) window->setWidth(width);
+        const int fontSize = qEnvironmentVariableIntValue("CALD_GALLERY_FONT_SIZE");
+        if (fontSize > 0) {
+            QFont font = QGuiApplication::font();
+            font.setPointSizeF(fontSize);
+            controller->setProperty("font", font);
+        }
 
         // Every 737th entry: 50 entries spread over the alphabet.
         const auto entries = dictionary.index()->entries();
         QStringList ids;
-        for (size_t i = 0; i < entries.size() && ids.size() < 50; i += entries.size() / 50) {
-            ids.append(dictionary.index()->string(entries[i].id));
-        }
-        for (const QString &id : {QStringLiteral("000645710"), QStringLiteral("000000900")}) {
-            if (!ids.contains(id)) {
-                ids.append(id); // run and ability: pictures, panels, recordings
+        QString focus;
+        const QString query = qEnvironmentVariable("CALD_GALLERY_QUERY");
+        if (!query.isEmpty()) {
+            const auto matches = cald::QueryEngine(*dictionary.index()).search(query, cald::index::Dictionary);
+            QVERIFY(!matches.empty());
+            ids.append(dictionary.index()->string(entries[matches.front().entry].id));
+            focus = dictionary.index()->string(dictionary.index()->anchors()[matches.front().anchor].id);
+        } else {
+            for (size_t i = 0; i < entries.size() && ids.size() < 50; i += entries.size() / 50) {
+                ids.append(dictionary.index()->string(entries[i].id));
+            }
+            for (const QString &id : {QStringLiteral("000645710"), QStringLiteral("000000900")}) {
+                if (!ids.contains(id)) ids.append(id);
             }
         }
         struct Scheme {
@@ -96,9 +115,19 @@ private Q_SLOTS:
             view->setProperty("focusColor", scheme.focus);
             for (const QString &id : ids) {
                 QSignalSpy opened(controller, &EntryController::opened);
-                controller->open(id);
+                controller->open(id, focus, focus, focus, 0);
                 QVERIFY(opened.count() > 0 || opened.wait(10000));
-                QTest::qWait(20);
+                QTest::qWait(query.isEmpty() ? 20 : 150);
+                if (!query.isEmpty()) {
+                    const auto *anchor = view->document()->anchor(focus);
+                    QVERIFY(anchor);
+                    qInfo() << "focus" << focus << anchor->tag << anchor->paragraph << anchor->offset << anchor->endParagraph << anchor->endOffset
+                            << "rectangle" << view->elementRect(focus);
+                    for (int p = qMax(0, anchor->paragraph - 1); p <= qMin(anchor->endParagraph + 1, int(view->document()->paragraphs.size()) - 1); ++p) {
+                        const auto &paragraph = view->document()->paragraphs[size_t(p)];
+                        qInfo() << p << paragraph.y << paragraph.height << paragraph.text;
+                    }
+                }
                 const QImage image = window->grabWindow();
                 QVERIFY(image.save(QStringLiteral("%1/%2-%3-%4.png").arg(out, QString::fromLatin1(scheme.name), id, controller->title().left(20))));
                 ++written;

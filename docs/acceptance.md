@@ -8,7 +8,7 @@ The C++ rewrite is in progress. Build and run its current suite with:
 nix develop
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build
-ctest --test-dir build --output-on-failure -j 1
+QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure -j 1
 ```
 
 The supplied `CALD3/` folder is detected automatically, or configure with
@@ -17,7 +17,8 @@ passes it to the core and GUI suites. Use the Nix shell for the Qt runtime
 paths. Optimized builds and serial tests are needed for timing assertions;
 comparable tier measurements are separate (`docs/performance.md`).
 
-On 2026-11-16, all 47 native CTest checks passed in 157.0 seconds on NixOS
+Before AppImage integration on 2026-11-16, all 47 native CTest checks passed
+in 157.0 seconds on NixOS
 with Qt 6.12.0 and Kirigami 6.31.0, using the supplied corpus,
 RelWithDebInfo and the offscreen platform. This includes validation of the
 installed desktop entry and AppStream metadata after the temporary-install
@@ -31,6 +32,146 @@ The earlier `CALD_BUILD_GUI=OFF` build also passed all 22 core checks in
 45.3 seconds, including the native maintenance tools. That historical count
 included ECM's generic AppStream check; packaging validation now belongs to
 the GUI installation suite.
+
+### Python prototype removal (2026-11-21)
+
+By explicit user request, `src/cald_native/`, all 27 pytest files and
+`pyproject.toml` have been removed. The search golden file, native Qt tests
+and Python utilities for inspecting/testing the native package remain.
+The README now documents the native build, installation and corpus selection.
+
+A clean export of the staged source built successfully with the locked Nix
+development shell, Ninja and RelWithDebInfo, using the external local corpus.
+All **48 native CTest checks passed in 161.8 seconds** with
+`QT_QPA_PLATFORM=offscreen`. The initial Wayland run passed 47/48 checks;
+Hyprland tiling overrode the compact-window geometry assertion. The README
+and commands above now explicitly select the offscreen platform.
+
+The README's index-build, smoke-test, manifest and verify-manifest commands
+passed against that fresh build; verification reported no added, changed or
+missing original files. `nix profile add` also succeeded with a temporary
+profile, whose package passed maintenance, isolated GUI startup and
+second-instance forwarding with development runtime paths scrubbed.
+The user's installed profile and running application were left intact.
+Prototype removal supersedes its earlier retention prerequisite, while all
+previously deferred performance and manual release checks remain open.
+
+### Entry layout repair (2026-11-21)
+
+The reported `sniping` lookup exposed icon slots narrower than the icons,
+section anchors pointing into neighboring paragraphs, and highlight padding
+painting across adjacent lines. Icons now get measured nonbreaking slots at
+the base font size; their labels retain the smaller font. Point/pixel text
+sizes keep their units, inflection labels retain spaces, and section bounds
+follow paragraph breaks. Two logical pixels of vertical inset keep text and
+icons clear of highlight borders, whose vertical expansion has been removed.
+
+All **48 native CTest checks passed in 342.2 seconds** after the fixes,
+including all-corpus entry parsing, maintenance tools, selection/accessibility
+and output. The targeted geometry regression passed 12 combinations of font
+size/unit and pane width; the pixel-level border check also passed at 2×
+display scaling. Light/dark `sniping` screenshots were inspected, followed by
+a capture of the rebuilt installed app on the actual Hyprland desktop.
+The live `sniping` entry shows separated controls and a border clear of the
+preceding SMART link and following Note control. These are functional/visual
+checks, not new release performance measurements.
+
+The wrapped native package was rebuilt, checked with isolated settings and
+activated through `~/.local/lib/cald3-native`; the application was reopened
+on `sniping`. The AppImage was refreshed at the same documented build path
+(883,004,376 bytes), with SHA-256
+`b052cee4aae61a6e75882534e3b1417ca30bbf7c10dda79327bf5a63a513e695`.
+The refreshed image passed payload/metadata inspection and the isolated
+desktop launch, maintenance and single-instance forwarding checks.
+The previous AppImage content-walkthrough and rewrite release gates remain
+open.
+
+### Installed desktop launch repair (2026-11-21)
+
+The earlier plain CMake installation under `~/.local` failed outside the
+development shell with `QtQuick.Controls` plugin `qtquickcontrols2plugin`
+not found. Its installed launchers now point to the wrapped flake package
+through the persistent Nix output link `~/.local/lib/cald3-native`. The user
+desktop entry's main and action commands use absolute launcher paths; the
+D-Bus service invokes the same wrapped launcher. Previous binaries and
+metadata were backed up under
+`~/.local/share/cald3-launcher-backups/20261121T094455Z`.
+
+The repaired native installation passed the existing runtime smoke check on
+Wayland with development-specific Qt paths removed and isolated user data.
+GIO then launched the installed desktop file through a private D-Bus daemon
+with the actual service registration: cold activation and a second launch
+passed with the same service owner. A temporary copy with
+`DBusActivatable=false` also passed the direct `Exec` path with `~/.local/bin`
+absent from PATH. Desktop-file validation passed. User settings and personal
+data were preserved; these checks do not close the pending AppImage content
+walkthrough.
+
+### AppImage packaging (2026-11-16)
+
+The `add-appimage-cmake-target` build passed through
+`cmake --build build --target appimage`, producing
+`build/appimage/CALD3-0.1.0-x86_64.AppImage` (883,004,376 bytes, about
+842.1 MiB). Its SHA-256 is
+`5245afa2a8654aacda021c2915b429774c3e07a879c2119de3403df5cac3f907`.
+The copied image matches the Nix package output. The target leaves the
+configured `~/.local` installation untouched. Core-only target listings
+contain no `appimage` target; normal configure/build/install do not package.
+
+The image was copied to a path containing spaces and run from an unrelated
+working directory with isolated configuration/data/cache and a private
+D-Bus session. Development-specific QML, Qt plugin, library and WebEngine
+paths were unset. Both ordinary invocation and extract-and-run passed:
+index creation against the external corpus, maintenance JSON smoke-test,
+explicit index arguments containing spaces, maintenance failure exit status,
+GUI startup, QUICKfind forwarding to the same service owner and normal exit.
+The desktop run used Wayland and the default OpenGL backend: Intel/Mesa
+OpenGL 4.6, Mesa 26.3.0. It did not force software rendering or disable the
+WebEngine sandbox. These checks do not exercise a WebEngine view.
+
+The namespace runtime includes a pinned fallback-mount fix and a private
+bind-mount union when overlayfs is unavailable, preserving the host graphics
+driver closure. Bundled font configuration supplies fonts without host
+fontconfig paths. This host's `appimage-run` performs extraction and prints
+cache messages before tool output. Its FHS environment also contains a
+dangling `/lib32` path reported by the upstream launcher; launch and rendering
+still pass. The private test bus intentionally provides no desktop portal.
+
+Payload inspection validated the image's own desktop file and metainfo,
+with only the approved missing-homepage diagnostic downgraded to info.
+Inspection found the GUI helper, maintenance tool, WebEngine process/data/
+locales, Kirigami and PDF imports, SQLite/Wayland/multimedia plugins and
+dependency acknowledgments. The application payload excludes the proprietary
+corpus, native prototype, local build outputs, indexes, databases, tests and
+benchmark executable. Dependency packages can carry their own build support
+files; those are distinct from local project build artifacts.
+
+After integration, all **48 native CTest checks passed in 158.1 seconds**,
+including the new packaging-driver check. Strict OpenSpec validation passes.
+The packaging driver tests cover missing Nix, locked-build failure, paths
+containing spaces, repeated invocations and rejecting invalid image output.
+
+**Pending:** the packaged chooser and notes persistence walkthrough,
+audible pronunciation, study PDF view, and embedded help/exercise interaction
+with the sandbox left enabled. Task 3.2 remains unchecked. Their source-tree
+tests and packaged runtime-file presence are recorded separately from this
+remaining image interaction acceptance. The rewrite's earlier performance
+and manual release gates remain open.
+
+Run the image checks explicitly (they do not build an image during CTest):
+
+```sh
+nix shell --inputs-from . nixpkgs#squashfsTools nixpkgs#appstream \
+  nixpkgs#desktop-file-utils --command python3 tests/packaging/inspect_image.py \
+  build/appimage/CALD3-0.1.0-x86_64.AppImage
+dbus-run-session --config-file=tests/data/session-bus.conf -- \
+  python3 tests/packaging/image_smoke.py \
+  --image build/appimage/CALD3-0.1.0-x86_64.AppImage --corpus CALD3 --desktop
+```
+
+Add `--extract-and-run` to the smoke-check command to exercise that mode.
+
+### Functional coverage and remaining release checks
 
 The passing checks include every exercise page and interaction family,
 all 69 help topics and their links, native copy/PDF scopes, preview
@@ -131,12 +272,15 @@ The generated inventory retains all 2,011 source IDs: 1,285 verified,
 row. Its native test citations do not replace manual accessibility,
 desktop or performance release checks.
 
-The following sections preserve Python prototype evidence. They do not
-certify parity, manual acceptance or release readiness of the C++ rewrite.
+The following sections preserve historical Python prototype evidence. The
+prototype, its pytest suite and package metadata were removed by explicit
+user request on 2026-11-21. These historical commands require an older Git
+revision; use the native instructions above for the current tree. They do
+not certify parity, manual acceptance or release readiness of the C++ rewrite.
 
-## Reproducible commands
+## Historical prototype commands
 
-From the repository root, with the runtime from the README:
+From the prototype-era repository root and its Python runtime:
 
 ```sh
 # Full-corpus resolution, rendering and search checks (about one minute).

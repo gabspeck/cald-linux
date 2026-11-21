@@ -219,7 +219,11 @@ cald::EntryStyle EntryController::style() const
     cald::EntryStyle style;
     style.font = m_font;
     if (m_textScale != 1.0) {
-        style.font.setPointSizeF((m_font.pointSizeF() > 0 ? m_font.pointSizeF() : 10) * m_textScale);
+        if (m_font.pixelSize() > 0) {
+            style.font.setPixelSize(qMax(1, qRound(m_font.pixelSize() * m_textScale)));
+        } else {
+            style.font.setPointSizeF((m_font.pointSizeF() > 0 ? m_font.pointSizeF() : 10) * m_textScale);
+        }
     }
     style.text = m_textColor;
     style.muted = m_mutedColor;

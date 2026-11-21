@@ -196,11 +196,15 @@ QRectF EntryView::elementRect(const QString &id) const
         return {};
     }
     const cald::EntryDocument::Anchor *anchor = m_document->anchor(id);
-    if (!anchor || anchor->endParagraph < 0 || anchor->endParagraph >= m_document->laidOut) {
+    if (!anchor || anchor->paragraph < 0 || anchor->paragraph >= m_document->laidOut
+        || anchor->endParagraph < anchor->paragraph || anchor->endParagraph >= m_document->laidOut) {
         return {};
     }
     const auto &paragraphs = m_document->paragraphs;
     const cald::EntryParagraph &first = paragraphs[size_t(anchor->paragraph)];
+    if (anchor->paragraph == anchor->endParagraph && anchor->offset == anchor->endOffset && first.imagePath.isEmpty()) {
+        return {}; // an empty source element has no visible area to highlight
+    }
     // An element ending at the start of a paragraph does not cover it.
     int last = anchor->endParagraph;
     if (last > anchor->paragraph && anchor->endOffset == 0) {
@@ -258,12 +262,12 @@ QSGNode *EntryView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
         const qreal pad = 6;
         if (const QRectF context = elementRect(m_contextId); !context.isNull()) {
             QSGRectangleNode *box = window()->createRectangleNode();
-            box->setRect(context.adjusted(-pad, -pad, pad, pad));
+            box->setRect(context.adjusted(-pad, 0, pad, 0));
             box->setColor(m_contextColor);
             root->appendChildNode(box);
         }
         if (const QRectF focus = elementRect(m_focusId); !focus.isNull()) {
-            const QRectF r = focus.adjusted(-pad - 3, -pad - 3, pad + 3, pad + 3);
+            const QRectF r = focus.adjusted(-pad - 3, 0, pad + 3, 0);
             for (const QRectF &edge : {QRectF(r.left(), r.top(), r.width(), 2), QRectF(r.left(), r.bottom() - 2, r.width(), 2),
                                        QRectF(r.left(), r.top(), 2, r.height()), QRectF(r.right() - 2, r.top(), 2, r.height())}) {
                 QSGRectangleNode *line = window()->createRectangleNode();
@@ -462,7 +466,7 @@ QString EntryView::selectedText() const
         const QString &text = m_document->paragraphs[size_t(i)].text;
         const int start = i == from.paragraph ? from.offset : 0;
         const int end = i == to.paragraph ? to.offset : int(text.size());
-        parts.append(text.mid(start, end - start).remove(QChar(0x2003)).remove(QChar(0x2009)).trimmed());
+        parts.append(text.mid(start, end - start).remove(QChar(cald::EntryIconSlot)).remove(QChar(cald::EntryIconGap)).trimmed());
     }
     parts.removeAll(QString());
     return parts.join(u'\n');
