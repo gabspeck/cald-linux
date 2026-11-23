@@ -184,6 +184,27 @@ private Q_SLOTS:
         QVERIFY(expanded->paragraphs.size() > closed->paragraphs.size());
     }
 
+    void smartCategoriesAreSeparated()
+    {
+        const auto matches = cald::QueryEngine(*m_index).search(QStringLiteral("bar mitzvah"), cald::index::Dictionary);
+        QVERIFY(!matches.empty());
+        EntryOptions options;
+        options.expandAll = true;
+        const QString id = m_index->string(m_index->entries()[matches.front().entry].id);
+        const auto document = build(id, options);
+        QVERIFY2(document->plainText().contains(QStringLiteral("Judaism · Religious ceremonies and prayers")),
+                 qPrintable(document->plainText()));
+        QCOMPARE(document->plainText().count(u'·'), 1);
+        QStringList labels;
+        for (const auto &link : document->links) {
+            if (link.href.startsWith(u"cald:category/")) {
+                labels.append(document->paragraphs[size_t(link.paragraph)].text.mid(link.start, link.end - link.start).trimmed());
+                QVERIFY(!cald::parseEntryLink(link.href).args.value(QStringLiteral("also")).isEmpty());
+            }
+        }
+        QCOMPARE(labels, QStringList({QStringLiteral("Judaism"), QStringLiteral("Religious ceremonies and prayers")}));
+    }
+
     void snipingControlGeometry_data()
     {
         QTest::addColumn<int>("fontSize");

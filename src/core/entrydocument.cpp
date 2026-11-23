@@ -630,9 +630,17 @@ void Builder::element(QXmlStreamReader &reader, const QTextCharFormat &inherited
     // The source stylesheet spaced these with padding and margins.
     static const QSet<QString> spacedBefore = tagSet({"pron", "gw", "prons", "infgrp", "grams"});
     static const QSet<QString> spacedAfter = tagSet({"pos", "posabb", "gram", "grams", "region", "lab", "usage", "senseno", "gw", "pron", "prons",
-                                                     "hw", "posgram", "infgrp", "freq", "xtext", "type"});
+                                                     "hw", "posgram", "infgrp", "freq", "xtext", "type", "cat-xref"});
     if (spacedBefore.contains(tag)) {
         space();
+    }
+    if (tag == u"cat-xref" && !m_entry.links.empty()) {
+        const auto &previous = m_entry.links.back();
+        if (previous.paragraph == paragraph() && previous.href.startsWith(u"cald:category/")
+            && current().text.mid(previous.end).trimmed().isEmpty()) {
+            // Keep the separator subdued and outside both clickable labels.
+            append(u" · ", m_muted);
+        }
     }
     const int linkParagraph = paragraph();
     const int linkStart = offset();

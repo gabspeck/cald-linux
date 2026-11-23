@@ -40,7 +40,8 @@ entries and pages, keeps the reading position and routes links.
 - Links are kept in a table, not in formats: entry and sense references,
   SMART categories (each with the panel's other categories as "See also"),
   study pages, non-defining words (look up), pictures. Every link is checked
-  again by `parseEntryLink` when activated.
+  again by `parseEntryLink` when activated. Adjacent SMART category labels
+  are separated by a muted middle dot with spaces, outside the clickable labels.
 - The stylesheet's padding and margins become spaces that are dropped before
   closing punctuation and at paragraph ends.
 
