@@ -104,7 +104,7 @@ with the actual service registration: cold activation and a second launch
 passed with the same service owner. A temporary copy with
 `DBusActivatable=false` also passed the direct `Exec` path with `~/.local/bin`
 absent from PATH. Desktop-file validation passed. User settings and personal
-data were preserved; these checks do not close the pending AppImage content
+data were preserved; these checks do not cover the AppImage content
 walkthrough.
 
 ### AppImage packaging (2026-11-16)
@@ -151,12 +151,12 @@ including the new packaging-driver check. Strict OpenSpec validation passes.
 The packaging driver tests cover missing Nix, locked-build failure, paths
 containing spaces, repeated invocations and rejecting invalid image output.
 
-**Pending:** the packaged chooser and notes persistence walkthrough,
-audible pronunciation, study PDF view, and embedded help/exercise interaction
-with the sandbox left enabled. Task 3.2 remains unchecked. Their source-tree
-tests and packaged runtime-file presence are recorded separately from this
-remaining image interaction acceptance. The rewrite's earlier performance
-and manual release gates remain open.
+**Image interaction walkthrough (2026-11-25):** the developer ran the
+packaged chooser and notes persistence walkthrough, audible pronunciation,
+study PDF view, and embedded help/exercise interaction with the sandbox left
+enabled, and closed task 3.2. No command output or screenshots are recorded
+for this manual pass. The rewrite's earlier performance and manual release
+gates remain open.
 
 Run the image checks explicitly (they do not build an image during CTest):
 
