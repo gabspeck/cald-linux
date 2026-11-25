@@ -50,6 +50,18 @@ QJsonObject memoryBreakdown()
     return result;
 }
 
+// Diagnostic aid: copies the full mapping table at each measurement point
+// when CALD_BENCH_SMAPS_DIR names a writable folder.
+void dumpMappings(const QString &label)
+{
+    const QString folder = qEnvironmentVariable("CALD_BENCH_SMAPS_DIR");
+    if (folder.isEmpty()) return;
+    QFile in(QStringLiteral("/proc/self/smaps"));
+    QFile out(folder + u'/' + label + QStringLiteral(".smaps"));
+    // /proc files report size 0, so read them sequentially rather than copy.
+    if (in.open(QIODevice::ReadOnly) && out.open(QIODevice::WriteOnly | QIODevice::Truncate)) out.write(in.readAll());
+}
+
 bool waitFor(const std::function<bool()> &condition, int timeout = 15000)
 {
     if (condition()) return true;
@@ -98,6 +110,7 @@ int runMemoryChild(const QString &corpusRoot, const QString &indexFile)
     }
     if (queries.size() != 500) return 5;
 
+    dumpMappings(QStringLiteral("start"));
     qint64 peak = privateMemoryKiB();
     QTimer sampler;
     sampler.setInterval(10);
@@ -110,7 +123,8 @@ int runMemoryChild(const QString &corpusRoot, const QString &indexFile)
         const int before = opened;
         QMetaObject::invokeMethod(window, "lookUp", Q_ARG(QString, query));
         if (meter.waitForFrameShowing([&] { return opened > before && !entry->isLoading(); }, 15000) < 0) {
-            QTextStream(stderr) << "Memory lookup did not finish: " << query << '\n';
+            QTextStream(stderr) << "Memory lookup did not finish: " << query << " (opened " << opened - before
+                                << ", loading " << entry->isLoading() << ", showing " << entry->title() << ")\n";
             return 7;
         }
         peak = std::max(peak, privateMemoryKiB());
@@ -119,6 +133,7 @@ int runMemoryChild(const QString &corpusRoot, const QString &indexFile)
     sampler.stop();
     const qint64 afterLookups = privateMemoryKiB();
     const QJsonObject lookupBreakdown = memoryBreakdown();
+    dumpMappings(QStringLiteral("lookups"));
     constexpr qint64 lookupLimit = 200000000;
     constexpr qint64 closeLimit = 220000000;
     bool passed = peak >= 0 && peak * 1024 <= lookupLimit;
@@ -149,6 +164,7 @@ int runMemoryChild(const QString &corpusRoot, const QString &indexFile)
         QMetaObject::invokeMethod(window, "closePages");
         settle();
         const qint64 memory = privateMemoryKiB();
+        dumpMappings(kind);
         const bool closed = !window->findChild<QObject *>(QStringLiteral("helpView"))
             && !window->findChild<QObject *>(QStringLiteral("exerciseView"));
         const bool returned = memory >= 0 && memory * 1024 <= closeLimit && closed;

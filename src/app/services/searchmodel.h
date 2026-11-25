@@ -71,8 +71,12 @@ Q_SIGNALS:
     void finished();
     void collectionChanged();
     void searchingChanged();
+    // New results replaced the old rows in place, without a reset: views
+    // keep their scroll position and current row unless they move them.
+    void rowsReplaced();
 
 private:
+    void replaceResults(std::vector<cald::SearchResult> results);
     void setSearching(bool searching);
 
     QString m_query;

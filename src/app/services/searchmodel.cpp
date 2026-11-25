@@ -151,22 +151,53 @@ void SearchModel::search(const QString &query, bool headword)
         if (!self) {
             return;
         }
-        self->beginResetModel();
         self->m_query = query;
         if (error) {
-            self->m_results.clear();
+            self->replaceResults({});
             self->m_suggestions.clear();
             self->m_error = QStringLiteral("The search failed.");
         } else {
             auto outcome = std::any_cast<std::shared_ptr<Outcome>>(result);
-            self->m_results = std::move(outcome->results);
+            self->replaceResults(std::move(outcome->results));
             self->m_suggestions = outcome->suggestions;
             self->m_error = outcome->error;
         }
-        self->endResetModel();
         self->setSearching(false);
         Q_EMIT self->finished();
     });
+}
+
+// A reset would make the views destroy and create every visible row, about
+// a frame's worth of interface time per search on slow machines. Changing
+// rows in place lets them keep their delegates and only rebind the roles.
+void SearchModel::replaceResults(std::vector<cald::SearchResult> results)
+{
+    const int before = int(m_results.size());
+    const int after = int(results.size());
+    if (before == 0 || after == 0) {
+        // No rows to keep: a reset creates only the visible rows, where an
+        // insertion into an empty list builds more than the viewport holds.
+        beginResetModel();
+        m_results = std::move(results);
+        endResetModel();
+        return;
+    }
+    if (after < before) {
+        beginRemoveRows({}, after, before - 1);
+        m_results.resize(size_t(after));
+        endRemoveRows();
+    }
+    const int kept = qMin(before, after);
+    std::copy(results.begin(), results.begin() + kept, m_results.begin());
+    if (kept > 0) {
+        Q_EMIT dataChanged(index(0), index(kept - 1));
+    }
+    if (after > before) {
+        beginInsertRows({}, before, after - 1);
+        m_results.insert(m_results.end(), results.begin() + before, results.end());
+        endInsertRows();
+    }
+    Q_EMIT rowsReplaced();
 }
 
 QString SearchModel::resultsText() const

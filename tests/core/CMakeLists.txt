@@ -20,6 +20,10 @@ ecm_add_test(tst_watchdog.cpp
     TEST_NAME tst_watchdog
     LINK_LIBRARIES caldcore Qt6::Test
 )
+ecm_add_test(tst_residentmemory.cpp
+    TEST_NAME tst_residentmemory
+    LINK_LIBRARIES caldcore Qt6::Test
+)
 ecm_add_test(tst_table.cpp
     TEST_NAME tst_table
     LINK_LIBRARIES caldcore Qt6::Test

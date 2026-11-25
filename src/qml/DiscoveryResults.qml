@@ -55,6 +55,11 @@ Item {
     SearchModel {
         id: searchResults
         collection: area.collection
+        // As after a reset: the first row current, the list at its top.
+        onRowsReplaced: {
+            compactList.currentIndex = 0;
+            compactList.positionViewAtBeginning();
+        }
     }
 
     OutputControl { id: output; objectName: "outputControl" }

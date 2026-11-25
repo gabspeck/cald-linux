@@ -82,6 +82,7 @@ std::unique_ptr<SearchIndex> SearchIndex::open(const QString &path, const QByteA
         throw IndexError(QStringLiteral("Search index %1 has a damaged section table").arg(path));
     }
     index->m_header = header;
+    index->m_release.reset(index->m_data, std::size_t(index->m_size));
     index->m_sections = {reinterpret_cast<const SectionEntry *>(index->m_data + sizeof(Header)), header->sectionCount};
     for (const SectionEntry &entry : index->m_sections) {
         if (entry.offset < tableEnd || entry.offset % 8 || entry.offset > quint64(index->m_size) || entry.length > quint64(index->m_size) - entry.offset) {

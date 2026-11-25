@@ -121,8 +121,6 @@ int runLaunchChild(const QString &corpusRoot, const QString &indexFile, const QS
         phases.append(QJsonObject{{QStringLiteral("phase"), name}, {QStringLiteral("ms"), double(bench::bootTimeNs() - input) / 1e6}});
     };
     QObject::connect(results, &SearchModel::finished, &observations, [&] { phase(QStringLiteral("results")); });
-    QObject::connect(results, &QAbstractItemModel::modelAboutToBeReset, &observations, [&] { phase(QStringLiteral("reset_start")); });
-    QObject::connect(results, &QAbstractItemModel::modelReset, &observations, [&] { phase(QStringLiteral("reset_end")); });
     QObject::connect(controller, &EntryController::opened, &observations, [&] { phase(QStringLiteral("entry")); });
     QObject::connect(controller, &EntryController::historyChanged, &observations, [&] { phase(QStringLiteral("history")); });
     QObject::connect(controller, &EntryController::loadingChanged, &observations, [&] { phase(QStringLiteral("loading")); });
@@ -911,6 +909,7 @@ int main(int argc, char *argv[])
     const double tierScale = tier && tier->name == u"minimum" ? 2.0 : 1.0;
     const int samples = qMax(1, parser.value(samplesOption).toInt());
     for (const QString &name : parser.values(measureOption)) {
+        if (name == u"memory") continue; // the memory gate, below
         if (std::none_of(bench::budgets().cbegin(), bench::budgets().cend(), [&name](const bench::Budget &budget) { return budget.name == name; })) {
             err() << "Unknown measurement " << name << '\n';
             return 64;
@@ -1041,7 +1040,7 @@ int main(int argc, char *argv[])
         }
         report.results.append(result);
     }
-    if (indexProblem.isEmpty() && !parser.isSet(measureOption)) {
+    if (indexProblem.isEmpty() && (!parser.isSet(measureOption) || requested.contains(QStringLiteral("memory")))) {
         const QJsonObject measured = runChild(QStringLiteral("memory"), cpus, throttle,
             {QStringLiteral("--corpus"), corpus, QStringLiteral("--index"), indexFile});
         report.memory = measured.value(QStringLiteral("memory")).toObject();

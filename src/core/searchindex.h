@@ -12,6 +12,7 @@
 #include <stdexcept>
 
 #include "indexformat.h"
+#include "residentmemory.h"
 
 namespace cald {
 
@@ -112,6 +113,7 @@ private:
     qint64 m_size = 0;
     const index::Header *m_header = nullptr;
     std::span<const index::SectionEntry> m_sections;
+    ReleasableMapping m_release; // destroyed before the map
 };
 
 struct IndexBuildOptions {

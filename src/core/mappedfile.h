@@ -6,6 +6,8 @@
 
 #include <memory>
 
+#include "residentmemory.h"
+
 namespace cald {
 
 // Canonical path of `path`, which must exist and resolve (after symlinks)
@@ -41,6 +43,7 @@ private:
     std::unique_ptr<QFile> m_file;
     const uchar *m_data = nullptr;
     qint64 m_size = 0;
+    ReleasableMapping m_release; // destroyed before the map
 };
 
 }

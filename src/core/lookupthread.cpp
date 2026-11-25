@@ -3,6 +3,7 @@
 #include <QPointer>
 
 #include "compressedcolumn.h"
+#include "residentmemory.h"
 
 namespace cald {
 
@@ -61,6 +62,8 @@ quint64 LookupThread::submitGeneration(std::shared_ptr<std::atomic<quint64>> cur
         } catch (...) {
             error = std::current_exception();
         }
+        // Between requests, so the release never delays the one running.
+        releaseIdleMemory(1000);
         if (cancelled() || !owner) {
             return;
         }

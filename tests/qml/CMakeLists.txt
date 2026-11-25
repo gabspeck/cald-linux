@@ -108,6 +108,12 @@ if(CALD_TEST_CORPUS)
     set_tests_properties(tst_practice PROPERTIES FIXTURES_REQUIRED corpus_index
         ENVIRONMENT "CALD_TEST_CORPUS=${CALD_TEST_CORPUS};CALD_TEST_INDEX=${CALD_TEST_INDEX}")
 endif()
+# Real devices on a private PipeWire server; skipped unless started through
+# tests/audio/practice-session.sh.
+ecm_add_test(tst_practiceaudio.cpp
+    TEST_NAME tst_practiceaudio
+    LINK_LIBRARIES cald3app Qt6::Test Qt6::Quick Qt6::Qml Qt6::Multimedia
+)
 ecm_add_test(tst_thesauruspage.cpp
     TEST_NAME tst_thesauruspage
     LINK_LIBRARIES cald3app Qt6::Test Qt6::Quick Qt6::Qml

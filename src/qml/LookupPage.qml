@@ -71,6 +71,11 @@ Kirigami.Page {
 
     SearchModel {
         id: searchModel
+        // As after a reset: the first row current, the list at its top.
+        onRowsReplaced: {
+            resultListView.currentIndex = 0;
+            resultListView.positionViewAtBeginning();
+        }
         onFinished: {
             page.showingResults = searchModel.query.length > 0;
             if (page.openFirstResult && searchModel.count > 0) {

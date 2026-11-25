@@ -267,6 +267,50 @@ private Q_SLOTS:
         QVERIFY2(content->childItems().size() < 50, "The results tab created controls for offscreen rows");
     }
 
+    // A new search changes the rows in place: the visible row controls are
+    // kept, the list returns to its top and the first row is current.
+    void newResultsKeepRowControls()
+    {
+        type(QStringLiteral("get"));
+        QTest::keyClick(m_window, Qt::Key_Return);
+        QTRY_VERIFY(!controller()->isLoading() && controller()->title() == u"get");
+        auto *list = find<QQuickItem>("resultList");
+        QVERIFY(list);
+        QTRY_VERIFY(list->height() > 0);
+        QMetaObject::invokeMethod(list, "positionViewAtEnd");
+        QVERIFY(list->property("contentY").toReal() > 0);
+        const auto *content = list->property("contentItem").value<QQuickItem *>();
+        const QList<QQuickItem *> before = content->childItems();
+        type(QStringLiteral("set"));
+        QTest::keyClick(m_window, Qt::Key_Return);
+        QTRY_VERIFY(!controller()->isLoading() && controller()->title() == u"set");
+        QTRY_COMPARE(list->property("contentY").toReal(), list->property("originY").toReal());
+        QCOMPARE(list->property("currentIndex").toInt(), 0);
+        int kept = 0;
+        for (QQuickItem *row : content->childItems()) kept += before.contains(row);
+        QVERIFY2(kept > 0, "Every row control was created again");
+    }
+
+    // Kirigami's menu button has only a tooltip; the application names it
+    // for screen readers.
+    void menuButtonHasAnAccessibleName()
+    {
+        const auto menuButton = [this]() -> QQuickItem * {
+            for (QQuickItem *item : m_window->findChildren<QQuickItem *>()) {
+                if (QByteArrayView(item->metaObject()->className()).startsWith("HandleButton") && item->isVisible()) return item;
+            }
+            return nullptr;
+        };
+        QTRY_VERIFY(menuButton());
+        const auto name = [&menuButton] {
+            for (QObject *child : menuButton()->children()) {
+                if (qstrcmp(child->metaObject()->className(), "QQuickAccessibleAttached") == 0) return child->property("name").toString();
+            }
+            return QString();
+        };
+        QTRY_VERIFY(!name().isEmpty());
+    }
+
     void commandsAndShortcuts()
     {
         QObject *drawer = find<QObject>("globalDrawer");

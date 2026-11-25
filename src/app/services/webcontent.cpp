@@ -22,6 +22,7 @@
 #include "corpuserror.h"
 #include "dictionary.h"
 #include "exercises.h"
+#include "residentmemory.h"
 #include "virtualfiles.h"
 
 namespace {
@@ -227,6 +228,8 @@ WebContent::~WebContent()
 {
     m_profile->setUrlRequestInterceptor(nullptr);
     m_profile->removeAllUrlSchemeHandlers();
+    // Help or an exercise closed: the web engine leaves freed heap behind.
+    cald::releaseIdleMemoryLater();
 }
 
 QStringList WebContent::blockedRequests() const

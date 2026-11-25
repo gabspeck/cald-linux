@@ -64,7 +64,7 @@ const QList<Tier> &tiers()
     static const QList<Tier> all{
         {QStringLiteral("reference"), QStringLiteral("Intel Core i5-8250U (4 cores, 8 threads)"), 1127,
          QStringLiteral("Geekbench 6 single-core, CPU-Monkey ranking"), {4, 5, 6, 7, 8, 9, 10, 11}, 8 * GiB, 5000},
-        {QStringLiteral("minimum"), QStringLiteral("Intel Core i5-2520M (2 cores, 4 threads); Raspberry Pi 5 scores 775"), 550,
+        {QStringLiteral("minimum"), QStringLiteral("Intel Core i5-2520M (2 cores, 4 threads)"), 550,
          QStringLiteral("Geekbench 6 single-core, Geekbench Browser uploads"), {4, 5, 6, 7}, 4 * GiB, 5000},
     };
     return all;

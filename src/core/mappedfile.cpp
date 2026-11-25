@@ -33,6 +33,7 @@ MappedFile::MappedFile(const QString &path)
         if (!m_data) {
             throw CorpusError(QStringLiteral("Cannot map %1: %2").arg(path, m_file->errorString()));
         }
+        m_release.reset(m_data, std::size_t(m_size));
     }
 }
 

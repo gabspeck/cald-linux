@@ -15,6 +15,7 @@
 #include "corpus.h"
 #include "corpuserror.h"
 #include "dictionary.h"
+#include "residentmemory.h"
 
 namespace {
 
@@ -245,6 +246,7 @@ void StudyBrowser::close()
     if (m_file) {
         m_file.reset(); // removes the temporary copy
         Q_EMIT documentChanged();
+        cald::releaseIdleMemoryLater(); // after the PDF view lets go of it
     }
 }
 

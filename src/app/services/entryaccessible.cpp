@@ -229,7 +229,8 @@ public:
     {
         const cald::EntryDocument *document = view()->document();
         if (t == QAccessible::Name) {
-            return document ? document->title : QString();
+            // Named even before an entry opens, as screen readers list it.
+            return document && !document->title.isEmpty() ? document->title : QStringLiteral("Dictionary entry");
         }
         if (t == QAccessible::Description) {
             return QStringLiteral("Dictionary entry");

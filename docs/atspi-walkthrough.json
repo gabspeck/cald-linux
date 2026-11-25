@@ -1,0 +1,112 @@
+{
+ "initial_focus": "text \"Look up a word or phrase\"",
+ "unnamed_controls_at_start": [],
+ "after_enter": "panel \"run\"",
+ "document": {
+  "name": "run",
+  "characters": 26215,
+  "start": "run /rʌn/\n  Note \nrun   UK   US   Practise /rʌn/ verb running, ran, run GO QUICKLY\n  Verb endings   Word building \n  Ext",
+  "link_children": 321,
+  "unnamed_links": 0,
+  "first_links": [
+   "Note",
+   "UK",
+   "US",
+   "Practise",
+   "Verb endings",
+   "Word building",
+   "Extra examples",
+   "SMART thesaurus",
+   "SMART thesaurus",
+   "SMART thesaurus",
+   "SMART thesaurus",
+   "SMART thesaurus"
+  ]
+ },
+ "f6_cycle": [
+  "list item \"run v GO QUICKLY\"",
+  "document frame \"run\"",
+  "text \"Look up a word or phrase\"",
+  "list item \"run v GO QUICKLY\""
+ ],
+ "tab_sequence": [
+  "document frame \"run\"",
+  "link \"UK\"",
+  "link \"US\"",
+  "document frame \"run\"",
+  "link \"Practise\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "link \"Verb endings\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "link \"Word building\"",
+  "link \"Extra examples\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "link \"SMART thesaurus\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "link \"SMART thesaurus\"",
+  "link \"SMART thesaurus\""
+ ],
+ "shift_tab_sequence": [
+  "link \"SMART thesaurus\"",
+  "document frame \"run\"",
+  "document frame \"run\"",
+  "link \"SMART thesaurus\"",
+  "link \"Extra examples\""
+ ],
+ "tried_links": [
+  "tights",
+  "candidate",
+  "battery",
+  "wicket",
+  "batsman",
+  "mast",
+  "diarrhoea"
+ ],
+ "after_link": {
+  "focus": "link \"Extra examples\"",
+  "document": {
+   "name": "diarrhoea",
+   "characters": 301,
+   "start": "diarrhoea, mainly US diarrhea /ˌdaɪ.əˈriː.ə/\n  Note \ndiarrhoea , mainly US diarrhea   UK   US   Practise /ˌdaɪ.əˈriː.ə/ ",
+   "link_children": 5,
+   "unnamed_links": 0,
+   "first_links": [
+    "Note",
+    "UK",
+    "US",
+    "Practise",
+    "SMART thesaurus"
+   ]
+  }
+ },
+ "after_back": {
+  "focus": "document frame \"run\"",
+  "document": "run"
+ },
+ "focus_events": 72
+}

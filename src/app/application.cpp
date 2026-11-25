@@ -32,6 +32,25 @@ namespace cald::app {
 
 namespace {
 
+// Kirigami's menu button (its HandleButton) only has a tooltip, so screen
+// readers announced an unnamed button. It gets the tooltip text as its name.
+// The button's Accessible attached object is a child of the button; setting
+// its property directly needs no QML context, which an item being destroyed
+// with its page no longer has.
+void nameMenuButtons(QQuickWindow *window)
+{
+    for (QQuickItem *item : window->findChildren<QQuickItem *>()) {
+        if (!QByteArrayView(item->metaObject()->className()).startsWith("HandleButton")) continue;
+        for (QObject *child : item->children()) {
+            if (qstrcmp(child->metaObject()->className(), "QQuickAccessibleAttached") != 0
+                || !child->property("name").toString().isEmpty()) continue;
+            const QObject *action = item->property("action").value<QObject *>();
+            const QString tip = action ? action->property("tooltip").toString() : QString();
+            child->setProperty("name", tip.isEmpty() ? i18nc("@action:button", "Open menu") : tip);
+        }
+    }
+}
+
 bool hasQmlModule(const QQmlEngine &engine, const QString &relativePath)
 {
     const auto paths = engine.importPathList();
@@ -208,6 +227,15 @@ QQuickWindow *loadMainWindow(QQmlApplicationEngine &engine)
                 }
             }
         }
+        // Page headers, and with them menu buttons, appear as pages are
+        // shown, so the buttons are checked a moment after frames change.
+        auto *naming = new QTimer(window);
+        naming->setSingleShot(true);
+        naming->setInterval(250);
+        QObject::connect(naming, &QTimer::timeout, window, [window] { nameMenuButtons(window); });
+        QObject::connect(window, &QQuickWindow::afterAnimating, naming, [naming] {
+            if (!naming->isActive()) naming->start();
+        });
     }
     return window;
 }

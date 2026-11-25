@@ -11,6 +11,7 @@ add_library(caldcore STATIC
     normalize.cpp
     pictures.cpp
     queryengine.cpp
+    residentmemory.cpp
     searchindex.cpp
     table.cpp
     thesaurus.cpp
