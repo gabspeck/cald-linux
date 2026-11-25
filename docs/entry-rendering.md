@@ -75,8 +75,10 @@ click request the context menu.
 
 Screen readers see the entry as a read-only document (`entryaccessible.cpp`):
 its text, a selection, character geometry, and each laid-out link as a child
-with the hyperlink and press interfaces. A manual check with Orca is still to
-be recorded in `acceptance.md`.
+with the hyperlink and press interfaces. An automated AT-SPI walkthrough
+(`tests/accessibility/atspi-walkthrough.sh`, recorded in `acceptance.md`)
+reads the text and named links through Qt's bridge; a manual check with Orca
+is still to be recorded there.
 
 ## Performance
 

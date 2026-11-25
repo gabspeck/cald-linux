@@ -20,7 +20,7 @@ also provides Study Pages and mode-specific Help.
 `tst_desktop` drives both windows against the full corpus, checks query and
 entry preservation, independent geometry, return to the main dictionary,
 stay-on-top requests, explicit clipboard lookup and second-process forwarding.
-Manual Plasma/non-Plasma and Orca reviews remain open.
+Manual Plasma/non-Plasma and Orca reviews were not done (task 11.4 aborted).
 
 ## Launcher commands and D-Bus
 

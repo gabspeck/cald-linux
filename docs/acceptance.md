@@ -182,17 +182,14 @@ installation. The installed launcher starts its GUI helper, owns
 maintenance smoke test. `tst_tool` verifies every inventory ID, the same 39
 approved exclusions and the complete native corpus check.
 
-Both calibrated tiers pass the launcher command target: 65.5 ms reference
-and 168.9 ms minimum at the 95th percentile, against 300 ms. These are
-filtered command measurements, not complete release benchmark runs. The
-memory failure remains deferred by user decision; the memory and release
-gates are still open. See `docs/performance.md`.
-
-The newly added native minimum-tier interaction checks expose two further
-failures: 99th-percentile scrolling is 17.06 ms against 16.67 ms, and the
-longest interface event is 109.7 ms against 100 ms. Their treatment is
-explicitly deferred by the user on 2026-11-16, in addition to memory. Their
-budgets and release gates remain unchanged.
+Complete, freshly calibrated runs of both tiers on native Wayland
+(2026-11-25) pass every latency budget except the immediate first lookup
+(152 ms reference, 327 ms minimum, against 100/200 ms). The minimum-tier
+launch misses its 2,000 ms budget by 2 ms. The memory gate fails
+on both tiers. The scrolling and interface-event failures recorded on
+2026-11-16 now pass. All 50 native CTest checks pass. The user closed task
+11.3 on 2026-11-25 with these failures; no release pass is claimed. Details
+and reports are in `docs/performance.md`.
 
 The settings tests exercise all modules, form bindings, a fresh-process
 settings round trip, and settings across search, direct entry opening,
@@ -207,9 +204,47 @@ while destroying configuration pages (`ScrollablePage.qml` and
 `ScrollBar.qml`). Page creation, form changes, reopening and lookup pass;
 the warnings remain visible in test logs for the manual desktop review.
 
+### Automated AT-SPI walkthrough (2026-11-25)
+
+`tests/accessibility/atspi-walkthrough.sh` checks the application as an
+assistive technology receives it, through Qt's real AT-SPI bridge rather
+than in-process interfaces. It starts a private D-Bus session with its own
+accessibility bus and registry, a headless sway compositor, and the
+application on Wayland with accessibility enabled. A pyatspi script then
+types with wtype and records `object:state-changed:focused` events, names,
+roles and the entry document. The run of 2026-11-25
+([`atspi-walkthrough.json`](atspi-walkthrough.json)), with sway 1.12 and
+at-spi2-core 2.62, found:
+
+- The search field has focus at launch. Entering `run` opens the entry. The
+  document frame is named after the entry and exposes its 26,215 characters
+  of text and its 321 links as named children, with no unnamed link.
+- F6 cycles from the result row ("run v GO QUICKLY") to the entry document
+  and back to the search field. Tab moves through the entry's links in
+  reading order (UK, US, Practise, Verb endings, Word building, Extra
+  examples, SMART thesaurus, Note, then the next sense), and Shift+Tab goes
+  back.
+- The press action of a cross-reference ("diarrhoea") opens that entry, and
+  Alt+Left returns to "run". The earlier references in the entry (tights,
+  wicket, batsman, mast and others) are picture-dictionary references and
+  leave the entry in place.
+- Two defects were fixed. Kirigami's menu button reached the accessibility
+  bus without a name; the application now names it after its tooltip
+  ("Open menu"). The entry document had no name before an entry opened; it
+  is now "Dictionary entry". `tst_mainwindow` checks the menu button's name.
+  A first version of the menu-button fix crashed while pages were being
+  destroyed; `tests/audio/practice-session.sh` found the crash, and the final
+  version needs no QML context.
+
+Every wtype run connects a new virtual keyboard, so the window briefly loses
+and regains keyboard focus. That produces extra focus events for the
+previously focused object, which a desktop keyboard does not cause. The
+walkthrough does not hear speech: what Orca announces, and in which order,
+still needs the manual check below.
+
 Manual screen-reader acceptance is **pending**. Orca is unavailable in the
-current environment; automated tests use the offscreen platform. Tasks 4.5
-and 5.7 remain open until their manual checks have evidence. On a desktop
+current environment; automated tests use the offscreen platform. The user
+closed tasks 4.5 and 5.7 on 2026-11-25 without this check. On a desktop
 with Orca enabled:
 
 1. Launch `build/bin/cald --corpus CALD3`, type `run` and press Enter.
@@ -223,8 +258,34 @@ with Orca enabled:
    visit Entry Content and About. Check useful names for every control.
 6. Record the date, desktop, Orca/Qt versions and any failures here.
 
-Manual microphone acceptance for the C++ practice page (task 7.2) is
-**pending**. Automated tests use a substitute microphone and a muted output.
+### Real-device practice session (2026-11-25)
+
+`tests/audio/practice-session.sh` runs `tst_practiceaudio` against the real Qt
+Multimedia capture and playback on a private PipeWire 1.6.11 server with
+WirePlumber, with every hardware monitor disabled. It has a virtual
+microphone (a loopback that receives a 440 Hz tone) and virtual speakers,
+and does not touch the desktop's audio server or devices. Without the
+script the test is skipped. Four consecutive runs on 2026-11-25 passed all
+scenarios:
+
+- Test UK and Test US reach the speakers (RMS 3,853 and 2,930 on a 16-bit
+  scale, recorded from the speakers' monitor), with one output stream.
+- Opening the page opens no capture stream. Record opens exactly one, the
+  take contains the microphone's tone (RMS 8,485), Stop releases the stream
+  and Listen plays the take at the speakers (RMS 5,398).
+- Recording without Stop ends by itself after 10 seconds and releases the
+  microphone.
+- Going back while recording releases the microphone and leaves no
+  `practice-*.wav` in the cache.
+- Removing the microphone disables Record and says "No microphone" in place,
+  without a dialog. Re-creating it enables Record, and recording works
+  again.
+
+Hearing the recordings, the desktop's microphone indicator and a physical
+unplug are not covered; they remain in the manual list below.
+
+Manual microphone acceptance for the C++ practice page is **pending**;
+the user closed task 7.2 on 2026-11-25 without it. Automated tests use a substitute microphone and a muted output.
 With speakers and a microphone connected:
 
 1. Launch `build/bin/cald --corpus CALD3`, look up `abandon` and activate the

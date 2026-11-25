@@ -33,14 +33,3 @@ The application MUST keep committed personal data intact across failed corpus in
 #### Scenario: Corpus cache is deleted
 - **WHEN** the search cache is removed and rebuilt
 - **THEN** saved lists, notes, history, and preferences remain available
-
-### Requirement: Non-destructive legacy import
-The application SHALL offer explicit import of recognizable original CALD3 lists, annotations, history, and preferences, preview supported and unsupported records, avoid duplicate records on repeated import, and leave original files intact.
-
-#### Scenario: Import a legacy profile
-- **WHEN** the user previews and confirms import from a supported legacy profile
-- **THEN** supported records appear in the native application with preserved entry associations and an import report
-
-#### Scenario: Unrecognized legacy records
-- **WHEN** a profile contains unsupported or unresolvable records
-- **THEN** the preview identifies them and importing supported records neither deletes nor rewrites the originals

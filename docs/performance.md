@@ -1,9 +1,8 @@
 # Performance budgets and benchmark
 
-The responsiveness spec (`openspec/specs/responsiveness/spec.md` once the
-`rewrite-qt6-qml-cpp` change is archived) sets latency budgets for two hardware
-tiers. `cald-bench` measures them against the full corpus and fails when one is
-exceeded.
+The responsiveness spec (`openspec/specs/responsiveness/spec.md`) sets
+latency budgets for two hardware tiers. `cald-bench` measures them against
+the full corpus and fails when one is exceeded.
 
 The required build and verification target is x86-64 Linux. Both hardware
 tiers below apply to that architecture.
@@ -67,6 +66,18 @@ score. The quota is then bisected until the workload on the tier cores takes
 the target time, and checked again with five runs. The calibration is stored
 in `~/.cache/cald-bench/calibration-NAME.json` and reused for seven days.
 
+Calibration of 2026-11-25 (used by the release runs below):
+
+| Tier | Slowdown vs. host | Host workload | Workload target | Measured | Quota |
+| --- | --- | --- | --- | --- | --- |
+| Reference | 2.45× | 47.5 ms | 116.6 ms | 119.5 ms (+2.5%) | 2,827 µs / 5,000 µs |
+| Minimum | 5.03× | 55.0 ms | 276.7 ms | 274.1 ms (−1.0%) | 1,285 µs / 5,000 µs |
+
+The host workload took 47.5 and 55.0 ms on the fastest core, against about
+45 ms on 2026-11-15, although the laptop was on mains power in the
+`performance` profile. The target scales with the host's current speed, so the
+minimum-tier run is about 20% stricter than the nominal tier.
+
 Calibration of 2026-11-15:
 
 | Tier | Slowdown vs. host | Workload target | Measured | Quota |
@@ -89,35 +100,58 @@ and measures again after three seconds for each close. The limits are
 view. `/proc/self/smaps_rollup` supplies Private_Clean, Private_Dirty and
 Private_Hugetlb; JSON measurements use KiB, while these limits use decimal MB.
 A failed memory result makes the full benchmark exit with failure even when
-all measured latency budgets pass.
+all measured latency budgets pass. `--measure memory` runs only this gate.
+Set `CALD_BENCH_SMAPS_DIR` to a folder to keep `/proc/self/smaps` at each
+measurement point.
 
-The 2026-11-15 diagnostic run against the complete supplied corpus and current
-index **failed**. It was an unconstrained x86-64/offscreen run, rather than a
-comparable reference- or minimum-tier run. The raw report is
-[`memory-diagnostic.json`](memory-diagnostic.json).
+### Changes on 2026-11-25
 
-| Measurement | Private memory | Limit | Result |
-| --- | --- | --- | --- |
-| Peak over 500 lookups | 248.2 MB | 200 MB | fail |
-| After Help closes | 305.0 MB | 220 MB | fail |
-| After Exercises closes | 325.8 MB | 220 MB | fail |
-| After Study Pages closes | 342.6 MB | 220 MB | fail |
+- Random lookups touched a little of the 128 MB index and the entry archives
+  in many places. Every fault maps a whole page-cache folio (about 87 KiB
+  measured on this host), so 500 lookups left 54 MB of index and 22 MB of
+  corpus pages resident as private memory. The read-only index and corpus
+  maps are now registered (`residentmemory.h`). The lookup thread releases
+  their pages with `MADV_DONTNEED` between requests, at most once a second,
+  and returns free heap pages with `malloc_trim`. Pages stay in the kernel's
+  page cache, so the next touch is a minor fault. A release takes under 2 ms
+  unconstrained. `tst_residentmemory` checks that released pages leave the
+  process and the contents read back unchanged.
+- Closing Help, an exercise or a study document runs the same release a
+  second after the view is destroyed.
+- Search results now replace the list rows in place instead of resetting the
+  model, so views keep their row delegates (see the interface-task result
+  below).
 
-The subsequent calibrated **reference-tier** run also failed memory checks;
-all nine currently implemented latency measurements passed. The full report
-is [`benchmark-reference.json`](benchmark-reference.json). It is labelled
-comparable by the benchmark, with a 3,130/5,000 µs per-thread quota and a
-106.8 ms calibration workload against a 111.2 ms target. Lookup was 32.5 ms
-at the 95th percentile; memory reached 224.6 MB during 500 lookups, then
-294.2/313.8/330.5 MB after closing Help/Exercises/Study. The overall benchmark
-returned failure. The minimum-tier run and release verification remain open.
+### Results
 
-The browser views were destroyed in all three close checks. The diagnostic
-breakdown distinguishes mapped index/corpus pages, libraries, and heap or
-anonymous mappings. A sparse-mapping advice experiment did not improve the
-result and was removed. The frame measurement loop now delivers Qt deferred
-deletions, matching normal event-loop cleanup; retained benchmark-only objects
-are no longer mistaken for live application views. Task 9.5 remains open.
+The first offscreen diagnostic on 2026-11-25 with the mapping release passed:
+a 156.7 MB lookup peak, then 168.6/179.4/197.1 MB after closing
+Help/Exercises/Study. Before them, the same run measured
+204.0 MB and 272.1/289.3/302.4 MB.
+
+Later runs failed again, offscreen and in both native tiers:
+
+| Run | Lookup peak | After Help | After Exercises | After Study |
+| --- | --- | --- | --- | --- |
+| Offscreen diagnostic, final ([`memory-diagnostic.json`](memory-diagnostic.json)) | 232.9 MB | 207.2 MB | 219.0 MB | 236.3 MB |
+| Reference tier, Wayland ([`benchmark-reference.json`](benchmark-reference.json)) | 208.7 MB | 247.1 MB | 257.7 MB | 284.4 MB |
+| Minimum tier, Wayland ([`benchmark-minimum.json`](benchmark-minimum.json)) | 199.4 MB | 245.6 MB | 256.8 MB | 281.3 MB |
+
+The difference between the passing and the final offscreen run is almost
+entirely clean library pages: 16 MB during lookups in the first, 75 MB in the
+second, with heap and anonymous memory at 82 MB in both. A clean page of a
+shared library is counted as private only while no other process maps the
+same file. Earlier in the day other processes mapped the same Nix store Qt
+and WebEngine libraries; later none did. The measured value therefore depends
+on what else runs on the machine, as much as on the application. On Wayland,
+the GPU driver adds about 10 MB of anonymous memory and its own library pages,
+and closing a web view leaves 50–60 MB of touched Qt WebEngine code pages
+that no other process maps.
+
+The memory gate stays enforced and fails. Choosing a metric that does not
+depend on other processes (for example private dirty plus anonymous memory,
+or proportional set size) is a specification decision for the project owner.
+The user closed task 9.5 on 2026-11-25 with this gate still failing.
 
 For a raw diagnostic without running latency measurements:
 
@@ -228,7 +262,52 @@ fails the launch result, even if it meets the time budget.
 and `run`, I/O evidence and refusal of an invalid index. `tst_mainwindow`
 checks that hundreds of results allocate only viewport-sized row controls.
 
-## Results
+## Release benchmark (2026-11-25)
+
+Complete runs of both tiers, freshly calibrated (see above), on the native
+Wayland/OpenGL platform: Hyprland, the host's 120 Hz display with the fixed
+60 Hz target, and `QT_SCALE_FACTOR=0.5` against the host's 2× scale (device
+pixel ratio 1). Reports: [`benchmark-reference.json`](benchmark-reference.json)
+and [`benchmark-minimum.json`](benchmark-minimum.json). Both are labelled
+comparable, and both fail. They predate the accessibility fixes of the
+same day (menu-button and document names). 95th percentile (median), except
+where noted:
+
+| Budget | Reference | Result | Minimum | Result |
+| --- | --- | --- | --- | --- |
+| Launch to usable search field | 881 ms (868 ms) | pass | 2,002 ms (1,877 ms) | **fail** (2,000 ms) |
+| Immediate first lookup | 152 ms (123 ms) | **fail** (100 ms) | 327 ms (279 ms) | **fail** (200 ms) |
+| Launcher command to entry | 107 ms (51 ms) | pass | 268 ms (130 ms) | pass |
+| Query evaluation, without / with wildcards | 0.5 / 4.8 ms | pass | 3.6 / 10.6 ms | pass |
+| Wildcard: first results / complete list | 65 ms (24 ms) | pass | 190 ms (42 ms) | pass |
+| Longest-entry scrolling, 99th percentile | 8.5 ms | pass | 8.5 ms | pass |
+| Longest interface event (maximum) | 35 ms | pass | 75 ms | pass |
+| Keystroke to word list positioned | 15 ms (3.2 ms) | pass | 23 ms (3.1 ms) | pass |
+| Query to entry at its sense | 46 ms (8.4 ms) | pass | 96 ms (8.5 ms) | pass |
+| Link, Back and Forward | 33 ms (14 ms) | pass | 76 ms (20 ms) | pass |
+| Pronunciation to first decoded audio | 18 ms (5.5 ms) | pass | 20 ms (10 ms) | pass |
+| Largest five entries | 35 ms (24 ms) | pass | 85 ms (55 ms) | pass |
+| Memory (see above) | 208.7 MB peak | **fail** | 199.4 MB peak | **fail** |
+
+The minimum-tier launch result lies within run-to-run variation of its
+budget: filtered runs the same day measured 1,960–2,052 ms.
+
+The first lookup passes offscreen (57.7 ms reference-tier p95 on the same
+day) and fails on Wayland on both tiers. Earlier passing first-lookup results
+were offscreen runs; this is its first native measurement. Unconstrained on
+Wayland it takes 56–89 ms. On Wayland every phase takes about twice as long
+as offscreen, from delivering the search result to the frame showing the
+entry. A trace shows the interface thread spending 12–13 ms (unconstrained)
+per frame in the Wayland window's update while the first entry's text nodes
+are built. Two experiments did not help and were reverted: keeping Qt's
+pipeline and the driver's shader caches between launch samples, and
+building only the visible paragraphs in an entry's first frame. The cause is
+not yet found.
+
+The native x86-64 functional suite passed on 2026-11-25: all 50 CTest checks
+with the offscreen platform in 158.1 seconds.
+
+## Offscreen results (2026-11-15)
 
 Run on 2026-11-15 with the laptop in the `performance` power profile (the
 calibration workload took 45 ms on the fastest core, as at the first
@@ -268,7 +347,7 @@ Three causes of earlier failures, fixed on 2026-11-15:
   unless they are set, starts the audio backend one second after the first
   frame, and creates no capture object until pronunciation practice opens.
 
-## On-screen interaction coverage and remaining failures (2026-11-16)
+## On-screen interaction coverage
 
 The harness now measures wildcard/alternative queries through the actual
 QML result view, complete virtual result lists, scrolling from the start to
@@ -288,23 +367,13 @@ selection and growing documents. This reduced the minimum-tier software
 renderer’s 99th-percentile interval from 124.5 to 30.8 ms, but software
 rendering still misses the display target.
 
-The native Wayland/OpenGL check uses the host’s 120 Hz display with a fixed
-60 Hz acceptance target. `QT_SCALE_FACTOR=0.5` compensates for this host’s
-native 2× scale, giving a measured device pixel ratio of 1. The complete
-context and samples are in
-[`benchmark-interactions-minimum.json`](benchmark-interactions-minimum.json).
-It uses the stored minimum-tier calibration, rather than a new calibration.
-
-| Minimum-tier check | Measured | Target | Result |
-| --- | --- | --- | --- |
-| Wildcard/alternatives to visible results, 95th percentile | 139.7 ms | 300 ms | pass |
-| Complete virtual results, 95th percentile | 139.7 ms | 1,000 ms | pass |
-| Longest-entry scrolling, 99th percentile | 17.06 ms | 16.67 ms | fail |
-| Longest interface event | 109.7 ms | 100 ms | fail |
-
-The largest entry is source ID `000319186` (229,088 bytes of XML); the driver
-scrolls its full content. The worst recorded frame interval was 25.3 ms.
-The user explicitly deferred these two failures on 2026-11-16, alongside
-the previously deferred memory failure. Their budgets remain enforced and
-the checks remain open. The reference native interaction run, fresh calibrations and
-complete both-tier acceptance runs remain required. No release pass is claimed.
+On 2026-11-16 the minimum tier missed two of these checks on Wayland:
+scrolling at 17.06 ms (99th percentile) against 16.67 ms, and a 109.7 ms
+interface event against 100 ms. Both pass in the 2026-11-25 release runs.
+Tracing the long events showed the interface thread spending 60–84 ms in the
+search model's `endResetModel()` for any result list, even 96 rows: the
+reset made the result list destroy and create every visible row. The model
+now changes rows in place (`dataChanged` plus insertion or removal of the
+difference) and resets only when the old or the new list is empty. The
+longest event fell to 75–89 ms over several runs, where it had varied between
+65 and 116 ms.

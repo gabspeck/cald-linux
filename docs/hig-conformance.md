@@ -2,8 +2,8 @@
 
 Implementation review: 2026-11-15, Qt Quick/Kirigami rewrite. Reviewed rows
 describe a source review against the linked guidelines. Manual Plasma,
-Hyprland and Orca reviews remain separate release checks in OpenSpec tasks
-5.7 and 11.4. Add a reviewed row whenever a page, window or dialog changes;
+Hyprland and Orca reviews were not done: the user aborted task 11.4 and
+closed task 5.7 without its Orca walkthrough on 2026-11-25. Add a reviewed row whenever a page, window or dialog changes;
 a missing or unreviewed row blocks release review.
 
 Applicable guidelines:
@@ -15,9 +15,9 @@ Applicable guidelines:
 
 | Window, page or dialog | Reviewed implementation | Verification and outstanding checks |
 | --- | --- | --- |
-| Main window and menus | Search leads the workflow; dimensions use grid units; grouped menu commands, standard icons and shortcuts | `tst_mainwindow`: menu inventory, shortcuts, wide/narrow layouts; manual desktop review pending |
+| Main window and menus | Search leads the workflow; dimensions use grid units; grouped menu commands, standard icons and shortcuts | `tst_mainwindow`: menu inventory, shortcuts, wide/narrow layouts, named menu button; AT-SPI walkthrough (`acceptance.md`); manual desktop review pending |
 | Words/Results | SearchField, named lists, common delegate height per text size; suggestion buttons and inline query errors | `tst_mainwindow`: typing, homographs, Enter, errors and F6 |
-| Entry | Theme fonts/colors, scalable text, focus/context outlines, selection and keyboard links; accessible document and hyperlinks | `tst_entrycontroller`, `tst_entryview`; Orca and manual contrast review pending |
+| Entry | Theme fonts/colors, scalable text, focus/context outlines, selection and keyboard links; accessible document and hyperlinks | `tst_entrycontroller`, `tst_entryview`; AT-SPI walkthrough: named document, text, 321 named links, F6 and Tab order; Orca and manual contrast review pending |
 | Startup | PlaceholderMessage with folder action, index progress, Cancel and Resume; errors inline | `tst_startup`: no modal error dialogs |
 | Personal-data status | Inline footer reports unavailable or newer personal storage while search stays available | `tst_personalfailure`: keyboard lookup with an incompatible personal database; no modal dialog |
 | My Lists | Kirigami page, named list selector and entries, grouped page/menu actions, inline name editing, theme fonts and scalable rows | `tst_lists`: create/rename/add/remove/open, restart persistence and failed-write rollback |
@@ -30,7 +30,7 @@ Applicable guidelines:
 | Appearance and Text | FormCard grouping, labeled size/scheme choices and menu switch | `tst_preferences`: form changes, external preference updates and live light/dark entry changes; manual desktop review pending |
 | Audio settings | Labeled autoplay choice with Off/UK/US values | `tst_preferences`: page and persistence; `tst_audio`: autoplay for each value |
 | Entry audio messages | Missing recordings and output failures as a closable warning InlineMessage in the entry header; reading continues | `tst_audio`: missing recording without a dialog |
-| Practise Pronunciation | Layer page with the word as heading, FormLayout rows for dictionary and voice controls, standard media icons with text, microphone named in place, failures and retry advice as InlineMessages, initial focus on Record | `tst_practice`: controls, toggle, time limit, close cleanup, no/connected microphone, denied access, missing reference, no modal dialogs; manual microphone and Orca review pending |
+| Practise Pronunciation | Layer page with the word as heading, FormLayout rows for dictionary and voice controls, standard media icons with text, microphone named in place, failures and retry advice as InlineMessages, initial focus on Record | `tst_practice`: controls, toggle, time limit, close cleanup, no/connected microphone, denied access, missing reference, no modal dialogs; `tst_practiceaudio` on virtual PipeWire devices; manual listening and Orca review pending |
 | Entry Content settings | Related switches, separators and explanatory supplement text | `tst_preferences`: live updates and current settings after navigation |
 | Dictionary Folder settings | Current path in secondary text, chooser action, errors inline | `tst_preferences`: page; corpus transition coverage |
 | Search Index settings | Explanation, Rebuild, progress and Cancel; lookup stays available | `tst_preferences`, `tst_lookupthread`: rebuild and cancellation |

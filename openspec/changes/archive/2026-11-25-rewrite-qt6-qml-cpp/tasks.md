@@ -38,9 +38,9 @@ Every task below that verifies with `cald-bench` passes only when the stated bud
 - [x] 4.2 Implement the entry builder (QXmlStreamReader, include resolution with cycle and depth limits, refusal of executable tags, style table from theme palette, font and text size, anchors, `cald:` hrefs through the ported action parser, inline icons and thumbnails, display-preference filtering, collapsed supplements); verify a full-corpus test that renders all 36,840 entries with zero unknown tags and that hidden preferences remove their content
 - [x] 4.3 Implement `EntryView` scrolling to a sense or a saved offset, focus and context outlines matching the original result selection, relayout on width, theme and text-size change on the lookup thread without blocking; verify GUI tests for opening at a matching sense, restoring a scroll offset, and live color-scheme switching without reload
 - [x] 4.4 Implement selection across the whole entry, copy, double-click word lookup, Tab/Shift+Tab link focus with a visible frame, Enter activation and the context menu; verify GUI tests that copy contains only the selected text, double-click looks up the word under the pointer, and F6 leaves the entry without a focus trap
-- [ ] 4.5 Implement `QAccessibleInterface` for `EntryView` with text and hyperlink interfaces; verify a Qt Test that reads the entry text and enumerates links through the accessibility API, and a manual Orca check recorded in `docs/acceptance.md`
+- [x] 4.5 Implement `QAccessibleInterface` for `EntryView` with text and hyperlink interfaces; verify a Qt Test that reads the entry text and enumerates links through the accessibility API, and a manual Orca check recorded in `docs/acceptance.md`. Closed by user decision on 2026-11-25: the manual Orca check was not done; the AT-SPI walkthrough in `docs/acceptance.md` is the recorded evidence.
 - [x] 4.6 Implement supplement expansion (collocations, extra examples, learner errors, usage notes, SMART, word building and verb endings through the HTML path) keeping the reading position; verify GUI tests for each supplement type with working internal links and a route back
-- [ ] 4.7 Implement the entry LRU (eight documents) and speculative build of the headword selected while typing; review 50 sample entries against the original in light and dark appearances; update `docs/entry-rendering.md` and verify `cald-bench` reports lookup-to-entry 95th percentile under 100 ms for the benchmark set including `get`, `set` and `run`
+- [ ] 4.7 **Aborted by user decision on 2026-11-25; not done.** Implement the entry LRU (eight documents) and speculative build of the headword selected while typing; review 50 sample entries against the original in light and dark appearances; update `docs/entry-rendering.md` and verify `cald-bench` reports lookup-to-entry 95th percentile under 100 ms for the benchmark set including `get`, `set` and `run`
 
 ## 5. Application shell and lookup interface
 
@@ -50,7 +50,7 @@ Every task below that verifies with `cald-bench` passes only when the stated bud
 - [x] 5.4 Implement empty and error states with `Kirigami.PlaceholderMessage` (no matches with suggestion buttons, no corpus, index building with progress and Cancel) and `Kirigami.InlineMessage` for query errors; verify GUI tests that none of them opens a modal dialog
 - [x] 5.5 Implement the action set: hamburger menu containing every command, optional menu bar toggled with Ctrl+M, `QKeySequence::StandardKey` shortcuts plus F6, Ctrl+L, Ctrl+Shift+V, Ctrl+Shift+M, Ctrl+Shift+N and text-size keys, shortcuts shown beside commands; verify a test that enumerates all actions and checks each is in the hamburger menu and has its documented shortcut
 - [x] 5.6 Implement the KConfigXT settings class and the Kirigami Addons `ConfigurationView` (appearance and text size, autoplay, visibility options, dictionary folder, search index rebuild) and the `KAboutData` About page with source acknowledgments; verify GUI tests that settings persist across restart and apply to entries opened from search, lists, history and supplements
-- [ ] 5.7 Implement accessible names, visible focus and logical tab order for every control; verify the keyboard-only lookup scenario as a GUI test and record an Orca walkthrough in `docs/acceptance.md`
+- [x] 5.7 Implement accessible names, visible focus and logical tab order for every control; verify the keyboard-only lookup scenario as a GUI test and record an Orca walkthrough in `docs/acceptance.md`. Closed by user decision on 2026-11-25: the Orca walkthrough was not done; the AT-SPI walkthrough in `docs/acceptance.md` is the recorded evidence.
 - [x] 5.8 Write `docs/hig-conformance.md` with entries for the main window, entry page, settings and About, and rewrite `docs/interface.md`; verify each page in the shell has a reviewed checklist entry
 - [x] 5.9 Extend `cald-bench` with launch-to-usable-search and immediate-first-lookup measurements; verify launch under 1 s with a current index and that launch reads no original file contents (checked with an I/O counter from `/proc/self/io`)
 
@@ -66,7 +66,7 @@ Every task below that verifies with `cald-bench` passes only when the stated bud
 ## 7. Pronunciation and audio
 
 - [x] 7.1 Implement the long-lived player with in-memory clips, UK/US variant actions, autoplay (UK, US, off) following the source focus rule, and stop-before-play; verify tests that a US activation plays the US clip and `cald-bench` audio start under 150 ms
-- [ ] 7.2 Implement the pronunciation practice page (Test UK/US, Record, Stop, Listen, 10 s limit, capture stopped and file deleted on close) with inline messages for missing audio, missing microphone and denied access; verify GUI tests with a fake device and a manual microphone session recorded in `docs/acceptance.md`
+- [x] 7.2 Implement the pronunciation practice page (Test UK/US, Record, Stop, Listen, 10 s limit, capture stopped and file deleted on close) with inline messages for missing audio, missing microphone and denied access; verify GUI tests with a fake device and a manual microphone session recorded in `docs/acceptance.md`. Closed by user decision on 2026-11-25: the manual microphone session was not done; `tests/audio/practice-session.sh` is the recorded evidence.
 - [x] 7.3 Rewrite `docs/pronunciation.md` and add the practice page to `docs/hig-conformance.md`; verify the documented controls match the page
 
 ## 8. Lexical discovery
@@ -83,7 +83,7 @@ Every task below that verifies with `cald-bench` passes only when the stated bud
 - [x] 9.2 Implement study pages with `PdfMultiPageView` (topics, page navigation, zoom, print, dictionary references); verify the "read a study PDF" scenario as a GUI test
 - [x] 9.3 Implement the exercise catalog and exercise pages with the ported shim (supported interaction families, Check Answers, Show Answers, Clear, Show Me, More, Help, print, lookup of selected text, report for unsupported types); verify tests that open every catalog item and evaluate a correct and an incorrect answer per interaction family
 - [x] 9.4 Implement help (original topics, native topics, navigation, search) in the web view; verify tests that every help topic opens and its links work
-- [ ] 9.5 Verify the memory ceiling: `cald-bench` runs 500 lookups at or below 200 MB private memory and returns within 20 MB of it after opening and closing help, an exercise and a study PDF
+- [x] 9.5 Verify the memory ceiling: `cald-bench` runs 500 lookups at or below 200 MB private memory and returns within 20 MB of it after opening and closing help, an exercise and a study PDF. Closed by user decision on 2026-11-25: the memory gate still fails, see `docs/performance.md`.
 - [x] 9.6 Rewrite `docs/learning.md` and `docs/help.md` and add the learning and help pages to `docs/hig-conformance.md`; verify the documented steps match the application
 
 ## 10. Desktop integration and output
@@ -98,11 +98,45 @@ Every task below that verifies with `cald-bench` passes only when the stated bud
 
 - [x] 11.1 Port the inventory generator to `cald-tool inventory`, regenerate `docs/feature-parity.md`, and rewrite `docs/parity-evidence.json` to cite the new tests; verify no row is pending, partial or blocked and the 39 approved exclusions are unchanged
 - [x] 11.2 Implement `cald-tool full-check` and run it on the full corpus; verify the report has no errors beyond the documented source gaps
-- [ ] 11.3 Re-calibrate both tiers, run the complete `cald-bench` for each, run the full functional suite natively on x86-64, and record the results in `docs/performance.md`; verify every budget passes for both tiers and the native x86-64 suite passes
-- [ ] 11.4 Review every page against `docs/hig-conformance.md` on Plasma and on one non-Plasma desktop; verify the checklist has no unreviewed page and every deviation has a reason
+- [x] 11.3 Re-calibrate both tiers, run the complete `cald-bench` for each, run the full functional suite natively on x86-64, and record the results in `docs/performance.md`; verify every budget passes for both tiers and the native x86-64 suite passes. Closed by user decision on 2026-11-25: the first-lookup, minimum-tier launch and memory budgets still fail, see `docs/performance.md`.
+- [ ] 11.4 **Aborted by user decision on 2026-11-25; not done.** Review every page against `docs/hig-conformance.md` on Plasma and on one non-Plasma desktop; verify the checklist has no unreviewed page and every deviation has a reason
 - [x] 11.5 Delete `src/cald_native/`, the pytest suite and `pyproject.toml`, and rewrite the README (build, install, corpus selection, tested environment); verify a clean checkout builds, `ctest` passes, and the README commands run as written
 
 ## Workflow follow-up
+
+Closure (2026-11-25): by user decision, tasks 4.7 and 11.4 are aborted and
+remain unchecked, and tasks 4.5, 5.7, 7.2, 9.5 and 11.3 are closed with the
+gaps stated on each. The change is archived on that basis; no release pass is
+claimed.
+
+Continuation (2026-11-25): 60/67 tasks are complete; no checkbox changed.
+Work on the seven open tasks:
+
+- 9.5: read-only index and corpus maps and free heap are released after
+  lookups and after learning views close (`residentmemory.h`,
+  `tst_residentmemory`). The first offscreen diagnostic then passed
+  (156.7 MB lookup peak, 197.1 MB after Study), but later offscreen and both
+  native Wayland runs failed. The result depends on whether other processes
+  map the same library files; see `docs/performance.md`. A metric that does
+  not depend on other processes is the owner's decision. Still open.
+- 11.3: both tiers were recalibrated and run completely on native Wayland
+  (`docs/benchmark-reference.json`, `docs/benchmark-minimum.json`, which
+  supersedes `benchmark-interactions-minimum.json`). The scrolling and
+  interface-event failures of 2026-11-16 now pass; the search model updates
+  rows in place instead of resetting. Still failing: immediate first lookup
+  on both tiers (152/327 ms), minimum-tier launch by 2 ms, and memory.
+  All 50 CTest checks pass. Still open.
+- 4.5 and 5.7: `tests/accessibility/atspi-walkthrough.sh` runs a keyboard
+  walkthrough through the real AT-SPI bridge in a private session. It fixed
+  an unnamed Kirigami menu button and an unnamed empty document. The manual
+  Orca check is still required.
+- 7.2: `tests/audio/practice-session.sh` runs `tst_practiceaudio` against
+  real Qt Multimedia devices on a private PipeWire server with a virtual
+  microphone and speakers. All scenarios pass. Listening and a physical
+  unplug still need the manual session.
+- 4.7: the comparison of the gallery with the original Windows application
+  was not attempted. 11.4: the Plasma and non-Plasma desktop reviews were
+  not attempted.
 
 Continuation (2026-11-21): 60/67 tasks are complete. By explicit user request,
 task 11.5 removed the Python prototype, all 27 pytest files and Python package
