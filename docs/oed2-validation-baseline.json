@@ -1,0 +1,33 @@
+{
+    "description": "cald-tool oed-validate on the supplied OED2 CD-ROM (OED2 on CD-ROM 1.13). The same report results from the disc image and from OED2.DAT on its own.",
+    "disc_image": {
+        "volume": "OED2",
+        "bytes": 636436480,
+        "sha256": "da5204dfae2f6edababedbeb0a67dc70e13eb40d347cf7ee6345f3a75c3d3cc1"
+    },
+    "data_file": {
+        "name": "OED2.DAT",
+        "start_sector": 21,
+        "bytes": 635400192,
+        "sha256": "9fc2550859ebf607311433c8e8b8f234af4af2ca1b740dbfb87b83ef936fdb1e"
+    },
+    "report": {
+        "blocks": 7829,
+        "decoded_bytes": 545293803,
+        "entity_names": 740,
+        "entity_occurrences": 3559404,
+        "entries": 231155,
+        "errors": [],
+        "full_blocks": 2,
+        "header_words": 61060280,
+        "ok": true,
+        "readable_blocks": 7829,
+        "tag_error_count": 0,
+        "tag_errors": [],
+        "unmapped_entities": {
+            "1on4th": 1
+        },
+        "unmapped_occurrences": 1,
+        "words": 61060280
+    }
+}

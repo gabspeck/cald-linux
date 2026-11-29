@@ -6,6 +6,7 @@
 
 #include <memory>
 
+#include "blockcache.h"
 #include "mappedfile.h"
 
 namespace cald {
@@ -58,13 +59,5 @@ private:
     qint64 m_size = 0;
     quint64 m_id; // cache key; unique per instance, never reused
 };
-
-// Byte budget of the calling thread's inflated-block cache (default 4 MiB;
-// the lookup thread raises it).
-namespace BlockCache {
-void setThreadBudget(qint64 bytes);
-qint64 threadBudget();
-void clearThread();
-}
 
 }

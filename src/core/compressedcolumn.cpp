@@ -1,110 +1,20 @@
 #include "compressedcolumn.h"
 
 #include <QFile>
-#include <QHash>
 #include <QtEndian>
 
-#include <atomic>
-#include <list>
+#include <algorithm>
 
 #include <zlib.h>
 
+#include "blockcache.h"
 #include "corpuserror.h"
 
 namespace cald {
 
-namespace {
-
-std::atomic<quint64> nextColumnId{1};
-
-struct CacheKey {
-    quint64 column;
-    qsizetype block;
-    bool operator==(const CacheKey &) const = default;
-};
-
-size_t qHash(const CacheKey &key, size_t seed = 0)
-{
-    return qHashMulti(seed, key.column, key.block);
-}
-
-// LRU of inflated blocks for one thread. Entries of destroyed columns are
-// never hit again (ids are not reused) and age out.
-class ThreadCache
-{
-public:
-    QByteArray find(const CacheKey &key)
-    {
-        const auto it = m_index.constFind(key);
-        if (it == m_index.cend()) {
-            return {};
-        }
-        m_order.splice(m_order.begin(), m_order, it.value());
-        return it.value()->second;
-    }
-
-    void insert(const CacheKey &key, const QByteArray &value)
-    {
-        if (value.size() > m_budget) {
-            return;
-        }
-        trim(m_budget - value.size());
-        m_order.emplace_front(key, value);
-        m_index.insert(key, m_order.begin());
-        m_bytes += value.size();
-    }
-
-    void trim(qint64 limit)
-    {
-        while (!m_order.empty() && m_bytes > limit) {
-            m_bytes -= m_order.back().second.size();
-            m_index.remove(m_order.back().first);
-            m_order.pop_back();
-        }
-    }
-
-    void clear()
-    {
-        m_order.clear();
-        m_index.clear();
-        m_bytes = 0;
-    }
-
-    qint64 m_budget = 4 * 1024 * 1024;
-
-private:
-    std::list<std::pair<CacheKey, QByteArray>> m_order;
-    QHash<CacheKey, std::list<std::pair<CacheKey, QByteArray>>::iterator> m_index;
-    qint64 m_bytes = 0;
-};
-
-ThreadCache &threadCache()
-{
-    thread_local ThreadCache cache;
-    return cache;
-}
-
-}
-
-namespace BlockCache {
-void setThreadBudget(qint64 bytes)
-{
-    threadCache().m_budget = bytes;
-    threadCache().trim(bytes);
-}
-qint64 threadBudget()
-{
-    return threadCache().m_budget;
-}
-void clearThread()
-{
-    threadCache().clear();
-}
-}
-
 CompressedColumn::CompressedColumn(const QString &path, const QString &catalogPath)
     : m_file(path)
-    , m_id(nextColumnId.fetch_add(1))
+    , m_id(BlockCache::newSourceId())
 {
     QFile catalog(catalogPath);
     if (!catalog.open(QIODevice::ReadOnly)) {
@@ -172,12 +82,10 @@ QByteArray CompressedColumn::block(qsizetype index) const
     if (index < 0 || index >= m_blocks.size()) {
         throw CorpusError(QStringLiteral("Invalid block %1 in %2").arg(index).arg(path()));
     }
-    ThreadCache &cache = threadCache();
-    const CacheKey key{m_id, index};
-    QByteArray value = cache.find(key);
+    QByteArray value = BlockCache::find(m_id, index);
     if (value.isNull()) {
         value = inflate(index);
-        cache.insert(key, value);
+        BlockCache::insert(m_id, index, value);
     }
     return value;
 }

@@ -1,5 +1,8 @@
-# The original distribution is proprietary and supplied locally.
+# The original distributions are proprietary and supplied locally.
 CALD3/
+*.iso
+*.ISO
+[Oo][Ee][Dd]2.[Dd][Aa][Tt]
 __pycache__/
 .pytest_cache/
 .venv/

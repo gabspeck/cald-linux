@@ -46,4 +46,34 @@ private:
     ReleasableMapping m_release; // destroyed before the map
 };
 
+/*
+ * A byte range of a mapped file, addressed from its own start: a file stored
+ * inside another file, such as OED2.DAT inside the disc image. Reads are
+ * checked against the range, never only against the containing file.
+ */
+class MappedRegion
+{
+public:
+    // Throws CorpusError when [offset, offset + size) is outside the file.
+    // `label` names the region in error messages.
+    MappedRegion(std::shared_ptr<const MappedFile> file, qint64 offset, qint64 size, const QString &label);
+
+    qint64 size() const
+    {
+        return m_size;
+    }
+    const QString &label() const
+    {
+        return m_label;
+    }
+    // [start, end) relative to the region; throws CorpusError outside it.
+    QByteArrayView bytes(qint64 start, qint64 end) const;
+
+private:
+    std::shared_ptr<const MappedFile> m_file;
+    qint64 m_offset;
+    qint64 m_size;
+    QString m_label;
+};
+
 }

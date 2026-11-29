@@ -1,0 +1,761 @@
+# OED2 SGML entities: name, replacement, kind, evidence. Generated from the decoded disc and the
+# original viewer (OED.EXE 1.13 font-slot table and composition lists); see docs/oed2-format.md.
+# Kinds: char, combining (applied to the preceding letter, then NFC), quote, spacing, editorial, unknown.
+# Escapes in the replacement: \t tab, \n newline, \\ backslash. Unknown rows have no replacement.
+1on16	1/16	char	name: time signature or fraction
+1on4th		unknown	not in the viewer; "A tolerance of &rdot.00025 <ed>= &1on4th.</ed> of an inch": .00025 is a quarter of a thousandth, but the printed form is not established
+22n	2²ⁿ	char	context: "number of the form &22n. + 1"
+2on4	2/4	char	context: time signature "in &2on4. time"
+2third	⅔	char	context: "2&2third. moments"
+3on16	3/16	char	name: time signature or fraction
+3on2	3/2	char	name: time signature or fraction
+3on4	¾	char	context: "A &3on4.-length close-fitting" and time signatures
+3on8	3/8	char	context: time signature "in &3on4. or &3on8. time"
+4d	∷	char	viewer glyph Pi7OUP 0x3a: four dots in a square; "Pref. (&4d.) iiij"
+6on8	6/8	char	context: time signature "in &6on8. time"
+a	a	editorial	context: ante before quotation dates "<qd>&a.1842</qd>"
+Aacu	Á	char	viewer font slot 0xc1, Plantin OUP glyph "Aacute"
+aacu	á	char	viewer font slot 0xe1, Plantin OUP glyph "aacute"
+Aang	Å	char	viewer font slot 0xc5, Plantin OUP glyph "Aring"
+aang	å	char	viewer font slot 0xe5, Plantin OUP glyph "aring"
+Aasper	Ἁ	char	Greek "A" + asper (viewer composition list: breathing names take no g prefix)
+aasper	ἁ	char	Greek "a" + asper (viewer composition list: breathing names take no g prefix)
+Abarab	A̅	char	viewer glyph Pi8OUP 0x32: A with a bar above
+abreve	ă	char	letter "a" + breve (viewer composition list naming)
+Acirc	Â	char	viewer font slot 0xc2, Plantin OUP glyph "Acircumflex"
+acirc	â	char	viewer font slot 0xe2, Plantin OUP glyph "acircumflex"
+acu	́	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+Ae	Æ	char	viewer font slot 0xc6, Plantin OUP glyph "AE"
+ae	æ	char	viewer font slot 0xe6, Plantin OUP glyph "ae"
+aeacu	ǽ	char	letter "ae" + acu
+Agrave	À	char	viewer font slot 0xc0, Plantin OUP glyph "Agrave"
+agrave	à	char	viewer font slot 0xe0, Plantin OUP glyph "agrave"
+ahook	ą	char	letter "a" + hook (viewer composition list naming)
+albrtime	𝄵	char	name: musical sign "albrtime"
+Alenis	Ἀ	char	Greek "A" + lenis (viewer composition list: breathing names take no g prefix)
+alenis	ἀ	char	Greek "a" + lenis (viewer composition list: breathing names take no g prefix)
+Alpha	Α	char	Greek capital letter name (viewer Greek list)
+alpha	α	char	Greek letter name (viewer Greek list)
+Amac	Ā	char	letter "A" + mac (viewer composition list naming)
+amac	ā	char	letter "a" + mac (viewer composition list naming)
+amp	&	char	context: "Life &amp. Labour"
+and	&	char	context: between parts of speech "n. &and. v."
+ang	̊	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+angle	∠	char	name: angle
+ankh	☥	char	context: Egyptian "&ankh. &amac.n&chi."
+aonq	qᵃ	char	not in the viewer; name "a on q": "Cap my q. and make it a farthing thus &aonq."
+appreq	≈	char	context: "log<in>2</in> 3 &appreq. 1&rdot.59"
+aquar	♒	char	name: astronomical sign; e.g. "aquar" in horoscope quotations
+arain	ع	char	name: Arabic letter ("&arain.")
+arainfull	ع	char	name: Arabic letter ("&arainfull.")
+aralif	ا	char	name: Arabic letter ("&aralif.")
+arba	ب	char	name: Arabic letter ("&arba.")
+arDadfull	ض	char	name: Arabic letter ("&arDadfull.")
+ardal	د	char	name: Arabic letter ("&ardal.")
+arHa	ح	char	name: Arabic letter ("&arHa.")
+arha	ه	char	name: Arabic letter ("&arha.")
+aries	♈	char	name: astronomical sign; e.g. "aries" in horoscope quotations
+arnun	ن	char	name: Arabic letter ("&arnun.")
+arnunfull	ن	char	name: Arabic letter ("&arnunfull.")
+arpa	پ	char	name: Arabic letter ("&arpa.")
+arqoph	ق	char	name: Arabic letter ("&arqoph.")
+arshinfull	ش	char	name: Arabic letter ("&arshinfull.")
+arTa	ط	char	name: Arabic letter ("&arTa.")
+arta	ت	char	name: Arabic letter ("&arta.")
+artafull	ت	char	name: Arabic letter ("&artafull.")
+artha	ث	char	name: Arabic letter ("&artha.")
+arwaw	و	char	name: Arabic letter ("&arwaw.")
+arya	ي	char	name: Arabic letter ("&arya.")
+aryafull	ي	char	name: Arabic letter ("&aryafull.")
+arzero	٠	char	name: Arabic letter ("&arzero.")
+Asg	Ᵹ	char	slot 0xba (glyph p71, base "G"); sentence-initial "&Asg.eopeni&asg.e"
+asg	ᵹ	char	slot 0xbc (glyph p103, base "g"); insular g in Old English "d&ae.&asg."
+asper	῾	char	standalone rough breathing: "the sign (&asper.) placed above an initial vowel"
+assert	⊢	char	context: "The sign &oq.&assert.&cq. is called the assertion-sign"
+astm	⁂	char	context: "asterisks placed thus (&astm.)"
+at	@	char	context: "lb. &at. 1/8"
+Atilde	Ã	char	viewer font slot 0xc3, Plantin OUP glyph "Atilde"
+atilde	ã	char	viewer font slot 0xe3, Plantin OUP glyph "atilde"
+Auml	Ä	char	viewer font slot 0xc4, Plantin OUP glyph "Adieresis"
+auml	ä	char	viewer font slot 0xe4, Plantin OUP glyph "adieresis"
+ayin	ʿ	char	context: Arabic transliteration "Arab. &ayin.<cf>&amac.da</cf>"
+b1	–	char	context: single bond "CH<in>3</in>&b1.CO&b1.CH"
+b2	=	char	context: double bond "NO<in>2</in>&b2.CH"
+b3	≡	char	context: triple bond "C&b3.N"
+Bantuo	Ꞷ	char	viewer glyph Pi8OUP 0xa6: omega-shaped Bantu letter; "&Bantuo.ci-herer&bantuo."
+bantuo	ꞷ	char	viewer glyph Pi8OUP 0xa5: small omega-shaped Bantu letter
+bbar	ƀ	char	letter with stroke "b" (precomposed; a stroke overlay does not compose)
+bbc1	|	char	viewer glyph Pi6OUP 0x70: vertical single bond in <chem>
+bbc2	‖	char	viewer glyph Pi6OUP 0x71: vertical double bond in <chem>
+bbl1	/	char	viewer glyph Pi6OUP 0x69: single bond down to the left in <chem>
+bbr1	\\	char	viewer glyph Pi6OUP 0x6b: single bond down to the right in <chem>
+bbr2	⑊	char	viewer glyph Pi6OUP 0x6c: double bond down to the right in <chem>
+bcop1	[copper sign]	described	viewer glyph Pi7OUP 0xae: alchemical copper variant; "expressed by these Characters &bcop1. &bcop2."
+bcop2	♀	char	viewer glyph Pi7OUP 0xaf: Venus sign for copper
+benchm	[bench-mark sign]	described	viewer glyph Pi7OUP 0xad: broad arrow under a bar; "a horizontal bar through its apex, thus &benchm."
+Beta	Β	char	Greek capital letter name (viewer Greek list)
+beta	β	char	Greek letter name (viewer Greek list)
+bigobl	/	char	not in the viewer; large oblique stroke dividing a formula "&lambda.<su>n</su>&bigobl.&obigb. n! &Summ."
+blb	𝔟	char	not in the viewer; black-letter b: "&natural., originally a &blb. with square bottom"
+blC	ℭ	char	name: bl letter C
+blJ	𝔍	char	context: "Black-letter &blJ."
+blozenge	⧫	char	context: "a lozenge &blozenge."
+blU	𝔘	char	name: bl letter U
+bly	𝔶	char	name: bl letter y
+bra	⟨|	char	viewer writes "<|": the Dirac bra, mirror image of the ket
+brbl	̮	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+breve	̆	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+bslash	\\	char	context: "sloping diagonal line (&bslash.)"
+bsquare	■	char	not in the viewer; black square, beside blozenge ⧫: "a square &bsquare. or a lozenge &blozenge."
+btc1	|	char	not in the viewer; bond set as bbc1 (|): vertical single bond "<bch>C&btc1.&bbc1.</bch>"
+btc2	‖	char	not in the viewer; bond set as bbc2 (‖): "R<bch>C&btc2.NH</bch>&b1.OH" (C=NH)
+btl1	\\	char	not in the viewer; bond set as bbl1/btr1: single bond up to the left "<bch>N&btl1.C&bbl1.C</bch>H"
+btr1	/	char	viewer glyph Pi6OUP 0x69: single bond up to the right in <chem>
+btr2	⫽	char	viewer glyph Pi6OUP 0x6a: double bond up to the right in <chem>
+btril	◀	char	not in the viewer; black triangle pointing left, beside blozenge ⧫: wedges for crescendo and diminuendo
+btrir	▶	char	not in the viewer; black triangle pointing right, beside blozenge ⧫
+burman	။	char	context: "This mark (&burman.) is the only stop the Burmans"
+c	c	editorial	context: circa before quotation dates "<qd>&c.1340</qd>"
+cab	⟩	char	context: closes oab
+cacu	ć	char	letter "c" + acu (viewer composition list naming)
+canc	♋	char	name: astronomical sign; e.g. "canc" in horoscope quotations
+capr	♑	char	name: astronomical sign; e.g. "capr" in horoscope quotations
+Car	C⃕	char	viewer glyph Pi7OUP 0x72: C with a clockwise arrow above
+caret	‸	char	context: "A mark (&caret.) placed in writing below the line"
+cb	}	char	context: closes ob
+cbigb	}	char	name: closes obigb
+cbigpren	)	char	context: closes obigpren
+cbigsb	]	char	context: closes obigsb
+Cced	Ç	char	viewer font slot 0xc7, Plantin OUP glyph "Ccedilla"
+cced	ç	char	viewer font slot 0xe7, Plantin OUP glyph "ccedilla"
+cdil	̧	combining	context: "&Cced. &cced. S&cdil. &sced. (with cedilla)"
+cdsb	⟧	char	context: closes odsb
+ced	̧	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+cent	¢	char	viewer font slot 0xa2, Plantin OUP glyph "cent"
+Chacek	Č	char	letter "C" + hacek (viewer composition list naming)
+chacek	č	char	letter "c" + hacek (viewer composition list naming)
+Chi	Χ	char	Greek capital letter name (viewer Greek list)
+chi	χ	char	Greek letter name (viewer Greek list)
+Chirho	☧	char	context: "joined in a monogram &Chirho."
+circ	̂	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+circbl	̭	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+circle	○	char	context: early Semitic ayin "&circle., &semain1., &semain2."
+circledot	☉	char	name: astronomical sign; e.g. "circledot" in horoscope quotations
+click	ǃ	char	context: click consonant "Ba&click.a"
+comtime	𝄴	char	name: musical sign "comtime"
+congr	≅	char	context: "ln (<i>n</i>!) &congr."
+conj	☌	char	context: astrological aspects (conjunction)
+cprt	©	char	viewer font slot 0xa9, Plantin OUP glyph "copyright"
+cq	’	quote	slot 0x92 (glyph quoteright)
+cqq	”	quote	slot 0x94 (glyph quotedblright)
+cross	✠	char	viewer glyph Pi7OUP: cross pattée; "figure of a cross (&cross.)"
+crotchet	♩	char	name: musical sign "crotchet"
+csb	]	char	context: closes osb
+Csigma	ς	char	Greek letter name (viewer Greek list)
+csigma	ς	char	Greek letter name (viewer Greek list)
+ctilde	c̃	char	letter "c" + tilde (viewer composition list naming)
+ctlig	ct	char	viewer glyph Pi8OUP 0xb8: ct ligature (no Unicode ligature)
+cursived	∂	char	viewer glyph Symbol 0xb6 (partialdiff): "represented by d (&cursived.)"
+cyra	а	char	context: Cyrillic words "&fs.&cyrn.&cyre."
+cyrd	д	char	context: Cyrillic words "&fs.&cyrn.&cyre."
+cyre	е	char	context: Cyrillic words "&fs.&cyrn.&cyre."
+cyrhard	ъ	char	context: Cyrillic words "&fs.&cyrn.&cyre."
+cyrjat	ѣ	char	context: Cyrillic words "&fs.&cyrn.&cyre."
+cyrm	м	char	context: Cyrillic words "&fs.&cyrn.&cyre."
+cyrn	н	char	context: Cyrillic words "&fs.&cyrn.&cyre."
+cyrO	О	char	context: Cyrillic words "&fs.&cyrn.&cyre."
+cyrP	П	char	context: Cyrillic words "&fs.&cyrn.&cyre."
+cyrr	р	char	context: Cyrillic words "&fs.&cyrn.&cyre."
+cyrsoft	ь	char	context: Cyrillic words "&fs.&cyrn.&cyre."
+cyrt	т	char	context: Cyrillic words "&fs.&cyrn.&cyre."
+cyry	ы	char	name: Cyrillic yery
+dag	†	char	viewer font slot 0x86, Plantin OUP glyph "dagger"
+dbar	đ	char	slot 0xa4 (glyph dmacron); Old Saxon "a&dbar.ali"
+dblar	⇄	char	context: "H<in>2</in>O&dblar.H<in>3</in>O"
+dblgt	≫	char	context: "&Lambda./<i>d</i> &dblgt. 1"
+dbllt	≪	char	context: "&Lambda./<i>d</i> &dbllt. 1"
+dced	ḑ	char	letter "d" + ced (viewer composition list naming)
+dd	‥	char	context: omission in quotations "once being fixed.&dd. Six boundary"; viewer symbol list (ddd is the three-dot ellipsis)
+ddag	‡	char	viewer font slot 0x87, Plantin OUP glyph "daggerdbl"
+ddd	…	char	viewer font slot 0x85, Plantin OUP glyph "ellipsis"
+decr	↓	char	viewer glyph Symbol 0xaf (arrowdown): "(p&decr. q)"
+deg	°	char	viewer font slot 0xb0, Plantin OUP glyph "degree"
+dele	₰	char	viewer glyph Pi7OUP 0xb0: looped d with a crossed head, the dele mark
+Delta	Δ	char	Greek capital letter name (viewer Greek list)
+delta	δ	char	Greek letter name (viewer Greek list)
+descnode	☋	char	name: astronomical sign; e.g. "descnode" in horoscope quotations
+devdh	ध	char	name: Devanagari letter ("&devdh.")
+devph	फ	char	context: "aspirated <cf>p</cf> (&devph. of Sanskrit)"
+devrfls	ष	char	viewer glyph Pi8OUP 0x6e: Devanagari ṣa
+devrt	ट	char	name: Devanagari letter ("&devrt.")
+devrth	ठ	char	name: Devanagari letter ("&devrth.")
+devt	त	char	name: Devanagari letter ("&devt.")
+devth	थ	char	name: Devanagari letter ("&devth.")
+Digamma	Ϝ	char	Greek capital letter name (viewer Greek list)
+digamma	ϝ	char	Greek letter name (viewer Greek list)
+div	÷	char	viewer font slot 0xf7, Plantin OUP glyph "divide"
+dlessi	ı	char	viewer font slot 0x80, Plantin OUP glyph "dotlessi"
+dlessj1	ȷ	char	context: variants of dotless j "the forms &dlessj1., &dlessj2., &dlessj3."
+dlessj2	ȷ	char	context: variants of dotless j "the forms &dlessj1., &dlessj2., &dlessj3."
+dlessj3	ȷ	char	context: variants of dotless j "the forms &dlessj1., &dlessj2., &dlessj3."
+dollar	$	char	context: "&dollar.1.25"
+dotab	̇	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+dotbl	̣	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+drachm	ʒ	char	name: apothecaries' drachm
+dubh	⹀	char	name and context: double hyphen in old spellings "a ship&dubh.boord"
+duplong1	𝆶	char	viewer glyph Pi7OUP 0x75: black duplex longa (maxima)
+duplong2	𝆶	char	viewer glyph Pi7OUP 0x76: white duplex longa (maxima)
+Eacu	É	char	viewer font slot 0xc9, Plantin OUP glyph "Eacute"
+eacu	é	char	viewer font slot 0xe9, Plantin OUP glyph "eacute"
+earth	⊕	char	viewer glyph Symbol 0xc5 (circleplus): "The sign &earth. indicates"
+Easper	Ἑ	char	Greek "E" + asper (viewer composition list: breathing names take no g prefix)
+easper	ἑ	char	Greek "e" + asper (viewer composition list: breathing names take no g prefix)
+ebreve	ĕ	char	letter "e" + breve (viewer composition list naming)
+Ecirc	Ê	char	viewer font slot 0xca, Plantin OUP glyph "Ecircumflex"
+ecirc	ê	char	viewer font slot 0xea, Plantin OUP glyph "ecircumflex"
+Edh	Ð	char	viewer font slot 0xd0, Plantin OUP glyph "Eth"
+edh	ð	char	viewer font slot 0xf0, Plantin OUP glyph "eth"
+egchi	[early Greek chi]	described	viewer glyph Pi7OUP 0xbf: psi-shaped early chi
+eggamma1	Γ	char	viewer glyph Pi7OUP 0x49: right-angled gamma
+eggamma2	[early Greek gamma]	described	viewer glyph Pi7OUP 0x4a: angle-shaped gamma (<)
+egiota	[early Greek iota]	described	viewer glyph Pi7OUP 0x4d: zigzag iota
+egkappa	[early Greek kappa]	described	viewer glyph Pi7OUP 0x4f: reversed K
+eglambda	[early Greek lambda]	described	viewer glyph Pi7OUP 0x52: inverted, short-legged lambda
+egmu1	[early Greek mu]	described	viewer glyph Pi7OUP 0x46: five-stroke mu, long right leg
+egmu2	[early Greek mu]	described	viewer glyph Pi7OUP 0x47: five-stroke mu, long left leg
+egnu1	N	char	viewer glyph Pi7OUP 0x53: N-shaped nu
+egnu2	[early Greek nu, reversed]	described	viewer glyph Pi7OUP 0x54: reversed N
+egpi1	Γ	char	viewer glyph Pi7OUP 0x57: Γ-shaped pi
+egpi2	[early Greek pi, rounded]	described	viewer glyph Pi7OUP 0x58: pi with a rounded top
+egpi3	[early Greek pi, reversed]	described	viewer glyph Pi7OUP 0x59: reversed Γ-shaped pi; "written from right to left"
+Egrave	È	char	viewer font slot 0xc8, Plantin OUP glyph "Egrave"
+egrave	è	char	viewer font slot 0xe8, Plantin OUP glyph "egrave"
+egrho1	R	char	viewer glyph Pi7OUP 0xb1: R-shaped rho
+egrho2	P	char	viewer glyph Pi7OUP 0xb2: P-shaped rho with a pointed bowl
+egsampi	Ͳ	char	viewer glyph Pi8OUP 0x24: T-shaped archaic sampi
+egsan	M	char	viewer glyph Pi7OUP 0x5c: M-shaped san
+egsigma1	[early Greek sigma]	described	viewer glyph Pi7OUP 0xb6: four-stroke sigma opening right
+egsigma2	[early Greek sigma]	described	viewer glyph Pi7OUP 0xb7: four-stroke sigma opening left
+egxi1	+	char	viewer glyph Pi7OUP 0xbe: cross-shaped chi; "The early Greek forms &egxi1. &egxi2."
+egxi2	X	char	viewer glyph Pi7OUP 0xbc: X-shaped chi
+egxi3	Ξ	char	viewer glyph Pi7OUP 0x7a: three-bar xi
+egy3	ꜣ	char	context: Egyptian transliteration "&shacek.w&egy3.bt(y)"
+egyasper	ꜥ	char	context: Egyptian transliteration "i&lenis.&egyasper.r&rdot.t"
+ehacek	ě	char	letter "e" + hacek (viewer composition list naming)
+ehook	ę	char	letter "e" + hook (viewer composition list naming)
+elatc1	C	char	viewer glyph Pi7OUP 0xc1: angular early Latin C
+elatc2	C	char	viewer glyph Pi7OUP 0xc2: round early Latin C
+elatg1	G	char	viewer glyph Pi8OUP 0x22: spiral early Latin G
+elatg2	G	char	viewer glyph Pi8OUP 0x23: early Latin G
+elatS	[early Latin S]	described	viewer glyph Pi7OUP 0xb5: three-stroke S
+elem	∈	char	context: "<i>h</i> &elem. <i>H</i>"
+Elenis	Ἐ	char	Greek "E" + lenis (viewer composition list: breathing names take no g prefix)
+elenis	ἐ	char	Greek "e" + lenis (viewer composition list: breathing names take no g prefix)
+em	—	char	context: "symbolized in this work:&em." (slot 0x96)
+emac	ē	char	letter "e" + mac (viewer composition list naming)
+emem	⸺	char	context: ditto for a repeated author "<a>&emem.</a>" (slot 0x97)
+en	–	char	context: ranges "1939&en.45", "1789&en.96" (slot 0xad)
+Epsilon	Ε	char	Greek capital letter name (viewer Greek list)
+epsilon	ε	char	Greek letter name (viewer Greek list)
+equil	⇌	char	context: "phosphate &equil. dihydroxyacetone phosphate"
+ergo	∴	char	context: "all men are animals; &ergo. all men are mortal"
+es	 	spacing	context: between sentences "and lips.&es.The plural"; viewer symbol list
+eszett	ß	char	viewer font slot 0xdf, Plantin OUP glyph "germandbls"
+Eta	Η	char	Greek capital letter name (viewer Greek list)
+eta	η	char	Greek letter name (viewer Greek list)
+eth	ð	char	context: Old English "G&ae.&eth. a wyrd"
+Euml	Ë	char	viewer font slot 0xcb, Plantin OUP glyph "Edieresis"
+euml	ë	char	viewer font slot 0xeb, Plantin OUP glyph "edieresis"
+expon	↑	char	viewer glyph Symbol 0xad (arrowup): "The operator &expon. is the sign of exponentiation"
+fac	!	char	viewer writes "!"; "written symbolically &fac.6 or 6!"
+fact	!	char	not in the viewer; set as fac (!): "contained in &fact. 14"
+fata	ɑ	char	viewer writes "A" in Times New Roman Phonetics (ɑ): Arabic fatha in "d&dotbl.&fata.r&fata.ba"
+fatpara	¶	char	context: variant paragraph marks "a red or blue &para2., &fatpara. or &para3."
+female	♀	char	name: astronomical sign; e.g. "female" in horoscope quotations
+ffilig	ﬃ	char	context: ligatures
+ffllig	ﬄ	char	context: ligatures
+flat	♭	char	name: musical sign "flat"
+fllig	ﬂ	char	context: ligatures
+frakB	𝔅	char	name: fraktur B (mathematics)
+frakG	𝔊	char	name: fraktur G (mathematics)
+frakH	ℌ	char	name: fraktur H
+frakh	𝔥	char	name: fraktur h (mathematics)
+frakI	ℑ	char	name: fraktur I
+frakM	𝔐	char	name: fraktur M (mathematics)
+frakU	𝔘	char	name: fraktur U (mathematics)
+frakX	𝔛	char	name: fraktur X (mathematics)
+frakY	𝔜	char	name: fraktur Y (mathematics)
+frbl	̯	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+frE	𝔈	char	name: fr letter E
+frL	𝔏	char	name: fr letter L
+frown	͂	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+frR	ℜ	char	name: fraktur R
+fs		marker	viewer writes backspace then space, which overstrikes nothing: precedes non-Latin script "Chald. &fs.<cf>'bb</cf>"
+fsigma	ς	char	context: Greek letters "(&chi., &xi., &fsigma.)"
+gaacu	ά	char	Greek "a" + acu (viewer composition list: g prefix marks Greek)
+gabreve	ᾰ	char	Greek "a" + breve (viewer composition list: g prefix marks Greek)
+gafrown	ᾶ	char	Greek "a" + frown (viewer composition list: g prefix marks Greek)
+gagrave	ὰ	char	Greek "a" + grave (viewer composition list: g prefix marks Greek)
+gamac	ᾱ	char	Greek "a" + mac (viewer composition list: g prefix marks Greek)
+Gamma	Γ	char	Greek capital letter name (viewer Greek list)
+gamma	γ	char	Greek letter name (viewer Greek list)
+gauml	α̈	char	Greek "a" + uml (viewer composition list: g prefix marks Greek)
+ge	≥	char	context: "<i>t</i> &ge. o"
+geacu	έ	char	Greek "e" + acu (viewer composition list: g prefix marks Greek)
+gegrave	ὲ	char	Greek "e" + grave (viewer composition list: g prefix marks Greek)
+ghacu	ή	char	Greek "h" + acu (viewer composition list: g prefix marks Greek)
+ghfrown	ῆ	char	Greek "h" + frown (viewer composition list: g prefix marks Greek)
+ghgrave	ὴ	char	Greek "h" + grave (viewer composition list: g prefix marks Greek)
+ghmac	η̄	char	Greek "h" + mac (viewer composition list: g prefix marks Greek)
+giacu	ί	char	Greek "i" + acu (viewer composition list: g prefix marks Greek)
+gibreve	ῐ	char	Greek "i" + breve (viewer composition list: g prefix marks Greek)
+gifrown	ῖ	char	Greek "i" + frown (viewer composition list: g prefix marks Greek)
+gigrave	ὶ	char	Greek "i" + grave (viewer composition list: g prefix marks Greek)
+gimac	ῑ	char	Greek "i" + mac (viewer composition list: g prefix marks Greek)
+giuml	ϊ	char	Greek "i" + uml (viewer composition list: g prefix marks Greek)
+glagjat	Ⱑ	char	viewer glyph Pi7OUP 0x40: Glagolitic yat; paired with &cyrjat. ѣ
+glagjeri	Ⱐ	char	viewer glyph Pi7OUP 0x2e: Glagolitic soft yer; paired with &cyrsoft. ь
+glagjeru	Ⱏ	char	viewer glyph Pi7OUP 0x2d: Glagolitic hard yer; paired with &cyrhard. ъ
+glots	ʔ	char	name: glottal stop
+goacu	ό	char	Greek "o" + acu (viewer composition list: g prefix marks Greek)
+gobreve	ο̆	char	Greek "o" + breve (viewer composition list: g prefix marks Greek)
+gograve	ὸ	char	Greek "o" + grave (viewer composition list: g prefix marks Greek)
+grave	̀	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+gt	>	char	context: "if <i>r</i> &gt.1"
+guacu	ύ	char	Greek "u" + acu (viewer composition list: g prefix marks Greek)
+gufrown	ῦ	char	Greek "u" + frown (viewer composition list: g prefix marks Greek)
+gugrave	ὺ	char	Greek "u" + grave (viewer composition list: g prefix marks Greek)
+gumac	ῡ	char	Greek "u" + mac (viewer composition list: g prefix marks Greek)
+guuml	ϋ	char	Greek "u" + uml (viewer composition list: g prefix marks Greek)
+gwacu	ώ	char	Greek "w" + acu (viewer composition list: g prefix marks Greek)
+gwfrown	ῶ	char	Greek "w" + frown (viewer composition list: g prefix marks Greek)
+gwgrave	ὼ	char	Greek "w" + grave (viewer composition list: g prefix marks Greek)
+hacek	̌	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+half	½	char	context: "= 7&half."
+halft	[cramponned cross end]	described	not in the viewer; "a square hook-like bend at the end of each limb, all turned thus, &halft."
+hash	#	char	context: "the symbol &hash., esp. used before a numeral"
+Hasper	Ἡ	char	Greek "H" + asper (viewer composition list: breathing names take no g prefix)
+hasper	ἡ	char	Greek "h" + asper (viewer composition list: breathing names take no g prefix)
+hatpath	ֲ	combining	name: Hebrew vowel point hatpath
+hatqam	ֳ	combining	name: Hebrew vowel point hatqam
+hatseg	ֱ	combining	name: Hebrew vowel point hatseg
+hbar	ħ	char	letter with stroke "h" (precomposed; a stroke overlay does not compose)
+heart	♥	char	context: "the &heart.10"
+hebaleph	א	char	name: Hebrew letter aleph
+hebayin	ע	char	name: Hebrew letter ayin
+hebbeth	ב	char	name: Hebrew letter beth
+hebcheth	ח	char	name: Hebrew letter cheth
+hebdaleth	ד	char	name: Hebrew letter daleth
+hebgimel	ג	char	name: Hebrew letter gimel
+hebhe	ה	char	name: Hebrew letter he
+hebkaph	כ	char	name: Hebrew letter kaph
+heblamed	ל	char	name: Hebrew letter lamed
+hebmem	מ	char	name: Hebrew letter mem
+hebnun	נ	char	name: Hebrew letter nun
+hebnunfin	ן	char	name: Hebrew letter nunfin
+hebpe	פ	char	name: Hebrew letter pe
+hebpedag	פּ	char	context: "&hebpedag. represents P, but &hebpe. (without the dot)"
+hebqoph	ק	char	name: Hebrew letter qoph
+hebresh	ר	char	name: Hebrew letter resh
+hebshin	ש	char	name: Hebrew letter shin
+hebtav	ת	char	name: Hebrew letter tav
+hebteth	ט	char	name: Hebrew letter teth
+hebtsade	צ	char	name: Hebrew letter tsade
+hebwaw	ו	char	name: Hebrew letter waw
+hebyod	י	char	name: Hebrew letter yod
+hebzayin	ז	char	name: Hebrew letter zayin
+hgz	ȥ	char	context: Old High German z "argio&hgz.an"
+hireq	ִ	combining	context: Hebrew vowel point "&hebyod.&hireq."
+Hlenis	Ἠ	char	Greek "H" + lenis (viewer composition list: breathing names take no g prefix)
+hlenis	ἠ	char	Greek "h" + lenis (viewer composition list: breathing names take no g prefix)
+hook	̨	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+horizb	⏞	char	not in the viewer; horizontal brace: "the brace or double curve &horizb."
+horizE	[E on its side]	described	viewer glyph Pi7OUP 0x2f: E turned on its side; "The last one is &horizE.. It means mountains"
+horizP	[P on its side]	described	viewer glyph Pi7OUP 0x60: P turned on its side; "&horizP.-trap"
+horizS	[S on its side]	described	viewer glyph Pi7OUP 0x5f: S turned on its side; "nearly that of the letter &horizS."
+horizT	⊣	char	viewer glyph Pi7OUP 0x31: T turned on its side
+huncU	[half-uncial U]	described	not in the viewer; "half-uncial and minuscule MSS. as &huncU."
+hypolem	−̣	char	viewer glyph Pi7OUP 0x26: line with a dot below, the critical mark hypolemniscus
+ia	α	char	context: quotation-group labels "<qig>&ia.</qig>"; viewer list "&ia.&ib.&id.&ie.&ig.&ih.&iq.&iz." (italic Greek, OED letter keys)
+Iacu	Í	char	viewer font slot 0xcd, Plantin OUP glyph "Iacute"
+iacu	í	char	viewer font slot 0xed, Plantin OUP glyph "iacute"
+Iasper	Ἱ	char	Greek "I" + asper (viewer composition list: breathing names take no g prefix)
+iasper	ἱ	char	Greek "i" + asper (viewer composition list: breathing names take no g prefix)
+ib	β	char	context: quotation-group labels "<qig>&ib.</qig>"
+ibar	ɨ	char	letter with stroke "i" (precomposed; a stroke overlay does not compose)
+ibreve	ĭ	char	letter "i" + breve (viewer composition list naming)
+Icirc	Î	char	viewer font slot 0xce, Plantin OUP glyph "Icircumflex"
+icirc	î	char	viewer font slot 0xee, Plantin OUP glyph "icircumflex"
+id	δ	char	context: quotation-group labels "<qig>&id.</qig>"
+ident	≡	char	context: "&ident.CH" (triple bond notation) and logic "&ident."
+ie	ε	char	context: variant-form groups "&ie.."
+ifflig	ﬀ	char	context: ligatures "&ifflig., &ifilig., &istlig."
+ifilig	ﬁ	char	context: ligatures
+ig	γ	char	context: variant-form groups "&ig.."; key g = gamma
+Igrave	Ì	char	viewer font slot 0xcc, Plantin OUP glyph "Igrave"
+igrave	ì	char	viewer font slot 0xec, Plantin OUP glyph "igrave"
+ih	η	char	context: variant-form groups "&ih.."; key h = eta
+Ilenis	Ἰ	char	Greek "I" + lenis (viewer composition list: breathing names take no g prefix)
+ilenis	ἰ	char	Greek "i" + lenis (viewer composition list: breathing names take no g prefix)
+Imac	Ī	char	letter "I" + mac (viewer composition list naming)
+imac	ī	char	letter "i" + mac (viewer composition list naming)
+implies	⇒	char	context: "<i>x</i><in>2</in>) &implies. <i>x</i>"
+index	☞	char	context: pointing hand "<n>&index.<cf>Phrase-key</cf>"
+infin	∞	char	context: "&Summ.<co>&infin.</co>"
+Integ	∫	char	context: large integral "<form>&Integ.<frac>"
+integ	∫	char	context: "then &integ. <i>f</i> (<i>z</i>)<i>dz</i>"
+intsec	∩	char	context: "<i>S</i>&intsec.<i>S&p.</i> = o"
+invpri	[inverted prime]	described	not in the viewer; name: "a retracted (&invpri.s)"
+Iota	Ι	char	Greek capital letter name (viewer Greek list)
+iota	ι	char	Greek letter name (viewer Greek list)
+iq	θ	char	context: variant-form groups "&iq.."; key q = theta
+istlig	ﬅ	char	viewer glyph Pi8OUP: italic long s + t ligature
+isub	ͅ	combining	iota subscript after a Greek vowel entity ("&hasper.&isub.&frown.")
+italU	[italic U]	described	not in the viewer; "In italic type the vowel was &italU., the consonant V"
+Iuml	Ï	char	viewer font slot 0xcf, Plantin OUP glyph "Idieresis"
+iuml	ï	char	viewer font slot 0xef, Plantin OUP glyph "idieresis"
+iz	ζ	char	context: variant-form groups "&iz.."; key z = zeta
+jup	♃	char	name: astronomical sign; e.g. "jup" in horoscope quotations
+Kappa	Κ	char	Greek capital letter name (viewer Greek list)
+kappa	κ	char	Greek letter name (viewer Greek list)
+Koppa	Ϟ	char	Greek capital letter name (viewer Greek list)
+koppa	ϟ	char	Greek letter name (viewer Greek list)
+Lambda	Λ	char	Greek capital letter name (viewer Greek list)
+lambda	λ	char	Greek letter name (viewer Greek list)
+lar	←	char	name: left arrow, paired with rar
+Lbar	Ł	char	viewer font slot 0x81, Plantin OUP glyph "Lslash"
+lbar	ł	char	viewer font slot 0x8d, Plantin OUP glyph "lslash"
+le	≤	char	context: "where 0 &le. <cf>x</cf> &le. 1"
+lenis	᾿	char	standalone smooth breathing: "the sign (&asper.) placed above an initial vowel"
+leo	♌	char	name: astronomical sign; e.g. "leo" in horoscope quotations
+lhalfbr	⌜	char	not in the viewer; pairs with rhalfbr (⌝) as Quine's corner quotes
+lhshoe	⊂	char	context: "<i>P</i> &lhshoe. <i>Q</i>"
+libra	♎	char	name: astronomical sign; e.g. "libra" in horoscope quotations
+llswing	ỻ	char	viewer glyph Pi7OUP 0x22: two l's joined by a swash stroke; "fiue &llswing. in a Long-cloth" (ells)
+lm	ː	char	context: length mark in pronunciation "(<cf>i&lm.-</cf>)"
+logicand	∧	char	name: logical and, listed with logicor
+logicor	∨	char	context: propositional connectives
+longmord	[long mordent]	described	viewer glyph Pi7OUP 0xab: double zigzag crossed by a line; "double mordent (&longmord.)"
+longs	ſ	char	context: "due to reading &longs. as f"
+lrar	↔	char	context: "<i>A</i>&lrar.<i>A</i>&p."
+lt	<	char	context: "the symbols &lt. or &gt."
+ltappr	≲	char	context: "pitch &ltappr.0&rdot.1&deg."
+ltflat	∠	char	not in the viewer; angle used as the sign of minority: "&ltflat. Is the sign of minority", "4 solid &ltflat.s"
+lumlbl	l̤	char	letter "l" + umlbl (viewer composition list naming)
+mac	̄	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+male	♂	char	name: astronomical sign; e.g. "male" in horoscope quotations
+mbwvow	[mid-back-wide vowel sign]	described	viewer glyph Pi7OUP 0x5b: phonetic sign; "retracted towards &mbwvow."
+mc	ᶜ	char	context: raised c in "M&mc.Carthy"
+merc	☿	char	name: astronomical sign; e.g. "merc" in horoscope quotations
+min	−	char	context: "approx. &min.273&rdot.16&deg.C."
+minpl	∓	char	name: minus-or-plus
+minplus	±	char	viewer font slot 0xb1, Plantin OUP glyph "plusminus"
+moonfq	☽	char	name: astronomical sign; e.g. "moonfq" in horoscope quotations
+moonlq	☾	char	name: astronomical sign; e.g. "moonlq" in horoscope quotations
+mord	[mordent]	described	viewer glyph Pi7OUP 0xaa: zigzag crossed by a line; "the short mordent (symbol &mord.)"
+mostra	[mostra]	described	viewer glyph Pi7OUP 0xa9: check-shaped direct sign; "A sign (&mostra.) placed on the stave"
+msylab	m̩	char	viewer overstrikes m with "%" in Times New Roman Phonetics (syllabic mark)
+Mu	Μ	char	Greek capital letter name (viewer Greek list)
+mu	μ	char	Greek letter name (viewer Greek list)
+nacu	ń	char	letter "n" + acu (viewer composition list naming)
+Naira	₦	char	context: "claim &Naira.6 million"
+natural	♮	char	name: musical sign "natural"
+neq	≠	char	context: "<i>a</i>&neq.0"
+nfacu	´	char	context: accent shown on its own "(&nfacu.)"
+nfasper	῾	char	context: accent shown on its own "(&nfasper.)"
+nfbreve	˘	char	context: accent shown on its own "(&nfbreve.)"
+nfced	¸	char	context: accent shown on its own "(&nfced.)"
+nfcirc	ˆ	char	context: accent shown on its own "(&nfcirc.)"
+nffrown	῀	char	context: accent shown on its own "(&nffrown.)"
+nfgra	`	char	context: accent shown on its own "(&nfgra.)"
+nfhacek	ˇ	char	context: accent shown on its own "(&nfhacek.)"
+nfmac	¯	char	context: accent shown on its own "(&nfmac.)"
+nftilde	˜	char	context: accent shown on its own "(&nftilde.)"
+nfuml	¨	char	context: accent shown on its own "(&nfuml.)"
+ng	ŋ	char	context: "radical form in <i>-&ng.g</i>"
+nono	ⁿᵒ	char	not in the viewer; raised "no" of Jno.: "Mr. J&ts.&nono. Priest"
+not	¬	char	context: "&amp., &logicor., &not. are propositional connectives"
+notelem	∉	char	context: "<i>x</i>&notelem.<i>x</i>"
+nowy	[nowy line]	described	viewer glyph Pi7OUP 0x35: line with a semicircular bulge; "two ends in a straight line, thus &nowy."
+Nplus	N⁺	char	viewer glyph Pi7OUP 0x41: N with a raised plus
+Ntilde	Ñ	char	viewer font slot 0xd1, Plantin OUP glyph "Ntilde"
+ntilde	ñ	char	viewer font slot 0xf1, Plantin OUP glyph "ntilde"
+Nu	Ν	char	Greek capital letter name (viewer Greek list)
+nu	ν	char	Greek letter name (viewer Greek list)
+oab	⟨	char	context: bra-ket notation "&oab.&chi.1S21&chi.&p.&cab."
+Oacu	Ó	char	viewer font slot 0xd3, Plantin OUP glyph "Oacute"
+oacu	ó	char	viewer font slot 0xf3, Plantin OUP glyph "oacute"
+Oasper	Ὁ	char	Greek "O" + asper (viewer composition list: breathing names take no g prefix)
+oasper	ὁ	char	Greek "o" + asper (viewer composition list: breathing names take no g prefix)
+ob	{	char	context: morpheme braces "&ob.-D&cb."
+Obar	Ø	char	viewer font slot 0xd8, Plantin OUP glyph "Oslash"
+obar	ø	char	viewer font slot 0xf8, Plantin OUP glyph "oslash"
+obigb	{	char	name: large brace in formulas
+obigpren	(	char	context: large parenthesis in formulas "&obigpren.<i>x</i><su>2</su>"
+obigsb	[	char	context: large square bracket in formulas
+obreve	ŏ	char	letter "o" + breve (viewer composition list naming)
+Ocirc	Ô	char	viewer font slot 0xd4, Plantin OUP glyph "Ocircumflex"
+ocirc	ô	char	viewer font slot 0xf4, Plantin OUP glyph "ocircumflex"
+odsb	⟦	char	context: "double brackets &odsb. &cdsb."
+Oe	Œ	char	viewer font slot 0x8c, Plantin OUP glyph "OE"
+oe	œ	char	viewer font slot 0x9c, Plantin OUP glyph "oe"
+oeamp	⁊	char	context: "<cf>et</cf>, in OE. &oeamp., later &"
+Ograve	Ò	char	viewer font slot 0xd2, Plantin OUP glyph "Ograve"
+ograve	ò	char	viewer font slot 0xf2, Plantin OUP glyph "ograve"
+ohgcirc	ˆ	char	viewer glyph Pi8OUP 0x2d: circumflex
+ohook	ǫ	char	letter "o" + hook (viewer composition list naming)
+oldbeta	ϐ	char	context: "C&oldbeta..&ts.&beta.&oldbeta."
+oldsemibr1	𝇊	char	viewer glyph Pi7OUP 0x43: C with a dot, a mensuration sign; "his Signes be these &circledot. &oldsemibr1."
+oldsemibr2	𝇋	char	viewer glyph Pi7OUP 0x32: C, a mensuration sign; "thus &circle. &oldsemibr2."
+Olenis	Ὀ	char	Greek "O" + lenis (viewer composition list: breathing names take no g prefix)
+olenis	ὀ	char	Greek "o" + lenis (viewer composition list: breathing names take no g prefix)
+omac	ō	char	letter "o" + mac (viewer composition list naming)
+Omega	Ω	char	Greek capital letter name (viewer Greek list)
+omega	ω	char	Greek letter name (viewer Greek list)
+Omicron	Ο	char	Greek capital letter name (viewer Greek list)
+omicron	ο	char	Greek letter name (viewer Greek list)
+ope	ɛ	char	context: phonetic "&sm.p&ope.nd"
+opp	☍	char	context: astrological aspects (opposition)
+oq	‘	quote	slot 0x91 (glyph quoteleft); "the &oq.low-back-wide&cq. vowel"
+oqq	“	quote	slot 0x93 (glyph quotedblleft)
+or	or	editorial	context: between parts of speech "adv. &or. <gr>pred.</gr> a."
+ormg	ꟑ	char	viewer glyph Pi8OUP 0x25: Ormulum g with a flat top; "<vf>&ormg.</vf> = <ph>g</ph>"
+osb	[	char	context: paired with csb around editorial text "&osb.see <xr>"
+Otilde	Õ	char	viewer font slot 0xd5, Plantin OUP glyph "Otilde"
+otilde	õ	char	viewer font slot 0xf5, Plantin OUP glyph "otilde"
+Ouml	Ö	char	viewer font slot 0xd6, Plantin OUP glyph "Odieresis"
+ouml	ö	char	viewer font slot 0xf6, Plantin OUP glyph "odieresis"
+ounce	℥	char	context: apothecaries' "ana &ounce.ii"
+ovparen	⁀	char	not in the viewer; Chomsky's concatenation sign: "form a&ovparen.b and b&ovparen.a"
+p	′	char	context: minutes of arc "2&deg. 20&p. 9&pp.E"
+pa	∂	char	context: "&pa.<i>f</i>/&pa.<i>y dx</i>"
+page	¶	char	context: paragraph numbers in essay citations "Spect. No. 266 &page.4"; viewer symbol list
+pall	ʎ	char	context: palatal l, paired with paln
+paln	ɲ	char	context: palatal n "koi&paln.ev"
+para	¶	char	viewer font slot 0xb6, Plantin OUP glyph "paragraph"
+para2	¶	char	context: variant paragraph marks "a red or blue &para2., &fatpara. or &para3."
+para3	¶	char	context: variant paragraph marks "a red or blue &para2., &fatpara. or &para3."
+para4	¶	char	context: variant paragraph marks "a red or blue &para2., &fatpara. or &para3."
+para5	¶	char	context: variant paragraph marks "a red or blue &para2., &fatpara. or &para3."
+pauseo	𝄐	char	name: musical sign "pauseo"
+pauseu	𝄑	char	name: musical sign "pauseu"
+pbar	ᵽ	char	letter with stroke "p" (precomposed; a stroke overlay does not compose)
+per	⅌	char	context: "&per. 100 lbs."
+pharyng	ʕ	char	context: "pharyngals &hbar. and &pharyng."
+Phi	Φ	char	Greek capital letter name (viewer Greek list)
+phi	φ	char	Greek letter name (viewer Greek list)
+phi2	ϕ	char	context: "&Phi., &phi. or &phi2."
+Pi	Π	char	Greek capital letter name (viewer Greek list)
+pi	π	char	Greek letter name (viewer Greek list)
+pisces	♓	char	name: astronomical sign; e.g. "pisces" in horoscope quotations
+planck	ℏ	char	context: "integral multiple of &planck. are bosons"
+plantinJ	J	char	viewer writes J; "a capital Italic &plantinJ. in headlines"
+pm	±	char	context: racemic prefix "(&pm.)-1-(2-Acetyl"
+pmil	‰	char	viewer font slot 0x89, Plantin OUP glyph "perthousand"
+pp	″	char	standalone: seconds of arc "2&deg. 20&p. 9&pp.E" (in letter names pp is the double acute)
+ppp	p̋	char	letter "p" + pp (viewer composition list naming)
+prop	∝	char	context: "<i>V</i>(<i>r</i>) &prop. <i>r</i>"
+Psi	Ψ	char	Greek capital letter name (viewer Greek list)
+psi	ψ	char	Greek letter name (viewer Greek list)
+pstlg	£	char	viewer font slot 0xa3, Plantin OUP glyph "sterling"
+q	?	editorial	context: uncertain quotation dates "<qd>&q.1500</qd>"
+qamets	ָ	combining	context: Hebrew vowel point "&hebhe.&qamets."
+quaver	♪	char	name: musical sign "quaver"
+ragr	ꞃ	char	viewer glyph Pi8OUP 0xa7: long-tailed r; "the *ragged r <ed>&ragr.</ed>"
+rar	→	char	context: "<i>f</i>:<i>G</i> &rar. <i>G</i>"
+Rasper	Ῥ	char	Greek "R" + asper (viewer composition list: breathing names take no g prefix)
+rasper	ῥ	char	Greek "r" + asper (viewer composition list: breathing names take no g prefix)
+rdot	·	char	viewer font slot 0xb7, Plantin OUP glyph "periodcentered"
+recipe	℞	char	context: "thus: &recipe. Of the best Sulphur"
+reg	®	char	viewer font slot 0xae, Plantin OUP glyph "registered"
+repetn	[repeat sign]	described	not in the viewer; "When you see this signe &repetn. of repetition"
+reva	ɒ	char	viewer writes "Q" in Times New Roman Phonetics (ɒ); "(<i>&oe.</i>, &reva.)"
+revC	Ↄ	char	context: "the half of CI&revC., earlier form of M"
+revc	ɔ	char	context: "(pron. b&revc.llr"
+revope	ɜ	char	context: "For mid-central /&revope./"
+revr	ɹ	char	name: turned r in phonetics "This second (&revr.)"
+revsc	⁏	char	slot 0xbe (glyph p112); punctuation "a leeft&revsc. alse" (reversed semicolon)
+revv	ʌ	char	context: phonetic "&sm.&ae.p&revv.ls"
+rfa	ɒ	char	viewer writes "Q" in Times New Roman Phonetics (ɒ); "g&rfa.l"
+rhacek	ř	char	letter "r" + hacek (viewer composition list naming)
+rhalfbr	⌝	char	viewer glyph Pi6OUP 0x25: upper right half bracket; Quine's corner quotes "&lhalfbr.&phi. &ident. .&phi.&kappa.&phi.&rhalfbr."
+Rho	Ρ	char	Greek capital letter name (viewer Greek list)
+rho	ρ	char	Greek letter name (viewer Greek list)
+rhshoe	⊃	char	context: "&tau. &rhshoe. <i>Y</i>"
+rlenis	ῤ	char	Greek "r" + lenis (viewer composition list: breathing names take no g prefix)
+rsylab	r̩	char	not in the viewer; set as msylab (m̩): "&shacek.owf&rsylab." chauffeur
+runash	ᚫ	char	context: "English runic letter &runash., corresponding to <cf>&ae.</cf>"
+runwyn	ᚹ	char	name: runic wyn
+rvow	˔	char	viewer glyph Pi7OUP 0x33: raising mark (up tack); "slightly raised <su>&rvow.</su>"
+Sacu	Ś	char	letter "S" + acu (viewer composition list naming)
+sacu	ś	char	letter "s" + acu (viewer composition list naming)
+sagit	♐	char	name: astronomical sign; e.g. "sagit" in horoscope quotations
+Sampi	Ϡ	char	Greek capital letter name (viewer Greek list)
+sampi	ϡ	char	Greek letter name (viewer Greek list)
+saturn	♄	char	name: astronomical sign; e.g. "saturn" in horoscope quotations
+sced	ş	char	letter "s" + ced (viewer composition list naming)
+schwa	ə	char	context: "the &schwa. may become a mere voice glide"
+scorpio	♏	char	name: astronomical sign; e.g. "scorpio" in horoscope quotations
+scrA	𝒜	char	name: script A
+scrb	𝒷	char	name: script b
+scrC	𝒞	char	name: script C
+scrE	ℰ	char	name: script E
+scrF	ℱ	char	name: script F
+scrh	𝒽	char	name: script h
+scrI	ℐ	char	name: script I
+scrJ	𝒥	char	name: script J
+scrL	ℒ	char	name: script L
+scrl	𝓁	char	name: script l
+scrM	ℳ	char	name: script M
+scrQ	𝒬	char	name: script Q
+scrR	ℛ	char	name: script R
+scrS	𝒮	char	name: script S
+scrT	𝒯	char	name: scr letter T
+scrU	𝒰	char	name: scr letter U
+scruple	℈	char	name: apothecaries' scruple
+sect	§	char	viewer font slot 0xa7, Plantin OUP glyph "section"
+segno	𝄋	char	name: musical sign "segno"
+segol	ֶ	combining	name: Hebrew vowel point segol
+semain1	◊	char	viewer glyph Symbol 0xe0 (lozenge): early Semitic ayin "&circle., &semain1., &semain2."
+semain2	▽	char	viewer glyph Symbol 0xd1 (gradient): early Semitic ayin, triangular form
+semE	∃	char	context: quantifiers "&udA.x and &semE.x"
+semhe	𐤄	char	context: early Semitic letter forms ("the Ph&oe.nician &semhe.")
+semheth	𐤇	char	context: early Semitic letter forms ("the Ph&oe.nician &semheth.")
+semibr	𝅝	char	not in the viewer; semibreve: "Its figure is now an open oval &semibr."
+semkaph	𐤊	char	context: early Semitic letter forms ("the Ph&oe.nician &semkaph.")
+semlamed1	𐤋	char	context: early Semitic letter forms ("the Ph&oe.nician &semlamed1.")
+semlamed2	𐤋	char	context: early Semitic letter forms ("the Ph&oe.nician &semlamed2.")
+semmem	𐤌	char	context: early Semitic letter forms ("the Ph&oe.nician &semmem.")
+semnun	𐤍	char	context: early Semitic letter forms ("the Ph&oe.nician &semnun.")
+sempe	𐤐	char	context: early Semitic letter forms ("the Ph&oe.nician &sempe.")
+semqoph1	𐤒	char	name: early Semitic letter form semqoph1
+semqoph2	𐤒	char	name: early Semitic letter form semqoph2
+semqoph3	𐤒	char	name: early Semitic letter form semqoph3
+semresh	𐤓	char	name: early Semitic letter form semresh
+semtav1	𐤕	char	name: early Semitic letter form semtav1
+semtav2	𐤕	char	name: early Semitic letter form semtav2
+semtav3	𐤕	char	name: early Semitic letter form semtav3
+semtav4	𐤕	char	name: early Semitic letter form semtav4
+semyod	𐤉	char	context: early Semitic letter forms ("the Ph&oe.nician &semyod.")
+semzayin1	𐤆	char	name: early Semitic letter form semzayin1
+semzayin2	𐤆	char	name: early Semitic letter form semzayin2
+semzayin3	𐤆	char	name: early Semitic letter form semzayin3
+sh	ʃ	char	context: "The affricate t&sh. (Eng. <i>ch</i>)"
+shacek	š	char	letter "s" + hacek (viewer composition list naming)
+shadda	ّ	combining	context: "written with the mark &shadda. above it"
+sharp	♯	char	name: musical sign "sharp"
+sheva	ְ	combining	name: Hebrew vowel point sheva
+shti	ɪ	char	context: phonetic "pl&shti.k&schwa.nt"
+shtlong1	⏓	char	viewer glyph Pi6OUP 0x2b: short over long; "(Marked thus: &shtlong1. or &shtlong2.)"
+shtlong2	⏒	char	viewer glyph Pi6OUP 0x2c: long over short
+shtsyll	⏑	char	context: metre "(&min.&shtsyll.&shtsyll."
+shtu	ʊ	char	context: phonetic "fr&schwa.&shtu.da&shti.t"
+sidetri	◁	char	not in the viewer; Hamilton's sideways triangle for nabla: "represented it by the symbol &sidetri."
+Sigma	Σ	char	Greek capital letter name (viewer Greek list)
+sigma	σ	char	Greek letter name (viewer Greek list)
+sigmatau	ϛ	char	context: "the compendium &sigmatau. was framed out of the two"
+since	∵	char	name: logical "since"
+slge	⩾	char	context: "<i>n</i> &slge. 0"
+slle	⩽	char	context: "in &min.2 &slle. <i>x</i> &slle. 2"
+sm	ˈ	char	context: stress before the stressed syllable of headwords "a&sm.fflictedness", "&smm.absoluti&sm.zation"; viewer symbol list
+smm	ˌ	char	context: secondary stress "&smm.abi&sm.otically"; viewer symbol list
+spade	♠	char	context: "the bidding with 1 &spade."
+sqbreve	𝆸	char	not in the viewer; breve: "a body foure-square, and wants a tayle &sqbreve."
+sqquav	𝆷	char	viewer glyph Pi7OUP 0xb4: black square note with a tail (longa shape); "the square-headed note &sqquav."
+sqrt	√	char	context: "a proportion of 1: &sqrt.2"
+square	□	char	context: astrological aspects "&conj. &opp. &tri. &square. &star."
+squaver	♬	char	name: musical sign "squaver"
+star	⚹	char	context: astrological aspects (sextile)
+Stigma	Ϛ	char	Greek capital letter name (viewer Greek list)
+stigma	ϛ	char	Greek letter name (viewer Greek list)
+stlig	ﬅ	char	viewer glyph Pi8OUP: long s + t ligature
+Summ	∑	char	context: "&Summ.<co>&infin.</co><cu><i>m</i>="
+sup2	²	char	context: superscript two
+supgt	˃	char	viewer glyph Pi8OUP 0x6b: raised >; "a&nfcirc.a&supgt.a&nfhacek.a&suplt."
+suplt	˂	char	viewer glyph Pi8OUP 0x6c: raised <
+sur	ʳ	char	viewer writes a raised r; "S&sur.", obs. abbrev. of Sir
+swast	卐	char	context: "gammadion or fylfot, &swast."
+swing	∼	char	context: "&swing.4&rdot.5 aeon age"
+tab	\t	spacing	context: table columns "<ph>eI</ph></pr>&tab.in n<i>a</i>me"
+Tau	Τ	char	Greek capital letter name (viewer Greek list)
+tau	τ	char	Greek letter name (viewer Greek list)
+taur	♉	char	name: astronomical sign; e.g. "taur" in horoscope quotations
+Tbarab	T̄	char	viewer overstrikes T with a macron; "with a stroke over it (&Tbarab.) for 160,000"
+Th	Þ	char	slot 0xfe; sentence-initial capital "&Th.ah ich hefde"
+th	þ	char	slot 0xde; Old/Middle English text "And by &th.at cry men knaw &th.an"
+thbar	ꝥ	char	slot 0xb9 (glyph p98); abbreviation "&thbar. he com" (thorn with stroke)
+Theta	Θ	char	Greek capital letter name (viewer Greek list)
+theta	θ	char	Greek letter name (viewer Greek list)
+thinqm	?	char	viewer glyph Pi7OUP 0x3c: narrow question mark; "having the form &thinqm. or ?"
+tie	‿	char	viewer glyph Pi7OUP 0x3e: tie under notes; "A Tye thus &tie."
+tilde	̃	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+times	×	char	viewer font slot 0xd7, Plantin OUP glyph "multiply"
+tittle	⋰	char	viewer glyph Pi6OUP 0x2d: three dots rising to the right; "three dots (&tittle.)"
+tri	△	char	context: astrological aspects (trine)
+trli	‖	char	context: before alien variant forms "Also &trli.<vf>anoraq</vf>" (the OED's tramlines); viewer symbol list
+ts	 	spacing	context: between sense references "<xs>II</xs>&ts.<xs>2</xs>"; viewer symbol list
+Tse	Ц	char	viewer glyph Pi8OUP 0xb2: Cyrillic tse; "= &Tse. in Cyrillic"
+Uacu	Ú	char	viewer font slot 0xda, Plantin OUP glyph "Uacute"
+uacu	ú	char	viewer font slot 0xfa, Plantin OUP glyph "uacute"
+Uasper	Ὑ	char	Greek "U" + asper (viewer composition list: breathing names take no g prefix)
+uasper	ὑ	char	Greek "u" + asper (viewer composition list: breathing names take no g prefix)
+ubar	ʉ	char	letter with stroke "u" (precomposed; a stroke overlay does not compose)
+Ubox	🅄	char	not in the viewer; boxed U, Hornby's uncountable-noun sign: "The sign &Ubox. is a warning"
+ubreve	ŭ	char	letter "u" + breve (viewer composition list naming)
+Ucirc	Û	char	viewer font slot 0xdb, Plantin OUP glyph "Ucircumflex"
+ucirc	û	char	viewer font slot 0xfb, Plantin OUP glyph "ucircumflex"
+udA	∀	char	context: quantifiers "&udA.x and &semE.x"
+uda	ɐ	char	name: upside-down a in phonetics
+udh	ɥ	char	name: upside-down h in phonetics
+udpsi	[inverted psi]	described	viewer glyph Pi7OUP 0x24: psi-like mark; "He prefixes that mark &udpsi. to the quantity"
+udqm	¿	char	slots 0xa1/0xbf (glyphs exclamdown, questiondown); name: upside-down question mark
+udT	Ʇ	char	name: upside-down T
+udtr	∇	char	context: "(written curl F or &udtr. &times. F)"
+udw	ʍ	char	name: upside-down w in phonetics
+Ugrave	Ù	char	viewer font slot 0xd9, Plantin OUP glyph "Ugrave"
+ugrave	ù	char	viewer font slot 0xf9, Plantin OUP glyph "ugrave"
+Ulenis	Υ̓	char	Greek "U" + lenis (viewer composition list: breathing names take no g prefix)
+ulenis	ὐ	char	Greek "u" + lenis (viewer composition list: breathing names take no g prefix)
+umac	ū	char	letter "u" + mac (viewer composition list naming)
+uml	̈	combining	accent entity; follows the letter or Greek entity it modifies (e.g. see context)
+uncU	[uncial U]	described	viewer glyph Pi7OUP 0xa4: uncial u form; "the modified form &uncU. appears"
+undl	̱	combining	context: line under the preceding letter "Abk&undl.h&undl.&amac.z"
+union	∪	char	context: "<i>S</i>&union." and metrical notation
+Upsilon	Υ	char	Greek capital letter name (viewer Greek list)
+upsilon	υ	char	Greek letter name (viewer Greek list)
+Uuml	Ü	char	viewer font slot 0xdc, Plantin OUP glyph "Udieresis"
+uuml	ü	char	viewer font slot 0xfc, Plantin OUP glyph "udieresis"
+vavpath	וַ	char	context: "the conjunction &vavpath. <cf>va</cf>"
+vavsheva	וְ	char	context: "as &vavsheva. in Hebrew, was the conjunction"
+vb	|	char	context: "The symbol &vb.x&vb."
+vddd	≡	char	context: triple bond "NaC&vddd.CH"
+versicle1	℣	char	viewer glyph Pi7OUP 0x38: V crossed by a stroke, the versicle sign
+versicle2	℣	char	viewer glyph Pi8OUP 0xa8: V crossed by a stroke, the versicle sign
+vinc	‾	char	not in the viewer; overline: "The sign &vinc. vinculum, placed over numbers"
+virgo	♍	char	name: astronomical sign; e.g. "virgo" in horoscope quotations
+vpal	ʝ	char	context: voiced palatal fricative "palatal <cf>g</cf> (&vpal., gj)"
+vvf	ɣ	char	viewer writes "G" in Times New Roman Phonetics (ɣ); "the g (= &vvf.) before æ"
+Wasper	Ὡ	char	Greek "W" + asper (viewer composition list: breathing names take no g prefix)
+wasper	ὡ	char	Greek "w" + asper (viewer composition list: breathing names take no g prefix)
+wavyeq	≈	char	context: "bright blue light (&wavyeq.4,460 &Aang.)"
+Wlenis	Ὠ	char	Greek "W" + lenis (viewer composition list: breathing names take no g prefix)
+wlenis	ὠ	char	Greek "w" + lenis (viewer composition list: breathing names take no g prefix)
+Wyn	Ƿ	char	slot 0xbd (glyph p87, base "W"); "script form of this (&Wyn. &wyn.)"
+wyn	ƿ	char	slot 0x83 (glyph p119, base "w"); "(&th. for &wyn. = w)"
+Xi	Ξ	char	Greek capital letter name (viewer Greek list)
+xi	ξ	char	Greek letter name (viewer Greek list)
+Yacu	Ý	char	viewer font slot 0xdd, Plantin OUP glyph "Yacute"
+yacu	ý	char	viewer font slot 0xfd, Plantin OUP glyph "yacute"
+ycirc	ŷ	char	letter "y" + circ (viewer composition list naming)
+ye	yᵉ	char	name: Middle English abbreviation "ye" (the)
+Ygh	Ȝ	char	slot 0x84 (glyph p89, base "Y"); sentence-initial "&Ygh.yf byssop"
+ygh	ȝ	char	slot 0x8a (glyph p121, base "y"); "God &th.a &ygh.eworhte"
+ymac	ȳ	char	letter "y" + mac (viewer composition list naming)
+yt	yᵗ	char	name: Middle English abbreviation "yt" (that)
+Yuml	Ÿ	char	viewer font slot 0x9f, Plantin OUP glyph "Ydieresis"
+yuml	ÿ	char	viewer font slot 0xff, Plantin OUP glyph "ydieresis"
+zced	z̧	char	letter "z" + ced (viewer composition list naming)
+Zeta	Ζ	char	Greek capital letter name (viewer Greek list)
+zeta	ζ	char	Greek letter name (viewer Greek list)
+zh	ʒ	char	context: phonetic "&shti.d&zh."
+zhacek	ž	char	letter "z" + hacek (viewer composition list naming)

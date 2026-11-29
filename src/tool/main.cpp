@@ -21,6 +21,7 @@
 #include "queryengine.h"
 #include "fullcheck.h"
 #include "inventory.h"
+#include "oed2commands.h"
 
 namespace {
 
@@ -38,10 +39,14 @@ void printJson(const QJsonObject &object)
 // Exit statuses follow sysexits: 64 usage, 65 data error, 66 no input, 73 cannot create.
 int run(const QCommandLineParser &parser, const QCommandLineOption &corpusOption, const QCommandLineOption &resourceManifestOption,
         const QCommandLineOption &forceOption, const QCommandLineOption &outputOption, const QCommandLineOption &indexOption,
-        const QCommandLineOption &evidenceOption)
+        const QCommandLineOption &evidenceOption, const oed2tool::Options &oedOptions)
 {
     const QStringList arguments = parser.positionalArguments();
     const QString command = arguments.value(0);
+    // The OED2 commands read the OED2 disc, not the CALD3 corpus.
+    if (oed2tool::handles(command)) {
+        return oed2tool::run(arguments, oedOptions);
+    }
     const cald::CorpusDiscovery discovery = cald::discoverCorpus(parser.value(corpusOption), QString());
     if (discovery.root.isEmpty()) {
         err() << (discovery.problem.isEmpty() ? QStringLiteral("No CALD3 folder: use --corpus DIR or set CALD_CORPUS.") : discovery.problem) << '\n';
@@ -229,7 +234,11 @@ int main(int argc, char *argv[])
         "  export-thesaurus DIR         Write the reconstructed SMART pages and their provenance to DIR\n"
         "  smoke-test                   Check corpus, current index, query and entry XML\n"
         "  full-check REPORT.json       Run native full-corpus checks and write a report\n"
-        "  inventory                    Inventory original controls with optional --evidence and --output"));
+        "  inventory                    Inventory original controls with optional --evidence and --output\n\n"
+        "OED2 commands (the source is --oed PATH or CALD_OED: the disc image, the mounted disc or OED2.DAT):\n"
+        "  oed-decode --block N [--record R] | --words A:B [--unicode]\n"
+        "                               Print the decoded SGML of a block, a record or a word range\n"
+        "  oed-validate [--report FILE] Decode every block and check the text; exit 1 on errors"));
     parser.addHelpOption();
     parser.addVersionOption();
     const QCommandLineOption corpusOption(QStringLiteral("corpus"), QStringLiteral("Original CALD3 folder (default: CALD_CORPUS)"),
@@ -243,15 +252,31 @@ int main(int argc, char *argv[])
                                           QStringLiteral("file"));
     const QCommandLineOption indexOption(QStringLiteral("index"), QStringLiteral("Use this search index for smoke-test or full-check"), QStringLiteral("file"));
     const QCommandLineOption evidenceOption(QStringLiteral("evidence"), QStringLiteral("inventory: status/evidence overlay JSON"), QStringLiteral("file"));
-    parser.addOptions({corpusOption, resourceManifestOption, forceOption, outputOption, indexOption, evidenceOption});
-    parser.addPositionalArgument(QStringLiteral("command"), QStringLiteral("manifest, verify-manifest, validate, build-index or export-thesaurus"));
+    const QCommandLineOption oedOption(QStringLiteral("oed"), QStringLiteral("OED2 disc image, mounted disc or OED2.DAT (default: CALD_OED)"),
+                                       QStringLiteral("path"));
+    const QCommandLineOption blockOption(QStringLiteral("block"), QStringLiteral("oed-decode: block number"), QStringLiteral("n"));
+    const QCommandLineOption recordOption(QStringLiteral("record"), QStringLiteral("oed-decode: record number within --block"), QStringLiteral("r"));
+    const QCommandLineOption wordsOption(QStringLiteral("words"), QStringLiteral("oed-decode: word range A:B (B excluded)"), QStringLiteral("range"));
+    const QCommandLineOption unicodeOption(QStringLiteral("unicode"), QStringLiteral("oed-decode: map entities to Unicode (UTF-8)"));
+    const QCommandLineOption reportOption(QStringLiteral("report"), QStringLiteral("oed-validate: also write the report to this file"),
+                                          QStringLiteral("file"));
+    parser.addOptions({corpusOption, resourceManifestOption, forceOption, outputOption, indexOption, evidenceOption, oedOption, blockOption,
+                       recordOption, wordsOption, unicodeOption, reportOption});
+    parser.addPositionalArgument(QStringLiteral("command"), QStringLiteral("manifest, verify-manifest, validate, build-index, export-thesaurus, oed-decode or oed-validate"));
     parser.process(app);
 
     if (parser.positionalArguments().isEmpty()) {
         parser.showHelp(64);
     }
     try {
-        return run(parser, corpusOption, resourceManifestOption, forceOption, outputOption, indexOption, evidenceOption);
+        oed2tool::Options oedOptions;
+        oedOptions.oed = parser.value(oedOption);
+        oedOptions.block = parser.value(blockOption);
+        oedOptions.record = parser.value(recordOption);
+        oedOptions.words = parser.value(wordsOption);
+        oedOptions.report = parser.value(reportOption);
+        oedOptions.unicode = parser.isSet(unicodeOption);
+        return run(parser, corpusOption, resourceManifestOption, forceOption, outputOption, indexOption, evidenceOption, oedOptions);
     } catch (const cald::CorpusError &error) {
         err() << error.message() << '\n';
         return 65;

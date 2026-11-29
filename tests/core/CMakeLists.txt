@@ -24,6 +24,21 @@ ecm_add_test(tst_residentmemory.cpp
     TEST_NAME tst_residentmemory
     LINK_LIBRARIES caldcore Qt6::Test
 )
+ecm_add_test(tst_mappedfile.cpp
+    TEST_NAME tst_mappedfile
+    LINK_LIBRARIES caldcore Qt6::Test ZLIB::ZLIB
+)
+ecm_add_test(tst_oed2data.cpp
+    TEST_NAME tst_oed2data
+    LINK_LIBRARIES caldcore Qt6::Test ZLIB::ZLIB
+)
+target_compile_definitions(tst_oed2data PRIVATE CALD_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+ecm_add_test(tst_oed2tool.cpp
+    TEST_NAME tst_oed2tool
+    LINK_LIBRARIES Qt6::Test ZLIB::ZLIB
+)
+target_compile_definitions(tst_oed2tool PRIVATE CALD_TOOL_PATH="$<TARGET_FILE:cald-tool>")
+add_dependencies(tst_oed2tool cald-tool)
 ecm_add_test(tst_table.cpp
     TEST_NAME tst_table
     LINK_LIBRARIES caldcore Qt6::Test
@@ -119,4 +134,11 @@ if(CALD_TEST_CORPUS)
     endif()
     set_tests_properties(${corpus_index_tests} PROPERTIES FIXTURES_REQUIRED corpus_index
         ENVIRONMENT "CALD_TEST_CORPUS=${CALD_TEST_CORPUS};CALD_TEST_INDEX=${CALD_TEST_INDEX}")
+endif()
+
+# Full-disc OED2 tests read the original disc image, folder or OED2.DAT; they
+# skip without one.
+set(CALD_TEST_OED "" CACHE FILEPATH "Original OED2 disc image, folder or OED2.DAT for full-disc tests")
+if(CALD_TEST_OED)
+    set_tests_properties(tst_oed2data PROPERTIES ENVIRONMENT "CALD_TEST_OED=${CALD_TEST_OED}")
 endif()
