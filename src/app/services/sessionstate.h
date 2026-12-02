@@ -16,6 +16,8 @@ class SessionState : public QObject
     Q_PROPERTY(EntryController *controller READ controller WRITE setController NOTIFY controllerChanged FINAL)
     Q_PROPERTY(QQuickWindow *window READ window WRITE setWindow NOTIFY windowChanged FINAL)
     Q_PROPERTY(QString query READ query WRITE setQuery NOTIFY queryChanged FINAL)
+    // The OED2 search scope (Full text when true), kept across restarts.
+    Q_PROPERTY(bool fullText READ fullText WRITE setFullText NOTIFY fullTextChanged FINAL)
     Q_PROPERTY(bool restored READ restored NOTIFY stateChanged FINAL)
     Q_PROPERTY(QString errorMessage READ errorMessage NOTIFY stateChanged FINAL)
 public:
@@ -26,6 +28,8 @@ public:
     void setController(EntryController *controller);
     void setWindow(QQuickWindow *window);
     QString query() const { return m_query; }
+    bool fullText() const { return m_fullText; }
+    void setFullText(bool fullText);
     void setQuery(const QString &query);
     bool restored() const { return m_bound && !m_restoring; }
     QString errorMessage() const { return m_error; }
@@ -37,6 +41,8 @@ Q_SIGNALS:
     void queryChanged();
     void stateChanged();
     void restoreQuery(const QString &query);
+    void restoreFullText(bool fullText);
+    void fullTextChanged();
 private Q_SLOTS:
     void scheduleSave();
 private:
@@ -54,6 +60,9 @@ private:
     quint64 m_epoch = 0;
     quint64 m_activity = 0;
     QVariantMap m_history;
+    bool m_fullText = false;
+    bool m_historyLoaded = false; // the saved history was restored this session
+    void restoreOtherReading();
     QVariantMap m_geometry;
     QString m_query;
     QString m_error;

@@ -6,8 +6,14 @@
 
 #include <vector>
 
-#include "queryengine.h"
+#include <memory>
+
 #include "lookupthread.h"
+#include "queryengine.h"
+
+namespace cald {
+class DictionaryBackend;
+}
 
 /*
  * Results of a dictionary, advanced or SMART search, run on the lookup
@@ -24,8 +30,13 @@ class SearchModel : public QAbstractListModel
     Q_PROPERTY(QString errorMessage READ errorMessage NOTIFY finished FINAL)
     Q_PROPERTY(QStringList suggestions READ suggestions NOTIFY finished FINAL)
     Q_PROPERTY(int count READ rowCount NOTIFY finished FINAL)
-    // Which index the model searches; set before searching.
+    // Which index the model searches; set before searching. Dictionary is
+    // the active dictionary's lookup (OED2: headwords, forms and lemmas).
     Q_PROPERTY(Collection collection MEMBER m_collection NOTIFY collectionChanged FINAL)
+    // OED2: search the whole entry text instead (the Full text scope).
+    Q_PROPERTY(bool fullText MEMBER m_fullText NOTIFY collectionChanged FINAL)
+    // The words of the last full-text query, to highlight in its results.
+    Q_PROPERTY(QStringList terms READ terms NOTIFY finished FINAL)
 
 public:
     enum Role { DisplayRole = Qt::UserRole + 1, EntryIdRole, FocusRole, ContextRole, HighlightRole, ColourRole };
@@ -56,6 +67,10 @@ public:
     {
         return m_suggestions;
     }
+    QStringList terms() const
+    {
+        return m_terms;
+    }
 
     // Searches the dictionary. With `headword`, a word-list label that a
     // typed query cannot reach still finds its entries (exact headword).
@@ -80,7 +95,12 @@ private:
     void setSearching(bool searching);
 
     QString m_query;
+    QStringList m_terms;
     std::vector<cald::SearchResult> m_results;
+    // What the results were searched in.
+    std::shared_ptr<const cald::DictionaryBackend> m_backend;
+    cald::index::SearchCollection m_searched = cald::index::Dictionary;
+    bool m_fullText = false;
     QStringList m_suggestions;
     QString m_error;
     bool m_searching = false;

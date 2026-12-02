@@ -3,6 +3,7 @@
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
+#include "dictionary.h"
 #include "personaldata.h"
 #include "personalrowsmodel.h"
 
@@ -47,6 +48,13 @@ public:
     void setSelectedRow(int row);
     cald::PersonalData &storage() { return m_data; }
     qint64 corpusId() const { return m_corpus; }
+    // The corpus row of an open dictionary, or 0.
+    qint64 corpusId(Dictionary::Kind kind) const;
+    // The corpus row of a dictionary source by its identity, or 0 if unknown.
+    qint64 corpusIdOf(const QByteArray &identity) const
+    {
+        return m_corpusIds.value(identity);
+    }
     QByteArray identity() const { return m_identity; }
 
     Q_INVOKABLE void createList(const QString &name);
@@ -78,7 +86,9 @@ public:
 Q_SIGNALS:
     void statusChanged();
     void selectionChanged();
-    void entryRequested(const QString &entryId, const QString &senseId, const QString &query);
+    // Open an entry of `dictionary` (a Dictionary::Kind), switching to it
+    // when it is not the active one.
+    void entryRequested(const QString &entryId, const QString &senseId, const QString &query, int dictionary);
     void noteRequested(const QString &entryId, const QString &senseId);
     void notesChanged();
     void noteChanged();
@@ -90,11 +100,14 @@ private:
     PersonalRowsModel m_notes;
     QString m_noteEntry;
     QString m_noteSense;
+    qint64 m_noteCorpus = 0; // the dictionary of the note being edited
     QString m_noteLabel;
     QString m_noteTitle;
     QString m_noteBody;
     QStringList m_notedEntries;
-    QByteArray m_identity;
+    QByteArray m_identity; // of the active dictionary
+    QByteArray m_open;     // identities of the open dictionaries when bound
+    QHash<QByteArray, qint64> m_corpusIds; // corpus rows by identity
     quint64 m_epoch = 0;
     qint64 m_corpus = 0;
     qint64 m_selected = -1;
@@ -102,6 +115,9 @@ private:
     bool m_busy = false;
     QString m_error;
     void bindCorpus();
+    void updateNotedEntries();
+    void requestEntry(const QVariantMap &row);
+    void startNote(qint64 corpus, const QString &entryId, const QString &senseId, const QString &label);
     void refresh(qint64 preferred);
     QString validName(const QString &name) const;
     void write(cald::PersonalData::Work work, const std::function<void()> &optimistic, bool selectResult = false);

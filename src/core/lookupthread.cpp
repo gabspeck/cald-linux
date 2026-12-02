@@ -43,14 +43,27 @@ quint64 LookupThread::submit(RequestChannel &channel, Work work, Done done)
     return submitGeneration(channel.m_generation, std::move(work), std::move(done));
 }
 
-quint64 LookupThread::submitGeneration(std::shared_ptr<std::atomic<quint64>> current, Work work, Done done)
+quint64 LookupThread::submitBackground(RequestChannel &channel, Work work, Done done)
+{
+    return submitGeneration(channel.m_generation, std::move(work), std::move(done), true);
+}
+
+quint64 LookupThread::submitGeneration(std::shared_ptr<std::atomic<quint64>> current, Work work, Done done, bool background)
 {
     const quint64 generation = current->fetch_add(1) + 1;
     auto alive = m_alive;
+    auto waiting = m_waiting;
+    if (!background) {
+        waiting->fetch_add(1);
+    }
     QPointer<LookupThread> owner(this);
-    QMetaObject::invokeMethod(m_worker, [current, alive, generation, work = std::move(work), done = std::move(done), owner] {
-        const Cancelled cancelled = [current, alive, generation] {
-            return !alive->load(std::memory_order_relaxed) || current->load(std::memory_order_relaxed) != generation;
+    QMetaObject::invokeMethod(m_worker, [current, alive, waiting, background, generation, work = std::move(work), done = std::move(done), owner] {
+        if (!background) {
+            waiting->fetch_sub(1);
+        }
+        const Cancelled cancelled = [current, alive, waiting, background, generation] {
+            return !alive->load(std::memory_order_relaxed) || current->load(std::memory_order_relaxed) != generation
+                || (background && waiting->load(std::memory_order_relaxed) > 0);
         };
         if (cancelled()) {
             return; // superseded before it started
@@ -62,18 +75,21 @@ quint64 LookupThread::submitGeneration(std::shared_ptr<std::atomic<quint64>> cur
         } catch (...) {
             error = std::current_exception();
         }
-        // Between requests, so the release never delays the one running.
-        releaseIdleMemory(1000);
-        if (cancelled() || !owner) {
-            return;
+        if (!cancelled() && owner) {
+            QMetaObject::invokeMethod(owner, [owner, current, alive, generation, done, result = std::move(result), error] {
+                // Checked again here: a newer request may have arrived while
+                // this result was queued.
+                if (owner && alive->load() && current->load() == generation) {
+                    done(result, error);
+                }
+            });
         }
-        QMetaObject::invokeMethod(owner, [owner, current, alive, generation, done, result = std::move(result), error] {
-            // Checked again here: a newer request may have arrived while this
-            // result was queued.
-            if (owner && alive->load() && current->load() == generation) {
-                done(result, error);
-            }
-        });
+        // After each request, once its result is on its way: a request over
+        // many results maps tens of megabytes of scattered index pages, which
+        // count as private memory until released. Trimming the heap costs
+        // more, so it runs at most once a second.
+        releaseMappings();
+        releaseIdleMemory(1000);
     });
     return generation;
 }

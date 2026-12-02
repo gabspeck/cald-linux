@@ -6,6 +6,8 @@
 
 #include "corpuserror.h"
 #include "corpuslocation.h"
+#include "oed2index.h"
+#include "oed2source.h"
 #include "searchindex.h"
 
 namespace cald {
@@ -20,20 +22,47 @@ QString indexPath(const QString &folder, const QByteArray &identity)
     return folder + QStringLiteral("/index-") + QString::fromLatin1(identity.left(16)) + QStringLiteral(".cidx");
 }
 
+QString oed2IndexPath(const QString &folder, const QByteArray &identity)
+{
+    return folder + QStringLiteral("/oed2-") + QString::fromLatin1(identity.left(16)) + QStringLiteral(".cidx");
+}
+
 void removeObsoleteIndexes(const QString &folder, const QString &keep)
 {
     const QDir dir(folder);
     const QString kept = QFileInfo(keep).fileName();
-    for (const QString &name : dir.entryList({QStringLiteral("index-*.cidx"), QStringLiteral("index-*.cidx.lock")}, QDir::Files)) {
+    const QString prefix = kept.startsWith(u"oed2-") ? QStringLiteral("oed2-") : QStringLiteral("index-");
+    for (const QString &name : dir.entryList({prefix + QStringLiteral("*.cidx"), prefix + QStringLiteral("*.cidx.lock")}, QDir::Files)) {
         if (name != kept && name != kept + QStringLiteral(".lock")) {
             QFile::remove(dir.filePath(name));
         }
     }
 }
 
+namespace {
+
+// Identity of the source, from stat only; throws CorpusError when it is gone.
+QByteArray sourceIdentity(index::IndexKind kind, const QString &source)
+{
+    return kind == index::IndexKind::Oed2 ? oed2MetadataIdentity(locateOed2(source)) : metadataIdentity(corpusRoot(source));
+}
+
+QString sourceIndexPath(index::IndexKind kind, const QString &folder, const QByteArray &identity)
+{
+    return kind == index::IndexKind::Oed2 ? oed2IndexPath(folder, identity) : indexPath(folder, identity);
+}
+
+}
+
 IndexManager::IndexManager(QString corpusRoot, QString cacheFolder, QObject *parent)
+    : IndexManager(index::IndexKind::Cald3, std::move(corpusRoot), std::move(cacheFolder), parent)
+{
+}
+
+IndexManager::IndexManager(index::IndexKind kind, QString source, QString cacheFolder, QObject *parent)
     : QObject(parent)
-    , m_corpusRoot(std::move(corpusRoot))
+    , m_kind(kind)
+    , m_corpusRoot(std::move(source))
     , m_cacheFolder(std::move(cacheFolder))
     , m_cancel(std::make_shared<std::atomic<bool>>(false))
 {
@@ -63,16 +92,16 @@ void IndexManager::start()
     setState(State::Checking);
     QPointer<IndexManager> self(this);
     const QString root = m_corpusRoot;
-    m_pool.start([self, root, cacheFolder = m_cacheFolder] {
+    m_pool.start([self, root, cacheFolder = m_cacheFolder, kind = m_kind] {
         QByteArray identity;
         std::shared_ptr<const SearchIndex> index;
         QString error;
         try {
-            identity = metadataIdentity(corpusRoot(root));
-            const QString path = indexPath(cacheFolder, identity);
+            identity = sourceIdentity(kind, root);
+            const QString path = sourceIndexPath(kind, cacheFolder, identity);
             if (QFile::exists(path)) {
                 try {
-                    index = SearchIndex::open(path, identity);
+                    index = SearchIndex::open(path, identity, false, kind);
                 } catch (const IndexError &) {
                     // Damaged, other format or corpus: rebuilt below.
                 }
@@ -107,11 +136,11 @@ void IndexManager::rebuild()
     QPointer<IndexManager> self(this);
     const QString root = m_corpusRoot;
     setState(State::Checking);
-    m_pool.start([self, root] {
+    m_pool.start([self, root, kind = m_kind] {
         QByteArray identity;
         QString error;
         try {
-            identity = metadataIdentity(corpusRoot(root));
+            identity = sourceIdentity(kind, root);
         } catch (const CorpusError &e) {
             error = e.message();
         }
@@ -140,9 +169,9 @@ void IndexManager::build(const QByteArray &identity)
     m_cancel->store(false);
     setState(State::Building);
     QPointer<IndexManager> self(this);
-    const QString path = indexPath(m_cacheFolder, identity);
+    const QString path = sourceIndexPath(m_kind, m_cacheFolder, identity);
     auto cancel = m_cancel;
-    m_pool.start([self, root = m_corpusRoot, path, identity, cancel] {
+    m_pool.start([self, root = m_corpusRoot, path, identity, cancel, kind = m_kind] {
         IndexBuildOptions options;
         options.cancel = cancel.get();
         options.progress = [self](const QString &stage, qint64 done, qint64 total) {
@@ -156,8 +185,12 @@ void IndexManager::build(const QByteArray &identity)
         QString error;
         bool cancelled = false;
         try {
-            buildIndex(root, path, options);
-            index = SearchIndex::open(path, identity);
+            if (kind == index::IndexKind::Oed2) {
+                buildOed2Index(root, path, options);
+            } else {
+                buildIndex(root, path, options);
+            }
+            index = SearchIndex::open(path, identity, false, kind);
         } catch (const IndexCancelled &) {
             cancelled = true;
         } catch (const IndexError &e) {

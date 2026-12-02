@@ -33,6 +33,83 @@ The earlier `CALD_BUILD_GUI=OFF` build also passed all 22 core checks in
 included ECM's generic AppStream check; packaging validation now belongs to
 the GUI installation suite.
 
+### Both dictionaries: suite and walkthrough (2026-11-29 and 11-30)
+
+The full suite ran with `CALD_TEST_CORPUS` and `CALD_TEST_OED` set three
+times, once for each form of the supplied OED2 disc (OED2 on CD-ROM 1.13):
+the disc image, a folder holding the `OED2.DAT` extracted from it, and that
+`OED2.DAT` itself. The image run also set `CALD_TEST_OED_DATA` to the
+extracted file, for the content-hash comparison. All 59 checks passed each
+time, in 284, 245 and 252 seconds (`QT_QPA_PLATFORM=offscreen`, `-j 1`).
+A verbose run showed one skipped case, `PracticeAudioTest`, which runs only
+through `tests/audio/practice-session.sh`. These runs found that the OED2
+fixture replaced, instead of extending, `tst_lexicon`'s test environment,
+so its CALD3 cases skipped whenever `CALD_TEST_OED` was set; with that fixed,
+its 25 cases ran and passed for each form, and a second full run with the
+image passed all 59 checks in 286 seconds.
+
+`oedwalkthrough` (`tests/qml/oedwalkthrough.cpp`) drives the running window
+with both dictionaries configured, on the supplied CALD3 folder and the disc
+image, and writes a screenshot per step and a JSON summary. It moves the OED2
+source away for the unreachable-source step, so it was given a reflink copy
+of the image with an OED2 index built for it in a private cache folder;
+the original image and the user's cache were not touched. Screenshots show
+dictionary text, so they stay out of the repository:
+
+```sh
+XDG_CACHE_HOME=/scratch/cache cald-tool oed-build-index --oed /scratch/oed2.iso
+XDG_CACHE_HOME=/scratch/cache QT_QPA_PLATFORM=offscreen \
+  build/bin/oedwalkthrough CALD3 /scratch/oed2.iso build/oed-walkthrough
+```
+
+| Step | Result | Checked |
+| --- | --- | --- |
+| CALD3 "run", scrolled to 900 | pass | entry shown |
+| Switch to OED2 | pass, 32 ms | title names the Oxford English Dictionary |
+| OED2 "acceptably" | pass | IPA "ækˈsɛptəblɪ" in the text |
+| Switch back | pass, 68 ms | CALD3 "run" at 900, query "run" |
+| A list with a CALD3 and an OED2 item | pass | each row names its dictionary |
+| Open the OED2 item ("set v.¹" at A.1.a) from CALD3 | pass, 50 ms | OED2 active, focus on the sense |
+| Back | pass, 36 ms | CALD3 "run" |
+| "set v.¹" (753 senses) at its last sense | pass, 35 ms | the sense in view |
+| The whole of "set v.¹" | pass | 3,908 paragraphs, still at the last sense |
+| Full text "Momus" | pass | first result opened with the word highlighted |
+| OED2 item with the source moved away | pass | inline message naming the source, Dictionary Settings button, CALD3 entry and list item kept |
+| About page | pass | OED2 acknowledgment with disc version 1.13 |
+
+The first runs failed four steps and showed three faults, now fixed with
+tests in `tst_dictionaryswitch`:
+
+- Back after a switch went to an earlier page of the same dictionary: the
+  page a switch shows again was not the current page of the one history.
+  Opening "set v.¹" from CALD3 and going Back showed OED2 "set n.¹" instead
+  of CALD3 "run". A switch now records the page it shows.
+- A long entry opened at a sense jumped to its head once complete, when the
+  window width changed while the first part was shown: the relayout kept a
+  paragraph counted from the first part's sense as if it were counted from
+  the entry's start.
+- The "source cannot be reached" message disappeared within 200 ms: closing
+  the lists page changes the entry page's width, and the relayout cleared
+  the message. A relayout now keeps it.
+
+A code review of the change then found six more faults, each now covered by a
+`tst_dictionaryswitch` test that fails without its fix: replacing or removing
+a source cleared and saved an empty history (both dictionaries' rows lost);
+replacing the active OED2 source while a long entry was building crashed
+(confirmed: a segmentation fault without the fix); a saved history whose
+current page's dictionary was not open lost that dictionary's pages at the
+next lookup; a search running at a switch delivered its results to the other
+dictionary; Back to an unreachable dictionary moved the history position and
+dropped a page; and Back across dictionaries forgot the page being left. The
+suite (59 checks) and the walkthrough (12 steps) passed again afterwards.
+Its eighth finding, a word-list prefetch delaying the next lookup, was
+measured (up to 455 ms at the minimum tier for "take") and fixed; the
+benchmark now covers it as `oed_lookup_paused` (`docs/performance.md`).
+
+The walkthrough's own first version also moved a symbolic link to the disc,
+which leaves the source reachable since the dictionary keeps the canonical
+path, and opened the last sense without its scroll target; both are fixed.
+
 ### Python prototype removal (2026-11-21)
 
 By explicit user request, `src/cald_native/`, all 27 pytest files and

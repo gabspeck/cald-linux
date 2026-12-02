@@ -46,12 +46,16 @@ QString searchCollectionName(SearchCollection collection)
         return QStringLiteral("as");
     case Smart:
         return QStringLiteral("st");
+    case OedForms:
+        return QStringLiteral("oed_forms");
+    case OedText:
+        return QStringLiteral("oed_text");
     default:
         return {};
     }
 }
 
-std::unique_ptr<SearchIndex> SearchIndex::open(const QString &path, const QByteArray &expectedIdentity, bool verifyChecksums)
+std::unique_ptr<SearchIndex> SearchIndex::open(const QString &path, const QByteArray &expectedIdentity, bool verifyChecksums, IndexKind kind)
 {
     std::unique_ptr<SearchIndex> index(new SearchIndex);
     index->m_path = path;
@@ -68,11 +72,19 @@ std::unique_ptr<SearchIndex> SearchIndex::open(const QString &path, const QByteA
         throw IndexError(QStringLiteral("Cannot map search index %1: %2").arg(path, index->m_file->errorString()));
     }
     const auto *header = reinterpret_cast<const Header *>(index->m_data);
-    if (std::memcmp(header->magic, Magic, sizeof(Magic)) != 0) {
+    const bool cald = std::memcmp(header->magic, Magic, sizeof(Magic)) == 0;
+    const bool oed = std::memcmp(header->magic, OedMagic, sizeof(OedMagic)) == 0;
+    if (!cald && !oed) {
         throw IndexError(QStringLiteral("%1 is not a search index").arg(path));
     }
-    if (header->version != FormatVersion || header->byteOrder != ByteOrderMark) {
-        throw IndexError(QStringLiteral("Search index %1 has format %2; this version needs %3").arg(path).arg(header->version).arg(FormatVersion));
+    if (oed != (kind == IndexKind::Oed2)) {
+        throw IndexError(oed ? QStringLiteral("%1 is an OED2 search index, not a CALD3 one").arg(path)
+                             : QStringLiteral("%1 is a CALD3 search index, not an OED2 one").arg(path));
+    }
+    index->m_kind = kind;
+    const quint32 expectedVersion = oed ? OedFormatVersion : FormatVersion;
+    if (header->version != expectedVersion || header->byteOrder != ByteOrderMark) {
+        throw IndexError(QStringLiteral("Search index %1 has format %2; this version needs %3").arg(path).arg(header->version).arg(expectedVersion));
     }
     if (header->fileSize != quint64(index->m_size)) {
         throw IndexError(QStringLiteral("Search index %1 is truncated or overlong").arg(path));
@@ -225,8 +237,11 @@ void SearchIndex::forEachPosting(SearchCollection collection, quint32 token, con
     const auto *end = reinterpret_cast<const uchar *>(data.data()) + offsets[token + 1];
     thread_local std::vector<quint32> positions;
     const quint64 occurrences = readVarint(at, end);
+    // OED2 postings store each record as the difference from the previous one.
+    const bool delta = m_kind == IndexKind::Oed2;
+    quint32 record = 0;
     for (quint64 i = 0; i < occurrences; ++i) {
-        const quint32 record = quint32(readVarint(at, end));
+        record = delta ? record + quint32(readVarint(at, end)) : quint32(readVarint(at, end));
         const quint32 structure = quint32(readVarint(at, end));
         const quint64 count = readVarint(at, end);
         positions.resize(size_t(count));
@@ -237,6 +252,26 @@ void SearchIndex::forEachPosting(SearchCollection collection, quint32 token, con
         }
         visit({record, structure, std::span<const quint32>(positions.data(), positions.size())});
     }
+}
+
+std::span<const OedEntryRecord> SearchIndex::oedEntries() const
+{
+    return array<OedEntryRecord>(OedEntries);
+}
+
+std::span<const OedSenseRecord> SearchIndex::oedSenses() const
+{
+    return array<OedSenseRecord>(OedSenses);
+}
+
+std::span<const quint32> SearchIndex::oedHeadwordEntries() const
+{
+    return array<quint32>(OedHeadwordEntries);
+}
+
+std::span<const OedLinkRecord> SearchIndex::oedLinks() const
+{
+    return array<OedLinkRecord>(OedLinks);
 }
 
 qint64 SearchIndex::fileCount(int resourceCollection) const

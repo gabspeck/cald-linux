@@ -10,8 +10,9 @@ import io.gabriels.cald3.services
 Kirigami.Page {
     id: page
 
-    // Emitted to open a result or a headword in the entry page.
-    signal openResult(string entryId, string focus, string context, string highlight, string query)
+    // Emitted to open a result or a headword in the entry page; `terms` are
+    // the words of a full-text query, to highlight.
+    signal openResult(string entryId, string focus, string context, string highlight, string query, list<string> terms)
     // Emitted when the word list rests on a word while typing (for prefetch).
     signal positioned(string label)
 
@@ -21,6 +22,10 @@ Kirigami.Page {
     readonly property alias resultList: resultListView
     readonly property alias results: searchModel
     property bool showingResults: false
+    // OED2: search the whole entry text (the Full text scope) instead of
+    // headwords, forms and lemmas.
+    property bool fullText: false
+    readonly property bool offersFullText: (Dictionary.capabilities & Dictionary.FullText) !== 0
 
     title: L10n.i18nc("@title", "Dictionary")
     padding: 0
@@ -66,11 +71,26 @@ Kirigami.Page {
 
     function openRow(row: int) {
         const r = searchModel.result(row);
-        page.openResult(r.entryId, r.focus, r.context, r.highlight, searchModel.query);
+        page.openResult(r.entryId, r.focus, r.context, r.highlight, searchModel.query, searchModel.terms);
+    }
+
+    // A word-list row: an OED2 row opens its own entry (homographs share a
+    // spelling); a CALD3 row searches its headword.
+    function openWord(row: int) {
+        const entryId = wordModel.entryIdAt(row);
+        if (entryId.length > 0) {
+            positionTimer.stop();
+            searchField.text = wordModel.headwordsAt(row);
+            page.openResult(entryId, "", "", "", searchField.text, []);
+            return;
+        }
+        searchField.text = wordModel.labelAt(row);
+        page.search(true);
     }
 
     SearchModel {
         id: searchModel
+        fullText: page.fullText && page.offersFullText
         // As after a reset: the first row current, the list at its top.
         onRowsReplaced: {
             resultListView.currentIndex = 0;
@@ -126,7 +146,8 @@ Kirigami.Page {
                 Layout.fillWidth: true
                 focus: true
                 Accessible.name: L10n.i18nc("@label", "Look up a word or phrase")
-                placeholderText: L10n.i18nc("@info:placeholder", "Look up a word")
+                placeholderText: Dictionary.activeKind === Dictionary.Oed2 ? L10n.i18nc("@info:placeholder", "Look up a word in OED2")
+                                                                           : L10n.i18nc("@info:placeholder", "Look up a word in CALD3")
                 delaySearch: false
                 autoAccept: false
                 onTextEdited: {
@@ -135,6 +156,22 @@ Kirigami.Page {
                 }
                 onAccepted: page.search(false)
                 Keys.onDownPressed: (page.showingResults ? resultListView : wordListView).forceActiveFocus()
+            }
+            QQC2.ComboBox {
+                id: scope
+                objectName: "searchScope"
+                Layout.fillWidth: true
+                visible: page.offersFullText
+                Accessible.name: L10n.i18nc("@label", "Search in")
+                model: [L10n.i18nc("@item:inlistbox search scope", "Headwords"), L10n.i18nc("@item:inlistbox search scope", "Full text")]
+                currentIndex: page.fullText ? 1 : 0
+                onActivated: (index) => {
+                    page.fullText = index === 1;
+                    if (page.showingResults && searchField.text.trim().length > 0) {
+                        page.openFirstResult = false;
+                        searchModel.search(searchField.text, false);
+                    }
+                }
             }
             QQC2.TabBar {
                 id: tabs
@@ -230,14 +267,10 @@ Kirigami.Page {
                     highlighted: ListView.isCurrentItem
                     onClicked: {
                         wordListView.currentIndex = wordDelegate.index;
-                        searchField.text = wordDelegate.label;
-                        page.search(true);
+                        page.openWord(wordDelegate.index);
                     }
                 }
-                Keys.onReturnPressed: {
-                    searchField.text = wordModel.labelAt(wordListView.currentIndex);
-                    page.search(true);
-                }
+                Keys.onReturnPressed: page.openWord(wordListView.currentIndex)
             }
         }
 

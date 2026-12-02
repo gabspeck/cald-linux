@@ -2,8 +2,14 @@
 #include <QRegularExpression>
 #include <QTest>
 
+#include <QTemporaryDir>
+
+#include "fixtures.h"
 #include "lexicon.h"
 #include "normalize.h"
+#include "oed2fixtures.h"
+#include "oed2index.h"
+#include "oed2sgml.h"
 #include "testindex.h"
 
 using namespace cald::index;
@@ -14,15 +20,103 @@ class LexiconTest : public QObject
 
     std::shared_ptr<const cald::SearchIndex> m_index;
     std::unique_ptr<cald::Lexicon> m_lexicon;
+    QTemporaryDir m_dir;
+    std::shared_ptr<const cald::SearchIndex> m_oed;
+
+    // OED2 headwords: homographs of "set", a ligature, a stress mark.
+    static QByteArray oedEntries()
+    {
+        return "<e><hg><hw>set</hw>, <ps>n.<hm>1</hm></ps></hg> <s4>A group.</s4></e>"
+               "<e><hg><hw>set</hw>, <ps>n.<hm>2</hm></ps></hg> <s4>A burrow.</s4></e>"
+               "<e><hg><hw>set</hw>, <ps>v.<hm>1</hm></ps></hg> <s4>To put.</s4></e>"
+               "<e><hg><hw>setter</hw>, <ps>n.</ps></hg> <s4>A dog.</s4></e>"
+               "<e><hg><hw>encyclop&ae.dia</hw>, <hw>encyclopedia</hw></hg> <s4>A book.</s4></e>"
+               "<e><hg><hw>ampli&sm.tude</hw>, <ps>n.</ps></hg> <s4>Size.</s4></e>"
+               "<ve><hg><hw>&Ae.on</hw></hg>, var. of <xr><x>eon</x></xr>.</ve>";
+    }
 
 private Q_SLOTS:
     void initTestCase()
     {
         m_index = openTestIndex();
-        if (!m_index) {
+        if (m_index) {
+            m_lexicon = std::make_unique<cald::Lexicon>(*m_index);
+        }
+        const QString disc = m_dir.filePath(QStringLiteral("OED2.DAT"));
+        fixtures::write(disc, oed2fixtures::dataFile(oed2fixtures::sgmlText(oedEntries())));
+        cald::buildOed2Index(disc, m_dir.filePath(QStringLiteral("oed2.cidx")));
+        m_oed = cald::SearchIndex::open(m_dir.filePath(QStringLiteral("oed2.cidx")), {}, false, IndexKind::Oed2);
+    }
+
+    void init()
+    {
+        if (!m_index && !QByteArray(QTest::currentTestFunction()).startsWith("oed")) {
             QSKIP("Set CALD_TEST_CORPUS (or CALD_TEST_INDEX) to run full-corpus lexicon tests");
         }
-        m_lexicon = std::make_unique<cald::Lexicon>(*m_index);
+    }
+
+    // OED2 keys fold case, accents, stress marks and ligatures.
+    void oedKeys()
+    {
+        QCOMPARE(cald::oed2BrowseKey(u"Æon"), QStringLiteral("aeon"));
+        QCOMPARE(cald::oed2BrowseKey(u"encyclopædia"), QStringLiteral("encyclopaedia"));
+        QCOMPARE(cald::oed2BrowseKey(u"ampliˈtude"), QStringLiteral("amplitude"));
+        QCOMPARE(cald::oed2BrowseKey(u"Café-au-lait"), QStringLiteral("cafeaulait"));
+        QCOMPARE(cald::foldOed2(u"Œdipus"), QStringLiteral("oedipus"));
+    }
+
+    void oedPositioning()
+    {
+        const cald::Lexicon lexicon(*m_oed);
+        QCOMPARE(lexicon.count(), 8);
+        QCOMPARE(lexicon.label(lexicon.position(QStringLiteral("encyclopaedia"))), QStringLiteral("encyclopædia, encyclopedia"));
+        for (const QString &typed : {QStringLiteral("aeon"), QStringLiteral("æon"), QStringLiteral("AEON")}) {
+            QCOMPARE(lexicon.label(lexicon.position(typed)), QStringLiteral("Æon"));
+        }
+        QCOMPARE(lexicon.label(lexicon.position(QStringLiteral("amplitude"))), QStringLiteral("ampliˈtude n."));
+        // Homographs are separate rows in the dictionary's order, each with its
+        // homograph number and part of speech, opening its own entry.
+        const qint64 first = lexicon.orderOf(lexicon.position(QStringLiteral("set")));
+        QStringList labels;
+        std::vector<quint32> entries;
+        for (qint64 order = first; order < first + 4; ++order) {
+            labels.append(lexicon.label(lexicon.rowAt(order)));
+            entries.push_back(lexicon.entryOf(lexicon.rowAt(order)));
+        }
+        QCOMPARE(labels, (QStringList{QStringLiteral("set n.¹"), QStringLiteral("set n.²"), QStringLiteral("set v.¹"), QStringLiteral("setter n.")}));
+        QCOMPARE(entries, (std::vector<quint32>{0, 1, 2, 3}));
+    }
+
+    void oedSuggestions()
+    {
+        const cald::Lexicon lexicon(*m_oed);
+        QCOMPARE(lexicon.suggestions(QStringLiteral("encyclopeadia")).value(0), QStringLiteral("encyclopædia, encyclopedia"));
+        QCOMPARE(lexicon.suggestions(QStringLiteral("seter")).value(0), QStringLiteral("setter n."));
+        QVERIFY(lexicon.suggestions(QStringLiteral("set")).isEmpty() || !lexicon.suggestions(QStringLiteral("set")).contains(u"set n.¹"));
+    }
+
+    // The supplied disc, when its index is available.
+    void oedSuppliedDisc()
+    {
+        const QString path = qEnvironmentVariable("CALD_TEST_OED_INDEX");
+        if (path.isEmpty() || !QFile::exists(path)) {
+            QSKIP("Set CALD_TEST_OED to run full-disc tests");
+        }
+        const auto index = cald::SearchIndex::open(path, {}, false, IndexKind::Oed2);
+        const cald::Lexicon lexicon(*index);
+        QCOMPARE(lexicon.label(lexicon.position(QStringLiteral("encyclopaedia"))), QStringLiteral("encyclopædia, encyclopedia"));
+        const qint64 first = lexicon.orderOf(lexicon.position(QStringLiteral("set")));
+        QStringList labels;
+        for (qint64 order = first; order < first + 6; ++order) {
+            labels.append(lexicon.label(lexicon.rowAt(order)));
+        }
+        QCOMPARE(labels, (QStringList{QStringLiteral("set n.¹"), QStringLiteral("set n.²"), QStringLiteral("set v.¹"), QStringLiteral("set v.²"),
+                                      QStringLiteral("set ppl. a."), QStringLiteral("set conj.")}));
+        QElapsedTimer timer;
+        timer.start();
+        const QStringList suggestions = lexicon.suggestions(QStringLiteral("encyclopeadia"));
+        qInfo("first OED2 suggestions in %lld ms (key table built)", qlonglong(timer.elapsed()));
+        QVERIFY(suggestions.contains(QStringLiteral("encyclopædia, encyclopedia")));
     }
 
     void browseKeys()

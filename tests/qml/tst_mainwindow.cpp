@@ -58,9 +58,15 @@ class MainWindowTest : public QObject
     }
     void type(const QString &text)
     {
-        searchField()->forceActiveFocus();
+        // After a resize or a page change the field takes focus once the
+        // page row settles; keys sent earlier go elsewhere (Backspace is Back).
+        QTest::qWaitFor([this] {
+            searchField()->forceActiveFocus();
+            return searchField()->hasActiveFocus();
+        }, 5000);
         QMetaObject::invokeMethod(searchField(), "selectAll");
         QTest::keyClick(m_window, Qt::Key_Backspace);
+        QTest::qWaitFor([this] { return searchField()->property("text").toString().isEmpty(); }, 2000);
         for (QChar c : text) {
             const auto key = c.isLetter() ? Qt::Key(Qt::Key_A + (c.toUpper().unicode() - 'A')) : c == u' ' ? Qt::Key_Space : Qt::Key_unknown;
             QTest::sendKeyEvent(QTest::Press, m_window, c.unicode() < 128 ? key : Qt::Key_unknown, QString(c), Qt::NoModifier);
@@ -345,6 +351,7 @@ private Q_SLOTS:
         const auto standard = [](QKeySequence::StandardKey key) { return QKeySequence::keyBindings(key).value(0); };
         const QList<std::pair<const char *, QKeySequence>> expected{
             {"find", standard(QKeySequence::Find)},
+            {"switchDictionary", QKeySequence(QStringLiteral("Ctrl+Shift+D"))},
             {"lookupSelection", QKeySequence(QStringLiteral("Ctrl+L"))},
             {"lookupClipboard", QKeySequence(QStringLiteral("Ctrl+Shift+V"))},
             {"back", standard(QKeySequence::Back)},

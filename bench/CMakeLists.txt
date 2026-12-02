@@ -1,6 +1,8 @@
 qt_add_executable(cald-bench
     main.cpp
     memory.cpp
+    oed.cpp
+    oedsource.cpp
     command.cpp
     interactions.cpp
     framemeter.cpp

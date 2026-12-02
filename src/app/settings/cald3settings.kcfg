@@ -57,5 +57,17 @@
       <label>The original CALD3 folder</label>
       <default></default>
     </entry>
+    <entry name="OedSource" type="Path">
+      <label>The OED2 disc image, mounted disc or OED2.DAT</label>
+      <default></default>
+    </entry>
+    <entry name="ActiveDictionary" type="Enum">
+      <label>The dictionary shown at launch</label>
+      <choices>
+        <choice name="Cald3"/>
+        <choice name="Oed2"/>
+      </choices>
+      <default>Cald3</default>
+    </entry>
   </group>
 </kcfg>

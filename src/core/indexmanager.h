@@ -7,6 +7,8 @@
 #include <atomic>
 #include <memory>
 
+#include "indexformat.h"
+
 namespace cald {
 
 class SearchIndex;
@@ -16,7 +18,10 @@ class SearchIndex;
 QString cacheFolder();
 // The index file in `folder` for a corpus metadata identity.
 QString indexPath(const QString &folder, const QByteArray &identity);
-// Deletes index files (and their lock files) in `folder` other than `keep`.
+// The OED2 index file in `folder` for an OED2 source identity.
+QString oed2IndexPath(const QString &folder, const QByteArray &identity);
+// Deletes index files (and their lock files) in `folder` other than `keep`
+// of the same dictionary: CALD3 "index-*.cidx" or OED2 "oed2-*.cidx".
 void removeObsoleteIndexes(const QString &folder, const QString &keep);
 
 /*
@@ -27,7 +32,8 @@ void removeObsoleteIndexes(const QString &folder, const QString &keep);
  * background with progress and cancellation. After a successful build,
  * index files of other corpora are deleted. Only files named
  * `index-*.cidx` (and their lock and partial files) in the cache folder are
- * ever touched.
+ * ever touched. For an OED2 source (kind Oed2) the same holds with the OED2
+ * identity, builder and `oed2-*.cidx` files.
  */
 class IndexManager : public QObject
 {
@@ -39,6 +45,9 @@ public:
     Q_ENUM(State)
 
     IndexManager(QString corpusRoot, QString cacheFolder, QObject *parent = nullptr);
+    // `source` is a CALD3 folder (Cald3) or an OED2 disc image, folder or
+    // data file (Oed2).
+    IndexManager(index::IndexKind kind, QString source, QString cacheFolder, QObject *parent = nullptr);
     ~IndexManager() override;
 
     State state() const
@@ -71,6 +80,7 @@ private:
     void setState(State state);
     void build(const QByteArray &identity);
 
+    index::IndexKind m_kind = index::IndexKind::Cald3;
     QString m_corpusRoot;
     QString m_cacheFolder;
     State m_state = State::Idle;

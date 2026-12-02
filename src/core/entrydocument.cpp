@@ -748,6 +748,9 @@ std::unique_ptr<QTextLayout> layoutOne(const EntryDocument &document, const Entr
     layout->setFormats(formats);
     QTextOption option;
     option.setWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
+    if (!paragraph.tabs.isEmpty()) {
+        option.setTabArray(paragraph.tabs);
+    }
     layout->setTextOption(option);
     layout->setCacheEnabled(true);
     const qreal available = document.width - 2 * document.margin - paragraph.indent;
@@ -840,18 +843,42 @@ void warmTextLayout(const EntryStyle &style)
     EntryDocument document;
     document.font = style.font;
     document.width = style.width;
-    QTextCharFormat format;
-    format.setFont(style.font);
+    QTextCharFormat base;
+    base.setFont(style.font);
     EntryParagraph paragraph;
-    paragraph.text = QStringLiteral("The quick brown fox jumps over the lazy dog /ˈdɪkʃənəri/ ABC 123 [T] verb noun adjective UK US");
+    auto add = [&](const QString &text, const QTextCharFormat &format) {
+        paragraph.formats.append({int(paragraph.text.size()), int(text.size()), format});
+        paragraph.text += text;
+    };
+    // The text styles both dictionaries use, including the OED2's small
+    // capitals, sans serif, superscripts and subscripts, with the scripts
+    // and signs whose fallback fonts would otherwise be found on the first
+    // entry: IPA, Greek, Hebrew, Cyrillic, and the OED's status and
+    // reference signs.
+    const QString sample = QStringLiteral("The quick brown fox jumps over the lazy dog /ˈdɪkʃənəri/ ABC 123 [T] verb noun UK US ");
     for (bool bold : {false, true}) {
         for (bool italic : {false, true}) {
+            QTextCharFormat format = base;
             format.setFontWeight(bold ? QFont::Bold : QFont::Normal);
             format.setFontItalic(italic);
             relativeFontSize(format, style.font, bold && italic ? 0.85 : 1.0);
-            paragraph.formats.append({int(paragraph.formats.size()) * 20, 20, format});
+            add(sample, format);
         }
     }
+    QTextCharFormat smallCaps = base;
+    smallCaps.setFontCapitalization(QFont::SmallCaps);
+    add(QStringLiteral("Chaucer Shakespeare Milton "), smallCaps);
+    QTextCharFormat sans = base;
+    sans.setFontFamilies({QStringLiteral("sans-serif")});
+    sans.setFontStyleHint(QFont::SansSerif);
+    add(QStringLiteral("Sans serif 1, 2 "), sans);
+    QTextCharFormat superscript = base;
+    superscript.setVerticalAlignment(QTextCharFormat::AlignSuperScript);
+    add(QStringLiteral("12 "), superscript);
+    QTextCharFormat subscript = base;
+    subscript.setVerticalAlignment(QTextCharFormat::AlignSubScript);
+    add(QStringLiteral("2 "), subscript);
+    add(QStringLiteral("æ ɛ ʃ ʒ ŋ θ ð ɔ ʌ ː ˌ ǣ ȝ þ ƿ λόγος עִבְרִית слово † ‖ ¶ § ½ ⅓ ° ′ ″ ― … "), base);
     qreal height = 0;
     layoutOne(document, paragraph, height);
 }

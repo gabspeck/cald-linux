@@ -72,19 +72,22 @@ bool releaseIdleMemory(int minimumIntervalMs)
         }
     } while (!lastRelease.compare_exchange_weak(last, now, std::memory_order_relaxed));
 
-    {
-        QMutexLocker lock(&registryMutex());
-        static const std::uintptr_t page = std::uintptr_t(sysconf(_SC_PAGESIZE));
-        for (const Range &range : registry()) {
-            // Read-only shared file mappings: dropping their page-table
-            // entries cannot lose data; the pages stay in the page cache.
-            const auto start = std::uintptr_t(range.data) & ~(page - 1);
-            const auto end = std::uintptr_t(range.data) + range.size;
-            madvise(reinterpret_cast<void *>(start), end - start, MADV_DONTNEED);
-        }
-    }
+    releaseMappings();
     malloc_trim(0);
     return true;
+}
+
+void releaseMappings()
+{
+    QMutexLocker lock(&registryMutex());
+    static const std::uintptr_t page = std::uintptr_t(sysconf(_SC_PAGESIZE));
+    for (const Range &range : registry()) {
+        // Read-only shared file mappings: dropping their page-table entries
+        // cannot lose data; the pages stay in the page cache.
+        const auto start = std::uintptr_t(range.data) & ~(page - 1);
+        const auto end = std::uintptr_t(range.data) + range.size;
+        madvise(reinterpret_cast<void *>(start), end - start, MADV_DONTNEED);
+    }
 }
 
 void releaseIdleMemoryLater(int delayMs)

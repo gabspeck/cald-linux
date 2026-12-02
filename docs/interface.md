@@ -15,6 +15,37 @@ Initial index preparation shows progress, Cancel and Resume in the window.
 Every command appears in the hamburger menu. Ctrl+M toggles the optional menu
 bar and saves that choice. Features still being ported have disabled commands.
 
+## Two dictionaries
+
+With a CALD3 folder and an OED2 source configured, one of them is active. The
+window title ("Cambridge Advanced Learner’s Dictionary" or "Oxford English
+Dictionary") and the search field's placeholder ("Look up a word in OED2")
+name it. **Dictionary → Switch to OED2 / Switch to CALD3** (Ctrl+Shift+D)
+changes it; the command is disabled until both are configured. Each dictionary
+keeps its last query, entry and reading position, shown again on return, also
+after a restart; the active one is the one shown at the next launch. Pages only
+CALD3 has close on a switch, and the search page shows.
+
+While OED2 is active, the commands, pages and settings only CALD3 has are
+hidden and their shortcuts do nothing: SMART Thesaurus, Advanced Search,
+Picture Dictionary, Study Pages, Exercises, SUPERwrite, pronunciation audio and
+practice, and the entry buttons for CALD3 supplements. Lists, notes, history,
+help, settings, QUICKfind and the switch command stay. A word-list row opens
+its own entry (OED2 lists each homograph with its part of speech). A
+**Headwords / Full text** choice under the search field, shown only for OED2,
+selects the scope: Full text searches definitions, etymologies and quotations,
+lists senses, and highlights the query's words in the opened entry. The choice
+is kept across restarts. Clipboard and selection lookup, double-click lookup
+and QUICKfind search the active dictionary.
+
+Opening a list item, note or history page of the other dictionary switches to
+it. When that dictionary is not configured or cannot be reached, a message
+says so in place, names it and points to Settings → Dictionaries; nothing
+switches and the item is kept. When the dictionary that was active cannot be
+reached at launch (an unmounted disc), the other opens and a passive message
+says which source is missing. `cald --oed PATH` (or `CALD_OED`) opens with
+that OED2 source active.
+
 | Keys | Action |
 | --- | --- |
 | Ctrl+F | Focus and select the search text |
@@ -25,6 +56,7 @@ bar and saves that choice. Features still being ported have disabled commands.
 | Tab / Shift+Tab in the entry | Move between links; leave at the ends |
 | Enter on an entry link | Follow the link |
 | Alt+Left / Alt+Right | Restore the previous / next history page |
+| Ctrl+Shift+D | Switch between CALD3 and OED2 |
 | Ctrl+L | Look up selected entry text |
 | Ctrl+Shift+V | Look up clipboard text |
 | Ctrl+C in the entry | Copy the selection |
@@ -50,9 +82,9 @@ using a generated KConfigXT class. Lookup stays available while settings are ope
 | Appearance and Text | Follow System, Light or Dark; Small, Medium or Large text; menu bar visibility |
 | Audio | Autoplay Off, UK or US; playback remains part of task 7.1 |
 | Entry Content | Phonetics, UK/US speakers, practice buttons, grammar, irregular endings, SMART and other supplements |
-| Dictionary Folder | Current folder and chooser; remembered after a successful open |
+| Dictionaries | CALD3 folder and OED2 source (disc image or OED2.DAT, or a mounted disc's folder): current path with "cannot be reached" when unmounted or moved, choosers, Remove (when both are configured); a choice that cannot be used is explained in place and the previous configuration kept; each is remembered after a successful open |
 | Search Index | Rebuild, progress and Cancel; the current index remains usable during a rebuild |
-| About CALD3 | KAboutData version, platform information and original content acknowledgments |
+| About CALD3 | KAboutData version, platform information and original content acknowledgments; with OED2 configured, its acknowledgment and the disc's version |
 
 Text size affects entries, supplements, alphabetical words and result rows.
 Visibility changes rebuild the displayed entry on the lookup thread and keep
@@ -68,7 +100,11 @@ live Kirigami theme palette. The Nix shell supplies the Breeze schemes and icons
 ## Verification
 
 `tests/qml/tst_mainwindow.cpp` covers lookup, adaptive columns, history, menus,
-shortcuts and focus cycling. `tests/qml/tst_preferences.cpp` covers each settings
+shortcuts and focus cycling. `tests/qml/tst_dictionaryswitch.cpp` covers the
+switch command and what each dictionary shows on return, CALD3 pages closing,
+the hidden CALD3 commands, the Full text scope and its highlights, lookups with
+OED2 active and the OED2 acknowledgment; `tests/qml/tst_launch.cpp` the
+dictionaries opened at launch. `tests/qml/tst_preferences.cpp` covers each settings
 page, form bindings, non-modal behavior, persistence in a fresh process, and
 settings across search, direct entry opening, history and supplements.
 Tests use private configuration and data folders.

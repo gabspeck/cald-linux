@@ -8,6 +8,13 @@ schema: spec-driven
 #   context: |
 #     Designs and tasks must cover Windows, macOS, and Linux
 #     Write all artifacts in Spanish
+context: |
+  Do not specify, design, plan or implement migration code (anything that
+  converts data, files, databases, settings or caches written by an earlier
+  version to a newer format, including backups taken for such a conversion)
+  unless the user explicitly requires it for that change. A new format
+  version replaces the old one; data in another format is refused and left
+  untouched.
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.

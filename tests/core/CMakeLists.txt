@@ -2,9 +2,9 @@ ecm_add_test(tst_skeleton.cpp
     TEST_NAME tst_skeleton
     LINK_LIBRARIES caldcore Qt6::Test
 )
-ecm_add_test(tst_benchsystem.cpp ../../bench/system.cpp ../../bench/report.cpp
+ecm_add_test(tst_benchsystem.cpp ../../bench/system.cpp ../../bench/report.cpp ../../bench/oedsource.cpp
     TEST_NAME tst_benchsystem
-    LINK_LIBRARIES Qt6::Test
+    LINK_LIBRARIES caldcore Qt6::Test ZLIB::ZLIB
 )
 if(CALD_BUILD_GUI)
     ecm_add_test(tst_benchlaunch.cpp
@@ -33,6 +33,14 @@ ecm_add_test(tst_oed2data.cpp
     LINK_LIBRARIES caldcore Qt6::Test ZLIB::ZLIB
 )
 target_compile_definitions(tst_oed2data PRIVATE CALD_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
+ecm_add_test(tst_oed2index.cpp
+    TEST_NAME tst_oed2index
+    LINK_LIBRARIES caldcore Qt6::Test ZLIB::ZLIB
+)
+ecm_add_test(tst_oed2entry.cpp
+    TEST_NAME tst_oed2entry
+    LINK_LIBRARIES caldcore Qt6::Test Qt6::Gui ZLIB::ZLIB
+)
 ecm_add_test(tst_oed2tool.cpp
     TEST_NAME tst_oed2tool
     LINK_LIBRARIES Qt6::Test ZLIB::ZLIB
@@ -76,7 +84,7 @@ ecm_add_test(tst_searchindex.cpp
 )
 ecm_add_test(tst_query.cpp
     TEST_NAME tst_query
-    LINK_LIBRARIES caldcore Qt6::Test
+    LINK_LIBRARIES caldcore Qt6::Test ZLIB::ZLIB
 )
 target_compile_definitions(tst_query PRIVATE CALD_TEST_DATA_DIR="${CMAKE_SOURCE_DIR}/tests/data")
 ecm_add_test(tst_lookupthread.cpp
@@ -91,7 +99,7 @@ ecm_add_test(tst_entrydocument.cpp
 )
 ecm_add_test(tst_lexicon.cpp
     TEST_NAME tst_lexicon
-    LINK_LIBRARIES caldcore Qt6::Test
+    LINK_LIBRARIES caldcore Qt6::Test ZLIB::ZLIB
 )
 ecm_add_test(tst_personaldata.cpp
     TEST_NAME tst_personaldata
@@ -139,6 +147,16 @@ endif()
 # Full-disc OED2 tests read the original disc image, folder or OED2.DAT; they
 # skip without one.
 set(CALD_TEST_OED "" CACHE FILEPATH "Original OED2 disc image, folder or OED2.DAT for full-disc tests")
+set(CALD_TEST_OED_INDEX "${CMAKE_BINARY_DIR}/oed2-test-index.cidx" CACHE FILEPATH "OED2 index the full-disc tests build and share")
+set(CALD_TEST_OED_DATA "" CACHE FILEPATH "Optional: the supplied disc's OED2.DAT copied out of the image")
 if(CALD_TEST_OED)
-    set_tests_properties(tst_oed2data PROPERTIES ENVIRONMENT "CALD_TEST_OED=${CALD_TEST_OED}")
+    # Appended: some of these tests also read the CALD3 corpus and index.
+    set_property(TEST tst_oed2data APPEND PROPERTY ENVIRONMENT "CALD_TEST_OED=${CALD_TEST_OED}")
+    # One OED2 index for the full-disc tests, built before them.
+    add_test(NAME build_oed_test_index COMMAND cald-tool oed-build-index --output ${CALD_TEST_OED_INDEX} --oed ${CALD_TEST_OED})
+    set_tests_properties(build_oed_test_index PROPERTIES FIXTURES_SETUP oed_index)
+    set(oed_index_tests tst_oed2index tst_lexicon tst_oed2tool tst_oed2entry)
+    set_property(TEST ${oed_index_tests} APPEND PROPERTY FIXTURES_REQUIRED oed_index)
+    set_property(TEST ${oed_index_tests} APPEND PROPERTY ENVIRONMENT
+        "CALD_TEST_OED=${CALD_TEST_OED}" "CALD_TEST_OED_INDEX=${CALD_TEST_OED_INDEX}" "CALD_TEST_OED_DATA=${CALD_TEST_OED_DATA}")
 endif()

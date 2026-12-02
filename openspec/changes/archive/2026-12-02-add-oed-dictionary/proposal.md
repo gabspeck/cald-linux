@@ -13,6 +13,7 @@ Once `add-oed2-reader` can decode the OED2 disc, users should be able to switch 
 - Render OED2 entries natively from SGML: headword group, pronunciation, part of speech, etymology, numbered senses at every level, quotations (date, author, work, location, text) and cross-references that link to entries.
 - While OED2 is active, hide the commands and pages that only CALD3 has: SMART thesaurus, advanced filters, pictures, study pages, exercises, audio and pronunciation practice.
 - Lists, notes and history record the source dictionary of each item. Opening an item saved from the inactive dictionary switches to that dictionary and opens the item at its sense. If that dictionary is no longer configured or reachable (a moved folder, an unmounted disc), the application reports it in place and does not switch.
+- Personal data moves to a new format. Data in the earlier format is not converted; the application refuses it and leaves the file untouched.
 
 ## Capabilities
 

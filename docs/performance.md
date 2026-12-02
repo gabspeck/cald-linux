@@ -112,7 +112,9 @@ measurement point.
   corpus pages resident as private memory. The read-only index and corpus
   maps are now registered (`residentmemory.h`). The lookup thread releases
   their pages with `MADV_DONTNEED` between requests, at most once a second,
-  and returns free heap pages with `malloc_trim`. Pages stay in the kernel's
+  and returns free heap pages with `malloc_trim`. (Since 2026-11-29 the pages
+  are released after every request and only the heap trim is limited to once
+  a second; see "OED2 memory".) Pages stay in the kernel's
   page cache, so the next touch is a minor fault. A release takes under 2 ms
   unconstrained. `tst_residentmemory` checks that released pages leave the
   process and the contents read back unchanged.
@@ -152,6 +154,14 @@ The memory gate stays enforced and fails. Choosing a metric that does not
 depend on other processes (for example private dirty plus anonymous memory,
 or proportional set size) is a specification decision for the project owner.
 The user closed task 9.5 on 2026-11-25 with this gate still failing.
+
+Since 2026-11-29 the mapped pages are released after every lookup request
+(see "OED2 memory"). Lookup peaks in the offscreen tier runs of that day
+were 125 to 155 MB. The gate passed in four of seven complete runs; the
+other three failed after closing Study, each time with heap and anonymous
+memory as in the passing runs and 18 MB more library pages (see "OED2 and
+both dictionaries"). The metric still depends on other processes, and it has not
+been measured on Wayland since.
 
 For a raw diagnostic without running latency measurements:
 
@@ -267,9 +277,10 @@ checks that hundreds of results allocate only viewport-sized row controls.
 Complete runs of both tiers, freshly calibrated (see above), on the native
 Wayland/OpenGL platform: Hyprland, the host's 120 Hz display with the fixed
 60 Hz target, and `QT_SCALE_FACTOR=0.5` against the host's 2× scale (device
-pixel ratio 1). Reports: [`benchmark-reference.json`](benchmark-reference.json)
-and [`benchmark-minimum.json`](benchmark-minimum.json). Both are labelled
-comparable, and both fail. They predate the accessibility fixes of the
+pixel ratio 1). The reports were `benchmark-reference.json` and
+`benchmark-minimum.json` until 2026-11-29, when the OED2 runs replaced them
+(see below; these are in the Git history). Both were labelled comparable,
+and both failed. They predate the accessibility fixes of the
 same day (menu-button and document names). 95th percentile (median), except
 where noted:
 
@@ -306,6 +317,138 @@ not yet found.
 
 The native x86-64 functional suite passed on 2026-11-25: all 50 CTest checks
 with the offscreen platform in 158.1 seconds.
+
+## OED2 and both dictionaries (2026-11-29)
+
+Complete runs of both tiers with `--oed` and the supplied disc (OED2 on CD-ROM
+1.13) beside the CALD3 corpus, on the offscreen platform: reports
+[`benchmark-reference.json`](benchmark-reference.json) and
+[`benchmark-minimum.json`](benchmark-minimum.json), both labelled comparable.
+They replace the Wayland reports of 2026-11-25, whose results stay in the
+table above. The OED2 index was current (`cald-tool oed-build-index`). 95th
+percentile (median), except where noted.
+
+OED2:
+
+| Budget | Reference | Result | Minimum | Result |
+| --- | --- | --- | --- | --- |
+| Launch with `--oed` to usable search field | 767 ms (756 ms) | pass | 1,654 ms (1,617 ms) | pass |
+| Immediate first lookup | 53.9 ms (49.8 ms) | pass | 194 ms (160 ms) | pass (230 ms, relaxed) |
+| Query evaluation | 0.29 ms (0.01 ms) | pass | 0.30 ms (0.01 ms) | pass |
+| Wildcard query evaluation | 33.2 ms (1.1 ms) | pass | 69.2 ms (4.5 ms) | pass |
+| Wildcard: complete list | 30.0 ms (0.65 ms) | pass | 66.0 ms (3.8 ms) | pass |
+| Full-text query evaluation | 56.6 ms (0.12 ms) | pass | 135 ms (0.11 ms) | pass |
+| Scrolling "set v.¹", 99th percentile | 7.0 ms | pass | 9.8 ms | pass |
+| Keystroke to word list positioned | 0.02 ms (0.00 ms) | pass | 0.03 ms (0.00 ms) | pass |
+| Query to entry at its sense | 30.6 ms (6.3 ms) | pass | 69.8 ms (6.4 ms) | pass |
+| Query 130–300 ms after typing, prefetch running | 36.2 ms (8.7 ms) | pass | 43.1 ms (14.4 ms) | pass |
+| Link, Back and Forward | 23.9 ms (6.6 ms) | pass | 50.2 ms (6.6 ms) | pass |
+| Back to the other dictionary | 59.1 ms (40.4 ms) | pass | 145 ms (91.7 ms) | pass |
+| Largest five entries, last sense and head | 14.6 ms (8.1 ms) | pass | 56.1 ms (28.6 ms) | pass |
+
+CALD3:
+
+| Budget | Reference | Result | Minimum | Result |
+| --- | --- | --- | --- | --- |
+| Launch to usable search field | 775 ms (766 ms) | pass | 1,693 ms (1,592 ms) | pass |
+| Immediate first lookup | 59.9 ms (47.7 ms) | pass | 205 ms (165 ms) | **fail** (200 ms) |
+| Launcher command to entry | 57.4 ms (42.1 ms) | pass | 205 ms (119 ms) | pass |
+| Query evaluation | 0.49 ms (0.00 ms) | pass | 3.8 ms (0.01 ms) | pass |
+| Wildcard query evaluation | 4.9 ms (0.08 ms) | pass | 10.5 ms (0.09 ms) | pass |
+| Wildcard: first results | 40.2 ms (15.0 ms) | pass | 107 ms (40.6 ms) | pass |
+| Wildcard: complete list | 40.2 ms (15.0 ms) | pass | 107 ms (40.6 ms) | pass |
+| Longest-entry scrolling, 99th percentile | 13.6 ms | pass | 27.3 ms | **fail** (16.7 ms) |
+| Longest interface event (maximum) | 15.0 ms | pass | 44.9 ms | pass |
+| Keystroke to word list positioned | 8.9 ms (6.2 ms) | pass | 20.2 ms (6.7 ms) | pass |
+| Query to entry at its sense | 40.1 ms (6.3 ms) | pass | 91.3 ms (6.4 ms) | pass |
+| Link, Back and Forward | 28.8 ms (6.5 ms) | pass | 56.3 ms (6.8 ms) | pass |
+| Pronunciation to first decoded audio | 17.4 ms (5.2 ms) | pass | 29.9 ms (7.8 ms) | pass |
+| Largest five entries | 32.7 ms (23.8 ms) | pass | 71.2 ms (50.4 ms) | pass |
+
+Both reports are from runs of 2026-11-30, after the fixes below. Every OED2
+budget is met on both tiers, the OED2 first lookup at the minimum tier
+against its relaxed value. Four CALD3 results fail, none of them new:
+
+- The OED2 immediate first lookup is relaxed to 230 ms at the minimum tier
+  (responsiveness spec, "Relaxed OED2 budgets"). Six minimum-tier runs
+  measured 225, 209, 205, 200, 190 and 203 ms against 200 ms; each value
+  comes from ten launches, so one slow launch decides it. The CALD3 first
+  lookup measured 185 to 219 ms in the same runs (185 ms in the report), and
+  189 and 205 ms with the code before OED2 was added. The lookup phases of an
+  OED2 launch at the minimum tier: about 30 ms of typing, the results 30 to
+  50 ms after Enter (the query itself takes under 1 ms), the entry 25 to
+  60 ms later, and its first frame 20 to 60 ms after that. Warming the text
+  styles and scripts of OED2 entries at startup (small capitals,
+  superscripts, sans serif, IPA, Greek, Hebrew, Cyrillic and the OED's
+  signs) took 10 to 20 ms off the entry phase. The rest is the first-lookup
+  cost of the interface shared by both dictionaries, whose cause is still
+  open (see "Release benchmark" above).
+- The CALD3 memory gate failed after closing Study on both tiers: 226,524
+  and 228,680 KiB (232 and 234 MB) against 220 MB. Heap and anonymous memory
+  were 117,916 and 120,264 KiB, about as in passing runs of the day (121,004
+  KiB); library pages were 108,628 and 108,432 KiB, against 90,104 KiB in a
+  passing run. The lookup peaks were 154.5 and 138.7 MB. This is the
+  dependence on other processes described under "Memory measurement and
+  current failure".
+- CALD3 immediate first lookup at the minimum tier: 205 ms against 200 ms
+  (see the OED2 first lookup above; the code before OED2 measured 189 and
+  205 ms).
+- CALD3 longest-entry scrolling on the offscreen platform at the minimum
+  tier. Its 99th percentile varied from 18 to 131 ms between runs, and the
+  committed code before this change varied from 16 to 110 ms in six runs on
+  the same day. On Wayland it measured 8.5 ms (2026-11-25). OED2 scrolling
+  of "set v.¹" stays within 11 ms.
+
+### Lookup while the word list prefetches
+
+The word list builds what Enter would open 120 ms after typing stops. A code
+review found that this prefetch built a whole entry and laid out every
+paragraph on the lookup thread, so a query submitted meanwhile waited behind
+it. `oed_lookup_paused` submits "set", "run", "take", "go" and "stand" 130,
+200 and 300 ms after typing them. Before the fix, "take" (whose first result,
+"take v.", renders 307 KB) took 200, 96 and 15 ms at the reference tier and
+455, 335 and 240 ms at the minimum tier: 95th percentiles of 200 and 455 ms
+against 100 and 200 ms. The prefetch is now background work on the lookup
+thread: it reads as cancelled whenever another request waits behind it, the
+OED2 renderer checks that every 512 tokens, and the layout runs a few
+screens at a time. The same workload now measures 36 ms (reference) and
+43 ms (minimum) at the 95th percentile, "take" at most 24 and 56 ms.
+
+### OED2 memory
+
+The `oed_memory` gate replays 400 OED2 lookups (the five largest entries
+first) and 50 cross-references each followed by Back, 500 in all, with CALD3
+open beside OED2. It samples private memory every 10 ms, under the same
+200,000,000-byte limit as CALD3.
+
+The first measurement peaked at 305 MB. Mapped index pages accounted for most
+of it: a lookup of "set" (618 results) read one anchor row, one record and its
+strings per result, scattered across the 572 MB index. Each fault maps a
+whole page-cache folio (about 95 KiB on this host; `MADV_RANDOM` does not
+change it), so that one lookup mapped 17 MB of the anchor table and 18 MB of
+records and strings, and the release ran at most once a second. Changes:
+
+- The lookup thread releases the registered mappings after every request,
+  once its result is queued (about 1 ms with 50 MB mapped, next to nothing
+  otherwise), and trims the heap at most once a second. CALD3 lookup peaks
+  fell to 125 to 145 MB in these runs.
+- An OED2 search reads each result's entry from its source id instead of
+  the anchor table.
+- The entry page's cache keeps one document per entry (a long entry laid out
+  again once the scroll bar appears was kept twice) and at most 200,000
+  characters besides the current one; a laid-out document costs about 140
+  bytes per character.
+- The spelling-suggestion keys share one buffer: 15 MB for OED2's 318,804
+  headwords before.
+
+| Tier | Peak | After the run | Heap and anonymous | Libraries | Result |
+| --- | --- | --- | --- | --- | --- |
+| Reference | 162,520 KiB (166.4 MB) | 142,752 KiB | 101,592 KiB | 41,096 KiB | pass |
+| Minimum | 178,332 KiB (182.6 MB) | 143,564 KiB | 102,096 KiB | 41,404 KiB | pass |
+
+Mapped index and disc pages were 64 KiB and 0 KiB at the end of both runs.
+Library pages vary with what other processes map, as for CALD3. For the pages of a run, set `CALD_BENCH_SMAPS_DIR`:
+the child writes `oed-after-largest.smaps` and `oed-after-lookups.smaps`.
 
 ## Offscreen results (2026-11-15)
 

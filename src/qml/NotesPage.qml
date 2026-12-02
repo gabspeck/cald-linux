@@ -87,10 +87,12 @@ Kirigami.Page {
                     id: savedNote
                     required property int index
                     required property string label
+                    required property string dictionaryLabel
                     width: ListView.view.width
-                    text: savedNote.label
+                    text: savedNote.dictionaryLabel.length > 0 ? L10n.i18nc("@item note, dictionary", "%1 · %2", savedNote.label, savedNote.dictionaryLabel)
+                                                               : savedNote.label
                     contentItem: QQC2.Label {
-                        text: savedNote.label
+                        text: savedNote.text
                         textFormat: Text.PlainText
                         elide: Text.ElideRight
                         verticalAlignment: Text.AlignVCenter

@@ -3,6 +3,7 @@
 #include <QPointer>
 
 #include "dictionary.h"
+#include "dictionarybackend.h"
 #include "lexicon.h"
 #include "lookupthread.h"
 #include "normalize.h"
@@ -12,7 +13,10 @@ SearchModel::SearchModel(QObject *parent)
     : QAbstractListModel(parent)
 {
     if (Dictionary *dictionary = Dictionary::instance()) {
-        connect(dictionary, &Dictionary::corpusChanged, this, [this] {
+        auto reset = [this, dictionary] {
+            // A search still running for the dictionary being left is
+            // dropped: its results belong to that dictionary.
+            dictionary->lookup().cancel(m_channel);
             beginResetModel();
             m_results.clear();
             m_query.clear();
@@ -21,7 +25,9 @@ SearchModel::SearchModel(QObject *parent)
             endResetModel();
             setSearching(false);
             Q_EMIT finished();
-        });
+        };
+        connect(dictionary, &Dictionary::activeChanged, this, reset);
+        connect(dictionary, &Dictionary::sourceReopened, this, reset);
     }
 }
 
@@ -32,13 +38,26 @@ int SearchModel::rowCount(const QModelIndex &parent) const
 
 QVariant SearchModel::data(const QModelIndex &index, int role) const
 {
-    Dictionary *dictionary = Dictionary::instance();
-    if (!index.isValid() || index.row() >= int(m_results.size()) || !dictionary || !dictionary->index()) {
+    if (!index.isValid() || index.row() >= int(m_results.size()) || !m_backend) {
         return {};
     }
-    const auto &index_ = *dictionary->index();
+    const auto &index_ = *m_backend->index();
     const cald::SearchResult &r = m_results[size_t(index.row())];
-    const cald::index::ArlRecord &record = index_.records(cald::index::SearchCollection(m_collection))[r.record];
+    if (r.record == cald::index::NoEntry) {
+        // An OED2 entry found by its exact headword: no search record.
+        const QString entryId = index_.string(index_.entries()[r.entry].id);
+        switch (role) {
+        case Qt::DisplayRole:
+        case DisplayRole:
+            return m_backend->entryLabel(entryId);
+        case EntryIdRole:
+        case FocusRole:
+            return entryId;
+        default:
+            return QString();
+        }
+    }
+    const cald::index::ArlRecord &record = index_.records(m_searched)[r.record];
     switch (role) {
     case Qt::DisplayRole:
     case DisplayRole:
@@ -122,20 +141,25 @@ void SearchModel::search(const QString &query, bool headword)
         QStringList suggestions;
         QString error;
     };
-    const auto index = dictionary->index();
-    const auto lexicon = dictionary->lexicon();
-    const auto collection = cald::index::SearchCollection(m_collection);
-    const bool main = collection == cald::index::Dictionary;
+    const auto backend = dictionary->backend();
+    const auto index = backend->index();
+    const auto lexicon = backend->lexicon();
+    const bool main = m_collection == Collection::Dictionary;
+    const bool fullText = main && m_fullText && backend->capabilities().testFlag(cald::DictionaryBackend::Capability::FullText);
+    // The main lookup searches the active dictionary's own collections.
+    const auto collection = !main ? cald::index::SearchCollection(m_collection)
+        : fullText                ? backend->fullTextCollection()
+                                  : backend->lookupCollection();
     QPointer<SearchModel> self(this);
     dictionary->lookup().submit(m_channel,
-                                [index, lexicon, query, headword, collection, main](const cald::LookupThread::Cancelled &cancelled) {
+                                [index, lexicon, query, headword, collection, main, fullText](const cald::LookupThread::Cancelled &cancelled) {
         Outcome outcome;
         try {
             outcome.results = cald::QueryEngine(*index).search(query, collection, 0, cancelled);
         } catch (const cald::QueryError &error) {
             outcome.error = error.message();
         }
-        if (!main) {
+        if (!main || fullText) {
             return std::any(std::make_shared<Outcome>(std::move(outcome)));
         }
         // A chosen headword always opens, even when its spelling cannot be typed as a query.
@@ -147,11 +171,20 @@ void SearchModel::search(const QString &query, bool headword)
             outcome.suggestions = lexicon->suggestions(query);
         }
         return std::any(std::make_shared<Outcome>(std::move(outcome)));
-    }, [self, query](std::any result, std::exception_ptr error) {
+    }, [self, query, backend, collection, fullText](std::any result, std::exception_ptr error) {
         if (!self) {
             return;
         }
         self->m_query = query;
+        self->m_backend = backend;
+        self->m_searched = collection;
+        self->m_terms.clear();
+        if (fullText) {
+            // The query's words, without operators, for highlighting.
+            for (const QString &word : QString(query).replace(u'"', u' ').replace(u'&', u' ').replace(u'|', u' ').split(u' ', Qt::SkipEmptyParts)) {
+                self->m_terms.append(word);
+            }
+        }
         if (error) {
             self->replaceResults({});
             self->m_suggestions.clear();

@@ -6,6 +6,7 @@
 #include <array>
 #include <mutex>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "queryengine.h"
@@ -40,6 +41,8 @@ public:
      * "2:1"). Matches dictionary records whose <hw> text equals the label,
      * ignoring surrounding space and commas between digits ("$64,000" is
      * listed as "$64000"), in source order and deduplicated like search.
+     * For OED2: every entry with a headword of this word-list key, in the
+     * dictionary's order, as results without a record (record NoEntry).
      */
     std::vector<SearchResult> headwordResults(const QString &label) const;
 
@@ -47,22 +50,36 @@ public:
     // (adjacent transpositions count as one edit), nearest first.
     QStringList suggestions(const QString &query, int limit = 8) const;
 
+    // The word-list key of typed text: browseKey() for CALD3, oed2BrowseKey()
+    // for OED2 (ligatures, stress marks and accents folded).
+    QString key(const QString &typed) const;
+    // OED2: the entry a headword row belongs to (index::NoEntry for CALD3).
+    quint32 entryOf(qint64 row) const;
+
 private:
     // Code points counted in 32 buckets (code point mod 32, saturating), a
     // cheap lower bound on edit distance used to skip most keys.
     using CharacterCounts = std::array<quint8, 32>;
-    static CharacterCounts countCharacters(const std::u32string &text);
+    static CharacterCounts countCharacters(std::u32string_view text);
 
+    // The distinct word-list keys for suggestions, built on first use. Their
+    // code points share one buffer: OED2 has some 300,000 keys, and a string
+    // and counts per key took three times the memory.
     struct Key {
-        std::u32string text;
+        quint32 offset; // into m_keyText
+        quint32 length;
         quint32 firstRow; // lowest row with this key
-        CharacterCounts counts;
     };
     const std::vector<Key> &keys() const;
+    std::u32string_view keyText(const Key &key) const
+    {
+        return std::u32string_view(m_keyText).substr(key.offset, key.length);
+    }
 
     const SearchIndex &m_index;
     mutable std::once_flag m_keysBuilt;
     mutable std::vector<Key> m_keys;
+    mutable std::u32string m_keyText;
     mutable std::once_flag m_orderBuilt;
     mutable std::vector<quint32> m_orderOfRow;
 };

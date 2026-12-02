@@ -1,9 +1,15 @@
 #include <QDir>
+#include <QJsonArray>
+#include <QJsonObject>
 #include <QFile>
 #include <QTemporaryDir>
 #include <QTest>
 #include "../../bench/system.h"
 #include "../../bench/report.h"
+#include "../../bench/oed.h"
+#include "fixtures.h"
+#include "oed2fixtures.h"
+#include "oed2index.h"
 
 class BenchSystemTest : public QObject
 {
@@ -83,6 +89,38 @@ private Q_SLOTS:
         result.samplesMs[0] = 16;
         result.samplesMs[0] = result.samplesMs[1] = 20;
         QVERIFY(!result.passed());
+    }
+
+    // OED2 budgets without the disc, or with an index that is not current or
+    // not of the complete disc, are reported as not comparable, not failed.
+    void oedResultsWithoutTheDiscOrItsIndexAreNotComparable()
+    {
+        QVERIFY(bench::oedProblem(QString(), QString()).contains(u"no OED2 disc"));
+        QTemporaryDir temp;
+        QVERIFY(bench::oedProblem(temp.filePath(QStringLiteral("missing.iso")), QString()).contains(u"unusable"));
+        const QString disc = temp.filePath(QStringLiteral("OED2.DAT"));
+        fixtures::write(disc, oed2fixtures::dataFile(oed2fixtures::sgmlText("<e><hg><hw>a</hw></hg> <s4>A.</s4></e>")));
+        QVERIFY(bench::oedProblem(disc, temp.filePath(QStringLiteral("absent.cidx"))).contains(u"no current OED2 search index"));
+        const QString index = temp.filePath(QStringLiteral("oed2.cidx"));
+        cald::buildOed2Index(disc, index);
+        QVERIFY(bench::oedProblem(disc, index).contains(u"not of the complete supplied disc"));
+
+        bench::Report report;
+        bench::Result measured;
+        measured.name = QStringLiteral("lookup");
+        measured.budgetMs = 100;
+        measured.samplesMs = {10, 20};
+        bench::Result oed;
+        oed.name = QStringLiteral("oed_lookup");
+        oed.budgetMs = 100;
+        oed.notMeasured = bench::oedProblem(QString(), QString());
+        report.results = {measured, oed};
+        report.notComparable << oed.notMeasured;
+        QVERIFY(report.budgetsMet());
+        QCOMPARE(bench::exitCode(report), 2);
+        const QJsonObject json = report.toJson();
+        QCOMPARE(json.value(u"comparable").toBool(), false);
+        QCOMPARE(json.value(u"results").toArray().at(1).toObject().value(u"comparable").toBool(), false);
     }
 };
 QTEST_GUILESS_MAIN(BenchSystemTest)

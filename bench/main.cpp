@@ -29,6 +29,7 @@
 #include "entryview.h"
 #include "lookupthread.h"
 #include "memory.h"
+#include "oed.h"
 #include "command.h"
 #include "interactions.h"
 #include "validation.h"
@@ -656,7 +657,8 @@ QJsonObject runChild(const QString &kind, const QList<int> &cpus, const bench::T
     if (kind == u"command") child.start(QStringLiteral("dbus-run-session"), QStringList{
         QStringLiteral("--config-file=" CALD3_SOURCE_DIR "/tests/data/session-bus.conf"), QStringLiteral("--"), QCoreApplication::applicationFilePath()} + args);
     else child.start(QCoreApplication::applicationFilePath(), args);
-    if (!child.waitForFinished(kind == u"memory" ? 180000 : 60000) || child.exitCode() != 0) {
+    const int limit = kind == u"memory" ? 180000 : kind == u"oed" || kind == u"oed-memory" ? 900000 : 60000;
+    if (!child.waitForFinished(limit) || child.exitCode() != 0) {
         err() << kind << " child failed with exit code " << child.exitCode() << '\n';
         return {};
     }
@@ -765,10 +767,14 @@ int main(int argc, char *argv[])
     const QCommandLineOption indexOption(QStringLiteral("index"), QStringLiteral("Search index to measure (default: the application's cached index)"),
                                          QStringLiteral("file"));
     const QCommandLineOption childOption(QStringLiteral("child"), QStringLiteral("Internal: run one measurement"), QStringLiteral("kind"));
+    const QCommandLineOption oedOption(QStringLiteral("oed"), QStringLiteral("OED2 disc image, mounted disc or OED2.DAT, for the oed_ budgets"),
+                                       QStringLiteral("path"), qEnvironmentVariable("CALD_OED"));
+    const QCommandLineOption oedIndexOption(QStringLiteral("oed-index"), QStringLiteral("OED2 search index (default: the application's cached index)"),
+                                            QStringLiteral("file"));
     const QCommandLineOption firstQueryOption(QStringLiteral("first-query"), QStringLiteral("First query for a launch measurement child"),
                                               QStringLiteral("word"), QStringLiteral("get"));
     parser.addOptions({corpusOption, manifestOption, tierOption, recalibrateOption, calibrateOnlyOption, coldOption, samplesOption,
-                       budgetOption, outputOption, measureOption, indexOption, childOption, firstQueryOption});
+                       budgetOption, outputOption, measureOption, indexOption, childOption, firstQueryOption, oedOption, oedIndexOption});
     parser.process(app);
 
     if (parser.isSet(childOption)) {
@@ -805,6 +811,19 @@ int main(int argc, char *argv[])
         }
         if (kind == u"queries") {
             return runQueriesChild(parser.value(indexOption));
+        }
+        if (kind == u"oed") {
+            cald::app::setupApplication(app);
+            return bench::runOedChild(parser.value(oedOption), parser.value(oedIndexOption), parser.value(corpusOption),
+                                      qMax(1, parser.value(samplesOption).toInt()));
+        }
+        if (kind == u"oed-memory") {
+            cald::app::setupApplication(app);
+            return bench::runOedMemoryChild(parser.value(corpusOption), parser.value(oedOption), parser.value(oedIndexOption));
+        }
+        if (kind == u"oed-launch") {
+            cald::app::setupApplication(app);
+            return bench::runOedLaunchChild(parser.value(oedOption), parser.value(oedIndexOption), parser.value(firstQueryOption));
         }
         if (kind == u"launch") {
             cald::app::setupApplication(app);
@@ -909,12 +928,21 @@ int main(int argc, char *argv[])
     const double tierScale = tier && tier->name == u"minimum" ? 2.0 : 1.0;
     const int samples = qMax(1, parser.value(samplesOption).toInt());
     for (const QString &name : parser.values(measureOption)) {
-        if (name == u"memory") continue; // the memory gate, below
+        if (name == u"memory" || name == u"oed_memory") continue; // the memory gates, below
         if (std::none_of(bench::budgets().cbegin(), bench::budgets().cend(), [&name](const bench::Budget &budget) { return budget.name == name; })) {
             err() << "Unknown measurement " << name << '\n';
             return 64;
         }
     }
+    // OED2: measured when the disc and its current index are there; otherwise
+    // every oed_ budget is reported as not comparable.
+    QString oedIndexFile;
+    const QString oedProblem = bench::oedProblem(parser.value(oedOption), parser.value(oedIndexOption), &oedIndexFile);
+    if (!oedProblem.isEmpty()) {
+        report.notComparable << oedProblem;
+    }
+    QJsonObject oedLine;
+    QJsonArray oedLaunches;
     const QStringList interactionNames{QStringLiteral("wildcard_first"), QStringLiteral("wildcard_complete"), QStringLiteral("scroll_frame"), QStringLiteral("interface_task")};
     QJsonObject interactions;
     const auto requested = parser.values(measureOption);
@@ -928,7 +956,51 @@ int main(int argc, char *argv[])
         if (parser.isSet(measureOption) && !parser.values(measureOption).contains(budget.name)) continue;
         bench::Result result;
         result.name = budget.name;
-        result.budgetMs = overrides.value(budget.name, budget.referenceMs * tierScale);
+        const bool minimumTier = tier && tier->name == u"minimum";
+        result.budgetMs = overrides.value(budget.name, minimumTier && budget.minimumMs > 0 ? budget.minimumMs : budget.referenceMs * tierScale);
+        if (budget.name.startsWith(u"oed_")) {
+            if (!oedProblem.isEmpty()) {
+                result.notMeasured = oedProblem;
+                report.results.append(result);
+                continue;
+            }
+            const QStringList oedArguments{QStringLiteral("--oed"), parser.value(oedOption), QStringLiteral("--oed-index"), oedIndexFile};
+            if (budget.name == u"oed_launch" || budget.name == u"oed_first_lookup") {
+                if (oedLaunches.isEmpty()) {
+                    const QStringList queries{QStringLiteral("set"), QStringLiteral("run"), QStringLiteral("acceptably"), QStringLiteral("momus"),
+                                              QStringLiteral("dictionary")};
+                    for (int i = 0; i < samples; ++i) {
+                        const QJsonObject line = runChild(QStringLiteral("oed-launch"), cpus, throttle,
+                            oedArguments + QStringList{QStringLiteral("--first-query"), queries.at(i % queries.size())});
+                        if (!line.isEmpty()) oedLaunches.append(line);
+                    }
+                    report.oedLaunches = oedLaunches;
+                }
+                for (const QJsonValue &line : oedLaunches) result.samplesMs.append(line[budget.name + QStringLiteral("_ms")].toDouble());
+                if (result.samplesMs.isEmpty()) result.failures.append(QStringLiteral("OED2 launch measurement child did not finish"));
+            } else {
+                if (oedLine.isEmpty()) {
+                    QStringList arguments = oedArguments + QStringList{QStringLiteral("--samples"), QString::number(samples)};
+                    if (indexProblem.isEmpty()) arguments << QStringLiteral("--corpus") << corpus;
+                    oedLine = runChild(QStringLiteral("oed"), cpus, throttle, arguments);
+                    if (oedLine.isEmpty()) oedLine.insert(QStringLiteral("failed"), true);
+                }
+                for (const QJsonValue &ms : oedLine.value(budget.name + QStringLiteral("_ms")).toArray()) result.samplesMs.append(ms.toDouble());
+                if (budget.name == u"oed_scroll_frame") {
+                    result.requiredPercentile = 0.99;
+                    result.maximumMs = 50.0 * tierScale;
+                    result.budgetMs = overrides.value(budget.name, bench::FrameIntervalTargetMs);
+                }
+                if (budget.name == u"oed_cross_back" && !indexProblem.isEmpty()) {
+                    result.notMeasured = QStringLiteral("no CALD3 corpus and index: Back across dictionaries not measured");
+                    report.notComparable << result.notMeasured;
+                } else if (result.samplesMs.isEmpty()) {
+                    result.failures.append(QStringLiteral("OED2 measurement child returned no samples"));
+                }
+            }
+            report.results.append(result);
+            continue;
+        }
         if (interactionNames.contains(budget.name)) {
             for (const auto &value : interactions.value(budget.name + QStringLiteral("_ms")).toArray()) result.samplesMs.append(value.toDouble());
             if (result.samplesMs.isEmpty()) result.failures.append(QStringLiteral("Interaction measurement returned no samples"));
@@ -1046,6 +1118,14 @@ int main(int argc, char *argv[])
         report.memory = measured.value(QStringLiteral("memory")).toObject();
         if (report.memory.isEmpty()) report.memory = {{QStringLiteral("passed"), false},
             {QStringLiteral("error"), QStringLiteral("Memory measurement child did not finish")}};
+    }
+    if (oedProblem.isEmpty() && (!parser.isSet(measureOption) || requested.contains(QStringLiteral("oed_memory")))) {
+        QStringList arguments{QStringLiteral("--oed"), parser.value(oedOption), QStringLiteral("--oed-index"), oedIndexFile};
+        if (indexProblem.isEmpty()) arguments << QStringLiteral("--corpus") << corpus;
+        const QJsonObject measured = runChild(QStringLiteral("oed-memory"), cpus, throttle, arguments);
+        report.oedMemory = measured.value(QStringLiteral("oed_memory")).toObject();
+        if (report.oedMemory.isEmpty()) report.oedMemory = {{QStringLiteral("passed"), false},
+            {QStringLiteral("error"), QStringLiteral("OED2 memory measurement child did not finish")}};
     }
     if (tier) {
         bench::cleanThreadedScope();

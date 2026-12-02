@@ -32,6 +32,105 @@ file. After a successful build of the application's index, index files of
 other corpora in the cache folder are deleted. Index files can be deleted at
 any time; they hold no personal data.
 
+## OED2 index
+
+OED2 has its own index, built from the decoded disc text by
+`src/core/oed2index.cpp` into the same container with its own magic
+(`OEDIDX1`) and format version, so neither dictionary opens the other's
+index. From the source tree:
+
+```sh
+build/bin/cald-tool oed-build-index --oed DISC.iso            # the application's index, if missing or stale
+build/bin/cald-tool oed-build-index --oed DISC.iso --force    # rebuild it anyway
+build/bin/cald-tool oed-build-index --oed DISC.iso --output /tmp/oed2.cidx   # a separate, disposable index
+```
+
+The application's index is `~/.cache/cald3/oed2-<identity>.cidx`. The
+identity is the SHA-256 of the source's canonical path, size and modification
+time and of the data file's offset and size inside it, so it is computed from
+`stat` alone. The header's content hash is the SHA-256 of the `OED2.DAT`
+bytes, computed during the build: the disc image and the same `OED2.DAT`
+copied out of it give different identities (and so separate index files) and
+the same content hash, `9fc25508…` for the supplied disc. Rebuilding one
+dictionary's index deletes only that dictionary's older index files.
+
+The text is 61 million words, about 30 times the CALD3 text, so the build
+keeps memory bounded. Blocks are decoded ahead on up to four threads and the
+SGML is read in order on one, keeping the element stack across block
+boundaries. Full-text postings (token, record, field, position) are sorted and
+written as a run file beside the output every 256 blocks (31 runs on the
+supplied disc), then merged token by token into the posting section, which is
+written to the output as it is produced. Every other table is held in memory
+and written once the text has been read. The run files are deleted on
+success, failure and cancellation. Cancellation is checked between blocks and
+during the merge; the lock, the temporary `*.building` file, the checksum
+verification and the rename work as for CALD3.
+
+Measured on 2026-11-29 on the development machine (Intel Core Ultra 7 356H,
+16 threads, disc image on an SSD), against the targets of 3 minutes and
+640 MB:
+
+| Build of the supplied disc | Measured |
+| --- | --- |
+| Time | 33 to 46 s |
+| Peak private memory (anonymous resident) | 623 to 628 MB |
+| Index size | 572 MB |
+| Temporary run files | 31, 297 MB in all, deleted after the merge |
+
+Peak memory is close to the target. It comes mostly from the full-text token
+map (1.45 million tokens), the 889,034 form records and the tables written at
+the end; the posting data itself never needs to be held.
+
+### OED2 contents
+
+Entry ordinals count `<e>` and `<ve>` elements in stream order. An entry's id
+is `e<ordinal>`, a sense's `e<ordinal>.<sense>` (1-based in its entry) and a
+quotation's `e<ordinal>.q<quotation>`. The disc never changes, so these ids are
+stable and are what lists, notes and history store.
+
+| Section | Content (supplied disc) |
+| --- | --- |
+| Strings | UTF-8 pool, as for CALD3 |
+| Entries, Anchors | 291,588 entries (231,155 main, 60,433 cross-reference) with id and label; 915,007 anchors, one per entry and per sense, sorted by id |
+| OedEntries | per entry: first word and word count on the disc, the entry's byte offset and length in that text, label (headwords joined by ", "), part of speech with the homograph number as a superscript, homograph number, kind, status, and its first sense and link |
+| OedSenses | 623,419 senses: entry, level (0–7 for `s0`–`s7a`/`s7n` and `sgk`, 8 for `sn`), number path of the open senses ("A.II.3.b"), status and byte offset in the entry |
+| Headwords, HeadwordOrder, OedHeadwordEntries | 307,440 word-list rows, one per `<hw>` (of 318,804) except a later headword written with a leading hyphen ("avocet, -set"), which is a variant spelling; each row's label is its entry's label and part of speech, its key the folded headword; rows sorted by key with ties in stream order; and the entry of each row |
+| Records, vocabulary, postings (OedForms) | 889,034 form records (headwords, `<vf>`, `<bl>`, `<il>`), sorted by folded form with ties in stream order; 502,087 tokens |
+| Records, vocabulary, postings (OedText) | 915,007 records, one per entry head and per sense, in stream order; 1,447,969 tokens; 62,567,298 positions in 253 MB of postings |
+| OedLinks | 577,343 cross-references in stream order, each with its target entry, sense and quotation, or no target |
+
+A record's source id is its anchor (the entry, or the sense it is in) and its
+display is what the result list shows: headwords, part of speech and sense
+number, and for a form other than a headword the form ("depute ppl. a. & n. —
+deputte"). Postings record the element kind of each word in their
+`structure` field (definition, etymology, quotation text, author, work, date,
+location, cited form, label, note; see `OedField` in `indexformat.h`).
+Lookup and full-text search ignore it; field searches will filter on it. In
+OED2 postings the record of each occurrence is stored as the difference from
+the previous one.
+
+Words are runs of letters, digits and combining marks, with apostrophes,
+hyphens and stress marks inside them. A word's key is folded like a CALD3 term
+and further: hyphens and stress marks are removed and æ and œ written out, so
+"Æon", "aeon" and "æon" have one key. In the full text a hyphenated word is
+also indexed by its parts at the same position. Greek, which the disc writes
+in an ASCII key inside `<gk>` (see `oed2-format.md`), is indexed as Greek.
+Pronunciations (`<pr>`, `<ph>`) are not indexed. Phrase positions do not run
+on across quotations, senses or other separate elements.
+
+### OED2 scopes
+
+Lookup searches OedForms. Results are listed with forms that equal the whole
+query first, headwords before forms inside other entries ("set" lists the six
+"set" entries and the prefix "set-", then "set" as a form elsewhere, then "set
+piece" and the other forms containing the word), each group in folded order. Full text searches
+OedText; results are senses and entry heads in stream order, and a quoted
+phrase must be adjacent within one element. Both use the CALD3 query syntax
+and normalization above. On the supplied disc a full-text search for "the"
+returns its 483,747 records in about 0.2 s, and the result list loads rows on
+demand. `cald-tool oed-search QUERY [--full-text]` prints the results
+(anchor id and display), in the order the application lists them.
+
 ## Lifecycle at launch
 
 At launch the corpus identity is computed from `stat` alone (about 2 ms) and the

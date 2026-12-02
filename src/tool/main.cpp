@@ -238,7 +238,15 @@ int main(int argc, char *argv[])
         "OED2 commands (the source is --oed PATH or CALD_OED: the disc image, the mounted disc or OED2.DAT):\n"
         "  oed-decode --block N [--record R] | --words A:B [--unicode]\n"
         "                               Print the decoded SGML of a block, a record or a word range\n"
-        "  oed-validate [--report FILE] Decode every block and check the text; exit 1 on errors"));
+        "  oed-validate [--report FILE] Decode every block and check the text; exit 1 on errors\n"
+        "  oed-validate --render [--report FILE]\n"
+        "                               Render every entry and check that no text is dropped\n"
+        "  oed-build-index [--force] [--output FILE]\n"
+        "                               Build the OED2 search index if it is missing or stale\n"
+        "  oed-search QUERY [--full-text] [--index FILE]\n"
+        "                               Print the OED2 results for QUERY: headword, part of speech, sense\n"
+        "  oed-entry HEADWORD|ORDINAL   Print OED2 entries as the application renders them\n"
+        "  oed-links [--report FILE]    Report how many OED2 cross-references resolve, as JSON"));
     parser.addHelpOption();
     parser.addVersionOption();
     const QCommandLineOption corpusOption(QStringLiteral("corpus"), QStringLiteral("Original CALD3 folder (default: CALD_CORPUS)"),
@@ -246,7 +254,7 @@ int main(int argc, char *argv[])
     const QCommandLineOption resourceManifestOption(QStringLiteral("resource-manifest"),
                                                     QStringLiteral("validate: also write one JSON line per resource (collection, path, size, sha256)"),
                                                     QStringLiteral("file"));
-    const QCommandLineOption forceOption(QStringLiteral("force"), QStringLiteral("build-index: rebuild even when the index is current"));
+    const QCommandLineOption forceOption(QStringLiteral("force"), QStringLiteral("build-index, oed-build-index: rebuild even when the index is current"));
     const QCommandLineOption outputOption(QStringLiteral("output"),
                                           QStringLiteral("build-index: separate index; inventory: Markdown destination"),
                                           QStringLiteral("file"));
@@ -258,8 +266,12 @@ int main(int argc, char *argv[])
     const QCommandLineOption recordOption(QStringLiteral("record"), QStringLiteral("oed-decode: record number within --block"), QStringLiteral("r"));
     const QCommandLineOption wordsOption(QStringLiteral("words"), QStringLiteral("oed-decode: word range A:B (B excluded)"), QStringLiteral("range"));
     const QCommandLineOption unicodeOption(QStringLiteral("unicode"), QStringLiteral("oed-decode: map entities to Unicode (UTF-8)"));
+    const QCommandLineOption renderOption(QStringLiteral("render"), QStringLiteral("oed-validate: render every entry and check that no text is dropped"));
+    const QCommandLineOption fullTextOption(QStringLiteral("full-text"), QStringLiteral("oed-search: search the whole entry text"));
     const QCommandLineOption reportOption(QStringLiteral("report"), QStringLiteral("oed-validate: also write the report to this file"),
                                           QStringLiteral("file"));
+    parser.addOption(fullTextOption);
+    parser.addOption(renderOption);
     parser.addOptions({corpusOption, resourceManifestOption, forceOption, outputOption, indexOption, evidenceOption, oedOption, blockOption,
                        recordOption, wordsOption, unicodeOption, reportOption});
     parser.addPositionalArgument(QStringLiteral("command"), QStringLiteral("manifest, verify-manifest, validate, build-index, export-thesaurus, oed-decode or oed-validate"));
@@ -276,6 +288,11 @@ int main(int argc, char *argv[])
         oedOptions.words = parser.value(wordsOption);
         oedOptions.report = parser.value(reportOption);
         oedOptions.unicode = parser.isSet(unicodeOption);
+        oedOptions.force = parser.isSet(forceOption);
+        oedOptions.output = parser.value(outputOption);
+        oedOptions.index = parser.value(indexOption);
+        oedOptions.fullText = parser.isSet(fullTextOption);
+        oedOptions.render = parser.isSet(renderOption);
         return run(parser, corpusOption, resourceManifestOption, forceOption, outputOption, indexOption, evidenceOption, oedOptions);
     } catch (const cald::CorpusError &error) {
         err() << error.message() << '\n';

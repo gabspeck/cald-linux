@@ -10,6 +10,7 @@
 #include <QString>
 #include <QTextLayout>
 
+#include <functional>
 #include <memory>
 #include <vector>
 
@@ -49,6 +50,13 @@ struct EntryOptions {
     Mode mode = Mode::Main;
     QSet<QString> expanded; // supplement keys shown open
     bool expandAll = false;
+    // OED2: the words of a full-text query, highlighted where they occur
+    // (terms as typed; wildcards allowed).
+    QStringList highlightTerms;
+    // Checked while an OED2 entry is built: when it turns true the build
+    // stops early and returns an incomplete document, marked partial, whose
+    // caller discards it (a speculative build giving way to a lookup).
+    std::function<bool()> cancelled;
 };
 
 /*
@@ -77,6 +85,8 @@ struct EntryParagraph {
     QSize imageSize;
     QImage image; // decoded at imageSize on the lookup thread
     QString imageLink;
+    // Tab stops of a table row, from the paragraph's left edge.
+    QList<qreal> tabs;
     // Set when laid out:
     std::unique_ptr<QTextLayout> layout;
     qreal y = 0;      // top of the first line (or of the image)
@@ -115,6 +125,12 @@ struct EntryDocument {
         int paragraph; // of its header
         bool expanded;
     };
+    // Words of a full-text query in the text.
+    struct Highlight {
+        int paragraph;
+        int start;
+        int end;
+    };
 
     QString entryId;
     QString title;
@@ -127,7 +143,11 @@ struct EntryDocument {
     std::vector<Icon> icons;
     std::vector<Recording> recordings; // in document order
     std::vector<Supplement> supplements;
+    std::vector<Highlight> highlights; // in document order
     QHash<QString, int> unknownTags; // source tags outside the known set, by count
+    // OED2: only the part from the target sense through about a screen
+    // beyond was built; the full document replaces it once built.
+    bool partial = false;
     int laidOut = 0;                 // paragraphs [0, laidOut) have layouts
     qint64 buildNs = 0;
     qint64 layoutNs = 0;             // of the part laid out before showing

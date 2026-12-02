@@ -6,6 +6,7 @@
 #include <memory>
 
 namespace cald {
+class DictionaryBackend;
 class Lexicon;
 }
 
@@ -32,8 +33,13 @@ public:
     // positioning), or -1 before the dictionary is ready.
     Q_INVOKABLE int positionFor(const QString &text) const;
     Q_INVOKABLE QString labelAt(int row) const;
+    // OED2: the entry a row opens and the headwords to put in the search
+    // field; empty for CALD3, whose rows open by searching their label.
+    Q_INVOKABLE QString entryIdAt(int row) const;
+    Q_INVOKABLE QString headwordsAt(int row) const;
 
 private:
     void reset();
+    std::shared_ptr<const cald::DictionaryBackend> m_backend;
     std::shared_ptr<const cald::Lexicon> m_lexicon;
 };

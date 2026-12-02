@@ -1,7 +1,10 @@
 #include "wordlistmodel.h"
 
 #include "dictionary.h"
+#include "dictionarybackend.h"
 #include "lexicon.h"
+#include "oed2index.h"
+#include "searchindex.h"
 
 WordListModel::WordListModel(QObject *parent)
     : QAbstractListModel(parent)
@@ -16,7 +19,8 @@ void WordListModel::reset()
 {
     beginResetModel();
     Dictionary *dictionary = Dictionary::instance();
-    m_lexicon = dictionary ? dictionary->lexicon() : nullptr;
+    m_backend = dictionary ? dictionary->backend() : nullptr;
+    m_lexicon = m_backend ? m_backend->lexicon() : nullptr;
     endResetModel();
 }
 
@@ -55,4 +59,19 @@ int WordListModel::positionFor(const QString &text) const
 QString WordListModel::labelAt(int row) const
 {
     return m_lexicon && row >= 0 && row < m_lexicon->count() ? m_lexicon->label(m_lexicon->rowAt(row)) : QString();
+}
+
+QString WordListModel::entryIdAt(int row) const
+{
+    return m_backend && row >= 0 && row < m_lexicon->count() ? m_backend->entryOfHeadwordRow(m_lexicon->rowAt(row)) : QString();
+}
+
+QString WordListModel::headwordsAt(int row) const
+{
+    const QString entryId = entryIdAt(row);
+    if (entryId.isEmpty()) {
+        return labelAt(row);
+    }
+    const auto entries = m_backend->index()->oedEntries();
+    return m_backend->index()->string(entries[cald::oed2EntryOfId(entryId)].label);
 }

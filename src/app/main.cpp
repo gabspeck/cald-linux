@@ -4,7 +4,6 @@
 #include <KDBusService>
 
 #include "application.h"
-#include "corpuslocation.h"
 #include "cald3settings.h"
 #include "dictionary.h"
 #include "desktopcontrol.h"
@@ -26,10 +25,7 @@ int main(int argc, char *argv[])
 
     // The dictionary exists before QML, which reaches it as a singleton.
     Dictionary dictionary(nullptr);
-    const cald::CorpusDiscovery discovery = cald::discoverCorpus(parser.value(QStringLiteral("corpus")), Settings::corpusFolder());
-    if (!discovery.root.isEmpty()) {
-        dictionary.openCorpus(discovery.root);
-    }
+    cald::app::openDictionaries(dictionary, parser.value(QStringLiteral("corpus")), parser.value(QStringLiteral("oed")));
 
     QQmlApplicationEngine engine;
     auto *window = cald::app::loadMainWindow(engine);

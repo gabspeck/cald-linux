@@ -58,6 +58,10 @@ struct SearchResult {
  * an entry, with records of the same source id and display (ignoring its
  * leading span) listed once.
  *
+ * In an OED2 index (collections OedForms and OedText) terms are folded with
+ * foldOed2(), and records whose source id and display are equal are listed
+ * once as well.
+ *
  * `cancelled`, when set, is polled during evaluation; returning true throws
  * QueryCancelled.
  */

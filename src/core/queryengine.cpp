@@ -10,6 +10,7 @@
 #include <unordered_set>
 
 #include "normalize.h"
+#include "oed2sgml.h"
 #include "searchindex.h"
 
 namespace cald {
@@ -17,6 +18,23 @@ namespace cald {
 using namespace index;
 
 namespace {
+
+// The entry of an OED2 source id "e<entry>[.<sense>|.q<k>]", or NoEntry.
+quint32 oedEntryOf(QByteArrayView id)
+{
+    if (id.size() < 2 || id.front() != 'e') {
+        return NoEntry;
+    }
+    quint64 entry = 0;
+    qsizetype i = 1;
+    for (; i < id.size() && id[i] >= '0' && id[i] <= '9'; ++i) {
+        entry = entry * 10 + quint64(id[i] - '0');
+        if (entry >= NoEntry) {
+            return NoEntry;
+        }
+    }
+    return i > 1 && (i == id.size() || id[i] == '.') ? quint32(entry) : NoEntry;
+}
 
 void poll(const std::function<bool()> &cancelled)
 {
@@ -107,7 +125,9 @@ QueryEngine::QueryEngine(const SearchIndex &index)
 
 std::vector<quint32> QueryEngine::matchingTokens(const QString &term, SearchCollection collection, const std::function<bool()> &cancelled) const
 {
-    const QByteArray key = (collection == Smart ? term : simplify(term)).toUtf8();
+    // OED2 words are folded further: ligatures written out, stress marks removed.
+    const bool oed = collection == OedForms || collection == OedText;
+    const QByteArray key = (collection == Smart ? term : oed ? foldOed2(term) : simplify(term)).toUtf8();
     const auto vocabulary = m_index.vocabulary(collection);
     const auto tokenRows = m_index.tokenRows(collection);
     std::vector<quint32> tokens;
@@ -245,6 +265,7 @@ std::vector<quint32> QueryEngine::evaluate(const QString &rawQuery, SearchCollec
             needOperand = true;
             continue;
         }
+        poll(cancelled);
         std::vector<quint32> found = token.startsWith(u'"') ? phraseRecords(token.mid(1, token.size() - 2), collection, cancelled)
                                                             : termRecords(token, collection, cancelled);
         current = current ? intersect(*current, found) : std::move(found);
@@ -264,9 +285,16 @@ std::vector<quint32> QueryEngine::evaluate(const QString &rawQuery, SearchCollec
 std::vector<SearchResult> QueryEngine::search(const QString &query, SearchCollection collection, size_t limit,
                                               const std::function<bool()> &cancelled) const
 {
+    if (collection == OedForms && limit) {
+        // Exact matches come first, so all results are needed before the limit.
+        std::vector<SearchResult> all = search(query, collection, 0, cancelled);
+        all.resize(std::min(all.size(), limit));
+        return all;
+    }
     const std::vector<quint32> rows = evaluate(query, collection, cancelled);
     const auto records = m_index.records(collection);
     const auto anchors = m_index.anchors();
+    const bool oed = m_index.kind() == IndexKind::Oed2;
     std::vector<SearchResult> results;
     // Same source id and same display after its leading span: listed once.
     std::unordered_set<std::string> seen;
@@ -284,10 +312,26 @@ std::vector<SearchResult> QueryEngine::search(const QString &query, SearchCollec
         if (!seen.insert(std::move(key)).second) {
             continue;
         }
-        results.push_back({row, record.anchor, anchors[record.anchor].entry});
+        // An OED2 source id is "e<entry>[.<sense>]": reading the entry from
+        // it spares a read of the anchor table per result, which for a
+        // common word maps most of that table.
+        const quint32 entry = oed ? oedEntryOf(id) : NoEntry;
+        results.push_back({row, record.anchor, entry != NoEntry ? entry : anchors[record.anchor].entry});
         if (limit && results.size() >= limit) {
             break;
         }
+    }
+    if (collection == OedForms) {
+        // Forms whose whole text is the query ("set" itself, not "set piece")
+        // first, headwords before other forms, each group in the index's
+        // folded order.
+        static const QRegularExpression operators(QStringLiteral("[\"&|*?]"));
+        const QByteArray wanted = oed2BrowseKey(QString(query).remove(operators)).toUtf8();
+        const auto exact = std::stable_partition(results.begin(), results.end(), [&](const SearchResult &r) {
+            return m_index.bytes(records[r.record].resource) == QByteArrayView(wanted);
+        });
+        // Among those, entries with that headword before forms inside other entries.
+        std::stable_partition(results.begin(), exact, [&](const SearchResult &r) { return records[r.record].recordClass == OedFieldHeadword; });
     }
     return results;
 }

@@ -9,7 +9,12 @@ import io.gabriels.cald3.services
 Kirigami.ApplicationWindow {
     id: root
 
-    title: L10n.i18nc("@title:window", "Cambridge Advanced Learner’s Dictionary")
+    // The active dictionary names the window.
+    title: Dictionary.activeKind === Dictionary.Oed2 ? L10n.i18nc("@title:window", "Oxford English Dictionary")
+                                                    : L10n.i18nc("@title:window", "Cambridge Advanced Learner’s Dictionary")
+    // Commands of CALD3 alone (SMART, advanced search, pictures, study,
+    // exercises, SUPERwrite) are hidden and do nothing while OED2 is active.
+    readonly property bool caldFeatures: (Dictionary.capabilities & Dictionary.Thesaurus) !== 0
     minimumWidth: Kirigami.Units.gridUnit * 20
     minimumHeight: Kirigami.Units.gridUnit * 16
     width: Kirigami.Units.gridUnit * 56
@@ -114,6 +119,14 @@ Kirigami.ApplicationWindow {
                 root.pageStack.currentIndex = 0;
                 lookupPage.focusSearch();
             }
+        }
+        Kirigami.Action {
+            objectName: "switchDictionary"
+            icon.name: "view-refresh"
+            text: Dictionary.activeKind === Dictionary.Oed2 ? L10n.i18nc("@action", "Switch to &CALD3") : L10n.i18nc("@action", "Switch to &OED2")
+            shortcut: "Ctrl+Shift+D"
+            enabled: Dictionary.canSwitch
+            onTriggered: dictionaryControl.switchDictionary()
         }
         Kirigami.Action {
             objectName: "lookupSelection"
@@ -240,7 +253,8 @@ Kirigami.ApplicationWindow {
             objectName: "superWrite"
             icon.name: "window-new"
             text: L10n.i18nc("@action", "S&UPERwrite")
-            enabled: Dictionary.ready
+            visible: root.caldFeatures
+            enabled: Dictionary.ready && root.caldFeatures
             onTriggered: desktop.showMode(2)
         }
     }
@@ -251,37 +265,42 @@ Kirigami.ApplicationWindow {
         text: L10n.i18nc("@title:menu", "&Tools")
         Kirigami.Action {
             objectName: "smart"
+            visible: root.caldFeatures
             icon.name: "view-list-tree"
             text: L10n.i18nc("@action", "SMART &Thesaurus")
-            enabled: Dictionary.ready
+            enabled: Dictionary.ready && root.caldFeatures
             onTriggered: root.showThesaurus("", [])
         }
         Kirigami.Action {
             objectName: "advancedSearch"
+            visible: root.caldFeatures
             icon.name: "edit-find"
             text: L10n.i18nc("@action", "&Advanced Search")
-            enabled: Dictionary.ready
+            enabled: Dictionary.ready && root.caldFeatures
             onTriggered: root.showAdvancedSearch()
         }
         Kirigami.Action {
             objectName: "pictures"
+            visible: root.caldFeatures
             icon.name: "view-preview"
             text: L10n.i18nc("@action", "&Picture Dictionary")
-            enabled: Dictionary.ready
+            enabled: Dictionary.ready && root.caldFeatures
             onTriggered: root.showPictures(-1, "")
         }
         Kirigami.Action {
             objectName: "study"
+            visible: root.caldFeatures
             icon.name: "documentation"
             text: L10n.i18nc("@action", "S&tudy Pages")
-            enabled: Dictionary.ready
+            enabled: Dictionary.ready && root.caldFeatures
             onTriggered: root.showStudy(-1, 0)
         }
         Kirigami.Action {
             objectName: "exercises"
+            visible: root.caldFeatures
             icon.name: "games-highscores"
             text: L10n.i18nc("@action", "&Exercises")
-            enabled: Dictionary.ready
+            enabled: Dictionary.ready && root.caldFeatures
             onTriggered: root.showExercises()
         }
         Kirigami.Action {
@@ -510,7 +529,9 @@ Kirigami.ApplicationWindow {
         controller: entryPage.entryController
         window: root
         query: lookupPage.searchText
+        fullText: lookupPage.fullText
         onRestoreQuery: (query) => lookupPage.searchText = query
+        onRestoreFullText: (fullText) => lookupPage.fullText = fullText
     }
 
     DesktopControl {
@@ -740,10 +761,17 @@ Kirigami.ApplicationWindow {
         function onNoteRequested(entryId: string, senseId: string) {
             root.showNotes(entryId, senseId, false);
         }
-        function onEntryRequested(entryId: string, senseId: string, query: string) {
+        function onEntryRequested(entryId: string, senseId: string, query: string, dictionary: int) {
             root.hideLists();
-            lookupPage.restore(query, entryId);
-            entryPage.open(entryId, senseId, senseId, senseId, query);
+            // An item of the other dictionary switches to it; when that one
+            // cannot be reached, the entry page says so and nothing switches.
+            if (dictionary !== Dictionary.activeKind || query.length === 0) {
+                if (entryPage.openIn(dictionary, entryId, senseId))
+                    lookupPage.restore(query, entryId);
+            } else {
+                lookupPage.restore(query, entryId);
+                entryPage.open(entryId, senseId, senseId, senseId, query);
+            }
             root.pageStack.currentIndex = 1;
         }
     }
@@ -773,7 +801,7 @@ Kirigami.ApplicationWindow {
             },
             Settings.ConfigurationModule {
                 moduleId: "dictionary"
-                text: L10n.i18nc("@title", "Dictionary Folder")
+                text: L10n.i18nc("@title", "Dictionaries")
                 icon.name: "folder-open"
                 page: () => Qt.createComponent("io.gabriels.cald3", "DictionarySettings")
             },
@@ -846,8 +874,8 @@ Kirigami.ApplicationWindow {
 
     Connections {
         target: lookupPage
-        function onOpenResult(entryId: string, focus: string, context: string, highlight: string, query: string) {
-            entryPage.open(entryId, focus, context, highlight, query);
+        function onOpenResult(entryId: string, focus: string, context: string, highlight: string, query: string, terms: list<string>) {
+            entryPage.openResult(entryId, focus, context, highlight, query, terms);
             // The entry column becomes current: in one column it replaces the
             // list (Back returns); in two columns both stay visible.
             root.pageStack.currentIndex = 1;
@@ -862,6 +890,7 @@ Kirigami.ApplicationWindow {
         id: entryPage
         objectName: "entryPage"
         onNotesRequested: (entryId, senseId) => root.showNotes(entryId, senseId, true)
+        onDictionarySettingsRequested: root.openSettings("dictionary")
         Connections {
             target: entryPage.entryController
             // Back, Forward and History bring back the search the page came from.
@@ -989,7 +1018,20 @@ Kirigami.ApplicationWindow {
 
     Connections {
         target: Dictionary
-        function onCorpusChanged() {
+        // Another folder or disc: its old search no longer applies. (A switch
+        // of dictionary restores that dictionary's search through the entry
+        // controller instead.)
+        // A source that could not be reached at launch: a passive message.
+        function onNoticeChanged() {
+            if (Dictionary.notice.length > 0)
+                root.showPassiveNotification(Dictionary.notice, "long");
+        }
+        // CALD3's own pages close on a switch; the search page shows.
+        function onActiveChanged() {
+            root.closePages();
+            root.pageStack.currentIndex = 0;
+        }
+        function onSourceReopened() {
             lookupPage.searchText = "";
             lookupPage.showingResults = false;
         }
@@ -1004,5 +1046,7 @@ Kirigami.ApplicationWindow {
         root.pageStack.currentIndex = 0;
         lookupPage.focusSearch();
         session.initialize();
+        if (Dictionary.notice.length > 0)
+            root.showPassiveNotification(Dictionary.notice, "long");
     }
 }

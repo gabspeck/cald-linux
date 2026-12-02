@@ -24,6 +24,8 @@
 #include "entrycontroller.h"
 #include "framemeter.h"
 #include "indexmanager.h"
+#include "lexicon.h"
+#include "searchindex.h"
 #include "system.h"
 
 namespace bench {
@@ -39,6 +41,7 @@ QJsonObject memoryBreakdown()
         if (dash > 0 && dash < 20) {
             group = line.contains(".cidx") ? QStringLiteral("index")
                 : line.contains("/cald3.data/") ? QStringLiteral("corpus")
+                : line.contains(".iso") || line.contains(".ISO") || line.toUpper().contains("OED2.DAT") ? QStringLiteral("oed2_disc")
                 : line.contains("/nix/store/") ? QStringLiteral("libraries") : QStringLiteral("heap_and_anonymous");
         } else if (line.startsWith("Private_Clean:") || line.startsWith("Private_Dirty:") || line.startsWith("Private_Hugetlb:")) {
             const auto value = line.mid(line.indexOf(':') + 1).simplified().split(' ');
@@ -180,5 +183,88 @@ int runMemoryChild(const QString &corpusRoot, const QString &indexFile)
         {QStringLiteral("settle_after_close_ms"), 3000}, {QStringLiteral("closed_views"), closedViews}, {QStringLiteral("passed"), passed}};
     QTextStream(stdout) << QJsonDocument(QJsonObject{{QStringLiteral("memory"), measurement}}).toJson(QJsonDocument::Compact) << '\n';
     return 0; // measurement succeeded; the parent enforces the reported budget
+}
+
+int runOedMemoryChild(const QString &corpusRoot, const QString &source, const QString &oedIndex)
+{
+    Dictionary dictionary(nullptr);
+    if (!corpusRoot.isEmpty()) {
+        const QString path = cald::indexPath(cald::cacheFolder(), cald::metadataIdentity(cald::corpusRoot(corpusRoot)));
+        if (!dictionary.openCorpusWithIndex(corpusRoot, path)) {
+            QTextStream(stderr) << dictionary.errorMessage() << '\n';
+            return 5;
+        }
+    }
+    if (!dictionary.openOedWithIndex(source, oedIndex)) {
+        QTextStream(stderr) << dictionary.errorMessage() << '\n';
+        return 5;
+    }
+    dictionary.switchTo(Dictionary::Kind::Oed2);
+    QQmlApplicationEngine engine;
+    QQuickWindow *window = cald::app::loadMainWindow(engine);
+    auto *entry = window ? window->findChild<EntryController *>(QStringLiteral("entryController")) : nullptr;
+    if (!entry) return 6;
+    FrameMeter meter(window);
+    if (meter.waitForFrameShowing([&] { return window->isExposed(); }) < 0) return 6;
+
+    // 400 lookups of headwords spread over the alphabet, the largest entries
+    // among them, and 100 navigations (50 cross-references, each followed by
+    // Back): 500 in all.
+    const auto backend = dictionary.backend(Dictionary::Kind::Oed2);
+    const auto lexicon = backend->lexicon();
+    const auto index = backend->index();
+    QStringList queries{QStringLiteral("set"), QStringLiteral("run"), QStringLiteral("take"), QStringLiteral("go"), QStringLiteral("stand")};
+    const qint64 rows = lexicon->count();
+    // Spare queries for those that open nothing: the run stops at 500.
+    for (qint64 i = 0; queries.size() < 440; ++i) {
+        const quint32 e = lexicon->entryOf(lexicon->rowAt((rows * i / 435 + 11) % rows));
+        queries.append(index->string(index->oedEntries()[e].label).section(QStringLiteral(", "), 0, 0));
+    }
+    qint64 peak = privateMemoryKiB();
+    QTimer sampler;
+    sampler.setInterval(10);
+    QObject::connect(&sampler, &QTimer::timeout, &sampler, [&] { peak = std::max(peak, privateMemoryKiB()); });
+    sampler.start();
+    int opened = 0;
+    QObject::connect(entry, &EntryController::opened, &sampler, [&] { ++opened; });
+    int lookups = 0;
+    int navigations = 0;
+    for (const QString &query : queries) {
+        if (lookups + navigations >= 500) {
+            break;
+        }
+        const int before = opened;
+        QMetaObject::invokeMethod(window, "lookUp", Q_ARG(QString, query));
+        if (meter.waitForFrameShowing([&] { return opened > before && !entry->isLoading(); }, 15000) < 0) {
+            continue; // a query with no results opens nothing
+        }
+        ++lookups;
+        // Every fourth entry: follow its first cross-reference, then Back.
+        if (lookups % 4 == 0 && navigations < 100 && lookups + navigations <= 498 && entry->document() && !entry->document()->links.empty()) {
+            const int start = opened;
+            entry->activateLink(entry->document()->links.front().href);
+            meter.waitForFrameShowing([&] { return opened > start && !entry->isLoading(); }, 15000);
+            const int back = opened;
+            entry->back();
+            meter.waitForFrameShowing([&] { return opened > back && !entry->isLoading(); }, 15000);
+            navigations += 2;
+        }
+        peak = std::max(peak, privateMemoryKiB());
+        if (lookups == 5) {
+            dumpMappings(QStringLiteral("oed-after-largest")); // "set" to "stand"
+        }
+    }
+    sampler.stop();
+    settle();
+    dumpMappings(QStringLiteral("oed-after-lookups"));
+    const qint64 after = privateMemoryKiB();
+    constexpr qint64 limit = 200000000;
+    const QJsonObject measurement{{QStringLiteral("lookups"), lookups}, {QStringLiteral("navigations"), navigations},
+        {QStringLiteral("both_dictionaries_open"), dictionary.backend(Dictionary::Kind::Cald3) != nullptr},
+        {QStringLiteral("peak_private_kib"), peak}, {QStringLiteral("after_private_kib"), after},
+        {QStringLiteral("limit_bytes"), limit}, {QStringLiteral("breakdown_kib"), memoryBreakdown()},
+        {QStringLiteral("sample_interval_ms"), 10}, {QStringLiteral("passed"), peak >= 0 && peak * 1024 <= limit}};
+    QTextStream(stdout) << QJsonDocument(QJsonObject{{QStringLiteral("oed_memory"), measurement}}).toJson(QJsonDocument::Compact) << '\n';
+    return 0;
 }
 }

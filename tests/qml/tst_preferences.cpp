@@ -17,6 +17,7 @@
 #include "cald3settings.h"
 #include "corpuslocation.h"
 #include "dictionary.h"
+#include "dictionarycontrol.h"
 #include "entrycontroller.h"
 #include "indexmanager.h"
 #include "nomodal.h"
@@ -246,6 +247,46 @@ private Q_SLOTS:
         QVERIFY(controller()->document()->font.pointSizeF() < large);
     }
 
+    // An unusable OED2 choice is explained in the settings page; the previous
+    // configuration stays and no dialog must be dismissed.
+    void invalidDictionaryChoiceIsExplainedInPlace()
+    {
+        QVERIFY(QMetaObject::invokeMethod(m_window, "openSettings", Q_ARG(QString, QStringLiteral("dictionary"))));
+        QTRY_VERIFY(settingsWindow());
+        QQuickWindow *window = settingsWindow();
+        QObject *stack = window->property("pageStack").value<QObject *>();
+        QTRY_VERIFY(stack->property("currentItem").value<QObject *>());
+        QObject *page = stack->property("currentItem").value<QObject *>();
+        QTRY_COMPARE(page->objectName(), QStringLiteral("dictionarySettings"));
+        DictionaryControl *control = page->findChild<DictionaryControl *>();
+        QVERIFY(control);
+        const QString caldBefore = m_dictionary->corpusRoot();
+        const QString oedBefore = m_dictionary->oedSource();
+        const bool readyBefore = m_dictionary->isReady();
+        QTemporaryDir folder;
+        const QString notOed = folder.filePath(QStringLiteral("notes.txt"));
+        QFile file(notOed);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("not a dictionary");
+        file.close();
+        control->openOedUrl(QUrl::fromLocalFile(notOed));
+        QVERIFY(!control->oedError().isEmpty());
+        QQuickItem *message = page->findChild<QQuickItem *>(QStringLiteral("oedError"));
+        QVERIFY(message);
+        QTRY_VERIFY(message->isVisible());
+        QCOMPARE(m_dictionary->oedSource(), oedBefore);
+        QCOMPARE(m_dictionary->corpusRoot(), caldBefore);
+        QCOMPARE(m_dictionary->isReady(), readyBefore);
+        QVERIFY(noModalDialogs(m_window));
+        QVERIFY(noModalDialogs(window));
+        // A CALD3 folder that is not one likewise.
+        control->openCorpusUrl(QUrl::fromLocalFile(folder.path()));
+        QVERIFY(!control->caldError().isEmpty());
+        QTRY_VERIFY(page->findChild<QQuickItem *>(QStringLiteral("caldError"))->isVisible());
+        QCOMPARE(m_dictionary->corpusRoot(), caldBefore);
+        QVERIFY(noModalDialogs(window));
+    }
+
     void corpusChangesClearOldResultsAndDocuments()
     {
         if (!m_dictionary->isReady()) {
@@ -263,12 +304,16 @@ private Q_SLOTS:
         QCOMPARE(preferences.corpusFolder(), saved);
         QCOMPARE(controller()->document(), old);
 
-        // Reopening a valid corpus invalidates pending work, results, history
-        // and documents, even if its entries happen to have the same IDs.
+        // Reopening a valid corpus invalidates pending work, results and
+        // documents, even if its entries happen to have the same IDs. The
+        // history is kept: each page names its source, and one of a source
+        // that is no longer configured does not open.
+        const QStringList history = controller()->historyTitles();
+        QVERIFY(!history.isEmpty());
         QVERIFY(m_dictionary->openCorpusWithIndex(qEnvironmentVariable("CALD_TEST_CORPUS"), qEnvironmentVariable("CALD_TEST_INDEX")));
         QVERIFY(controller()->entryId().isEmpty());
         QVERIFY(controller()->cachedEntries().isEmpty());
-        QVERIFY(controller()->historyTitles().isEmpty());
+        QCOMPARE(controller()->historyTitles(), history);
         QVERIFY(!controller()->document());
         QQuickItem *lookup = m_window->findChild<QQuickItem *>(QStringLiteral("lookupPage"));
         QVERIFY(lookup);

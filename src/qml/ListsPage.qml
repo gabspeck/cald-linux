@@ -116,10 +116,13 @@ Kirigami.Page {
                     id: savedEntry
                     required property int index
                     required property string label
+                    // The dictionary the entry was saved from ("CALD3", "OED2").
+                    required property string dictionaryLabel
                     width: ListView.view.width
                     height: Math.ceil(Kirigami.Units.gridUnit * 2.5 * preferences.textScale)
                     font.pointSize: Kirigami.Theme.defaultFont.pointSize * preferences.textScale
-                    text: savedEntry.label
+                    text: savedEntry.dictionaryLabel.length > 0 ? L10n.i18nc("@item entry, dictionary", "%1 · %2", savedEntry.label, savedEntry.dictionaryLabel)
+                                                                : savedEntry.label
                     highlighted: ListView.isCurrentItem
                     onClicked: control.setSelectedRow(savedEntry.index)
                     onDoubleClicked: {

@@ -12,7 +12,11 @@
 #include <KLocalizedString>
 
 #include "audioplayer.h"
+#include "cald3settings.h"
+#include "corpuslocation.h"
 #include "corpusimageprovider.h"
+#include "dictionary.h"
+#include "oed2source.h"
 #include "webcontent.h"
 #include "entryview.h"
 #include "preferences.h"
@@ -238,6 +242,42 @@ QQuickWindow *loadMainWindow(QQmlApplicationEngine &engine)
         });
     }
     return window;
+}
+
+void openDictionaries(Dictionary &dictionary, const QString &corpusOption, const QString &oedOption)
+{
+    using Kind = Dictionary::Kind;
+    const CorpusDiscovery cald = discoverCorpus(corpusOption, Settings::corpusFolder());
+    const Oed2Discovery oed = discoverOed2(oedOption, Settings::oedSource());
+    const bool haveCald = !cald.root.isEmpty();
+    const bool haveOed = oed.source != Oed2Discovery::Source::None && oed.problem.isEmpty();
+    const bool oedAsked = oed.source == Oed2Discovery::Source::Explicit || oed.source == Oed2Discovery::Source::Environment;
+    const bool caldAsked = cald.source == CorpusDiscovery::Source::Explicit || cald.source == CorpusDiscovery::Source::Environment;
+    Kind wanted = oedAsked ? Kind::Oed2 : caldAsked ? Kind::Cald3 : Settings::activeDictionary() == Settings::EnumActiveDictionary::Oed2 ? Kind::Oed2 : Kind::Cald3;
+    QString notice;
+    if (!oed.problem.isEmpty() && (oedAsked || !Settings::oedSource().isEmpty())) {
+        notice = oed.problem;
+    }
+    // The dictionary that was active cannot be reached (an unmounted disc, a
+    // moved folder): the other opens, and a passive message says so.
+    if (wanted == Kind::Oed2 && !haveOed && haveCald) {
+        wanted = Kind::Cald3;
+        if (notice.isEmpty() && !Settings::oedSource().isEmpty()) {
+            notice = QStringLiteral("The OED2 source %1 could not be reached, so CALD3 is open.").arg(Settings::oedSource());
+        }
+    } else if (wanted == Kind::Cald3 && !haveCald && haveOed) {
+        wanted = Kind::Oed2;
+        if (!Settings::corpusFolder().isEmpty()) {
+            notice = QStringLiteral("The CALD3 folder %1 could not be reached, so OED2 is open.").arg(Settings::corpusFolder());
+        }
+    }
+    if (haveCald) {
+        dictionary.openCorpus(cald.root, wanted == Kind::Cald3);
+    }
+    if (haveOed) {
+        dictionary.openOed(oed.location.path, wanted == Kind::Oed2);
+    }
+    dictionary.setNotice(notice);
 }
 
 }

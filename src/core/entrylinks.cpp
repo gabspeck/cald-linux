@@ -44,6 +44,11 @@ QString entryLink(const QString &entryId, const QString &focus)
     return QStringLiteral("cald:entry/") + entryId + (focus.isEmpty() ? QString() : u'#' + encode(focus));
 }
 
+QString oedEntryLink(const QString &entryId, const QString &focus)
+{
+    return QStringLiteral("cald:oed/") + entryId + (focus.isEmpty() || focus == entryId ? QString() : u'#' + focus);
+}
+
 QString categoryLink(const QString &code, const QStringList &also)
 {
     return QStringLiteral("cald:category/") + encode(code) + (also.isEmpty() ? QString() : QStringLiteral("?also=") + encode(also.join(u',')));
@@ -112,6 +117,19 @@ EntryLink parseEntryLink(const QString &link)
         }
         if (!given.isEmpty()) {
             throw invalid(QStringLiteral("entry links take no arguments"));
+        }
+        return result;
+    }
+    if (kind == u"oed") {
+        static const QRegularExpression entry(QStringLiteral("^e\\d{1,7}$"));
+        static const QRegularExpression anchor(QStringLiteral("^e\\d{1,7}\\.q?\\d{1,6}$"));
+        result.kind = EntryLink::Kind::Entry;
+        result.oed = true;
+        result.target = body.toString();
+        result.fragment = fragment.toString();
+        if (!entry.match(result.target).hasMatch() || !given.isEmpty()
+            || (!result.fragment.isEmpty() && (!anchor.match(result.fragment).hasMatch() || !result.fragment.startsWith(result.target + u'.')))) {
+            throw invalid(QStringLiteral("OED2 entry %1").arg(link.left(80)));
         }
         return result;
     }

@@ -1,4 +1,5 @@
 #include <QCryptographicHash>
+#include <cstring>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QLockFile>
@@ -188,6 +189,28 @@ private Q_SLOTS:
         QVERIFY_THROWS_EXCEPTION(cald::IndexError, SearchIndex::open(write(QStringLiteral("version.cidx"), version)));
         QVERIFY_THROWS_EXCEPTION(cald::IndexError, SearchIndex::open(m_index, QByteArray(64, '0')));
         QVERIFY_THROWS_EXCEPTION(cald::IndexError, SearchIndex::open(m_dir.filePath(QStringLiteral("absent.cidx"))));
+    }
+
+    // Each dictionary opens only its own kind of index.
+    void indexesOfTheOtherDictionaryAreRefused()
+    {
+        QVERIFY_THROWS_EXCEPTION(cald::IndexError, SearchIndex::open(m_index, {}, false, IndexKind::Oed2));
+        // A hand-built OED2 index with no sections: header only.
+        Header header{};
+        std::memcpy(header.magic, OedMagic, sizeof(OedMagic));
+        header.version = OedFormatVersion;
+        header.byteOrder = ByteOrderMark;
+        header.fileSize = sizeof(Header);
+        const QString path = m_dir.filePath(QStringLiteral("oed2.cidx"));
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        file.write(reinterpret_cast<const char *>(&header), sizeof(header));
+        file.close();
+        const auto oed = SearchIndex::open(path, {}, true, IndexKind::Oed2);
+        QCOMPARE(oed->kind(), IndexKind::Oed2);
+        QVERIFY_THROWS_EXCEPTION(cald::IndexError, oed->oedEntries());
+        QVERIFY_THROWS_EXCEPTION(cald::IndexError, SearchIndex::open(path));
+        QCOMPARE(SearchIndex::open(m_index)->kind(), IndexKind::Cald3);
     }
 };
 

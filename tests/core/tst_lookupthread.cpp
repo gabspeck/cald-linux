@@ -5,6 +5,7 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
+#include <QThread>
 
 #include <atomic>
 
@@ -106,6 +107,44 @@ private Q_SLOTS:
         QTRY_VERIFY(sawCancel);
         QTest::qWait(20);
         QVERIFY(!delivered);
+    }
+
+    // Background work gives way: once any other request is waiting behind it,
+    // it reads as cancelled, stops, and its result is not delivered; the
+    // waiting request runs next. Alone, background work completes.
+    void backgroundWorkGivesWayToRequests()
+    {
+        LookupThread thread;
+        cald::RequestChannel background;
+        std::atomic<bool> started = false;
+        std::atomic<bool> sawCancel = false;
+        bool backgroundDelivered = false;
+        thread.submitBackground(background, [&](const LookupThread::Cancelled &cancelled) {
+            started = true;
+            QElapsedTimer timer;
+            timer.start();
+            while (!cancelled() && timer.elapsed() < 5000) {
+                QThread::msleep(1);
+            }
+            sawCancel = cancelled();
+            return std::any(true);
+        }, [&](std::any, std::exception_ptr) { backgroundDelivered = true; });
+        QTRY_VERIFY(started);
+        QElapsedTimer waited;
+        waited.start();
+        bool lookupDelivered = false;
+        thread.submit(0, [](const LookupThread::Cancelled &) { return std::any(1); }, [&](std::any, std::exception_ptr) { lookupDelivered = true; });
+        QTRY_VERIFY(lookupDelivered);
+        QVERIFY2(waited.elapsed() < 1000, qPrintable(QString::number(waited.elapsed())));
+        QVERIFY(sawCancel);
+        QTest::qWait(50);
+        QVERIFY(!backgroundDelivered);
+
+        // With nothing waiting, it runs to completion and is delivered.
+        bool alone = false;
+        thread.submitBackground(background, [](const LookupThread::Cancelled &cancelled) { return std::any(!cancelled()); },
+                                [&](std::any result, std::exception_ptr) { alone = std::any_cast<bool>(result); });
+        QTRY_VERIFY(alone);
     }
 
     void channelsAreIndependent()

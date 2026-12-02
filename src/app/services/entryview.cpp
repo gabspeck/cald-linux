@@ -294,6 +294,23 @@ QSGNode *EntryView::updatePaintNode(QSGNode *old, UpdatePaintNodeData *)
         auto *batch = new QSGNode;
         root->appendChildNode(batch);
         root->batches[batchFirst] = batch;
+        // Words of a full-text query, behind the text.
+        const auto &highlights = m_document->highlights;
+        auto highlight = std::lower_bound(highlights.begin(), highlights.end(), batchFirst,
+            [](const cald::EntryDocument::Highlight &h, int paragraph) { return h.paragraph < paragraph; });
+        for (; highlight != highlights.end() && highlight->paragraph <= batchLast; ++highlight) {
+            const QTextLayout *layout = paragraphs[size_t(highlight->paragraph)].layout.get();
+            const QTextLine line = layout ? layout->lineForTextPosition(highlight->start) : QTextLine();
+            if (!line.isValid()) {
+                continue;
+            }
+            const qreal x1 = line.cursorToX(highlight->start);
+            const qreal x2 = line.cursorToX(qMin(highlight->end, line.textStart() + line.textLength()));
+            QSGRectangleNode *mark = window()->createRectangleNode();
+            mark->setRect(QRectF(layout->position().x() + x1 - 1, layout->position().y() + line.y(), x2 - x1 + 2, line.height()));
+            mark->setColor(m_focusColor.isValid() ? QColor(m_focusColor.red(), m_focusColor.green(), m_focusColor.blue(), 70) : QColor(255, 200, 0, 90));
+            batch->appendChildNode(mark);
+        }
         QSGTextNode *node = window()->createTextNode();
         node->setColor(m_textColor);
         batch->appendChildNode(node);

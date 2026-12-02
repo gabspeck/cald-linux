@@ -65,9 +65,16 @@ class SearchIndex
 {
 public:
     // Throws IndexError when the file is missing, from another format version,
-    // damaged, or (when `expectedIdentity` is set) built for another corpus.
-    static std::unique_ptr<SearchIndex> open(const QString &path, const QByteArray &expectedIdentity = {}, bool verifyChecksums = false);
+    // damaged, an index of another dictionary kind, or (when
+    // `expectedIdentity` is set) built for another corpus.
+    static std::unique_ptr<SearchIndex> open(const QString &path, const QByteArray &expectedIdentity = {}, bool verifyChecksums = false,
+                                             index::IndexKind kind = index::IndexKind::Cald3);
     ~SearchIndex();
+
+    index::IndexKind kind() const
+    {
+        return m_kind;
+    }
 
     QByteArray metadataIdentity() const;
     QByteArray contentHash() const;
@@ -101,6 +108,12 @@ public:
     qint64 fileCount(int resourceCollection) const;
     QString filePath(int resourceCollection, qint64 row) const;
 
+    // OED2 indexes only (see indexformat.h).
+    std::span<const index::OedEntryRecord> oedEntries() const;
+    std::span<const index::OedSenseRecord> oedSenses() const;
+    std::span<const quint32> oedHeadwordEntries() const;
+    std::span<const index::OedLinkRecord> oedLinks() const;
+
 private:
     SearchIndex() = default;
     QByteArrayView section(quint32 id) const;
@@ -112,6 +125,7 @@ private:
     const uchar *m_data = nullptr;
     qint64 m_size = 0;
     const index::Header *m_header = nullptr;
+    index::IndexKind m_kind = index::IndexKind::Cald3;
     std::span<const index::SectionEntry> m_sections;
     ReleasableMapping m_release; // destroyed before the map
 };

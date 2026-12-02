@@ -6,6 +6,7 @@
 #include <QScreen>
 
 #include "dictionary.h"
+#include "dictionarybackend.h"
 #include "normalize.h"
 #include "searchindex.h"
 
@@ -95,10 +96,30 @@ void SessionState::setQuery(const QString &query)
     scheduleSave();
 }
 
+void SessionState::setFullText(bool fullText)
+{
+    if (m_fullText == fullText) {
+        return;
+    }
+    m_fullText = fullText;
+    Q_EMIT fullTextChanged();
+    if (m_initialized) {
+        KConfigGroup session(m_config, QStringLiteral("Session"));
+        session.writeEntry("FullText", fullText);
+        m_save.start();
+    }
+}
+
 void SessionState::initialize()
 {
     if (m_initialized) {
         return;
+    }
+    {
+        const KConfigGroup session(m_config, QStringLiteral("Session"));
+        if (session.readEntry("FullText", false)) {
+            Q_EMIT restoreFullText(true);
+        }
     }
     if (m_window) {
         const KConfigGroup geometry(m_config, QStringLiteral("MainWindow"));
@@ -142,12 +163,16 @@ void SessionState::initialize()
         connect(m_library, &PersonalLibrary::selectionChanged, this, &SessionState::scheduleSave);
     }
     if (Dictionary *dictionary = Dictionary::instance()) {
-        connect(dictionary, &Dictionary::corpusChanged, this, [this] {
+        auto rebind = [this] {
             ++m_epoch;
             m_activity = 0;
             m_bound = false;
             m_restoring = false;
-        });
+        };
+        // A switch, or another folder or disc, keeps the history: one
+        // sequence for both dictionaries, each page with its own source. It
+        // is not loaded again, which would show its current page anew.
+        connect(dictionary, &Dictionary::sourceReopened, this, [rebind] { rebind(); });
     }
     tryRestore();
 }
@@ -177,6 +202,15 @@ void SessionState::tryRestore()
     if (m_bound && m_identity == m_library->identity()) {
         return;
     }
+    if (m_historyLoaded) {
+        // Switched dictionaries: the history continues; only the search
+        // saved per dictionary follows the active one.
+        flush();
+        m_identity = m_library->identity();
+        m_corpus = m_library->corpusId();
+        m_bound = true;
+        return;
+    }
     flush(); // preserve the previous corpus's last captured reading state
     m_identity = m_library->identity();
     m_corpus = m_library->corpusId();
@@ -185,29 +219,34 @@ void SessionState::tryRestore()
     const quint64 epoch = m_epoch;
     const quint64 activity = m_activity;
     const bool alreadyUsed = m_activity > 0;
-    const qint64 corpus = m_corpus;
-    const auto index = Dictionary::instance()->index();
+    Dictionary *dictionary = Dictionary::instance();
+    const std::shared_ptr<const cald::DictionaryBackend> backends[2] = {dictionary->backend(Dictionary::Kind::Cald3),
+                                                                        dictionary->backend(Dictionary::Kind::Oed2)};
     const KConfigGroup group(m_config, QStringLiteral("Corpus-") + QString::fromLatin1(m_identity.toHex()));
-    const int position = group.readEntry("HistoryPosition", -1);
+    const KConfigGroup session(m_config, QStringLiteral("Session"));
+    const int position = session.readEntry("HistoryPosition", -1);
     const QString query = group.readEntry("LastQuery", QString());
-    const qint64 selectedList = group.readEntry("SelectedList", qint64(-1));
+    const qint64 selectedList = session.readEntry("SelectedList", qint64(-1));
     QPointer<SessionState> self(this);
-    m_library->storage().transact([corpus, index](QSqlDatabase &db) -> QVariant {
+    m_library->storage().transact([backends](QSqlDatabase &db) -> QVariant {
+        // One history for both dictionaries, each page with its own.
         QVariantList entries;
-        auto saved = cald::PersonalData::execute(db, QStringLiteral("SELECT entry_id, sense_id, query, scroll FROM history "
-                                                                  "WHERE corpus_id = ? ORDER BY position LIMIT 20"), {corpus});
+        auto saved = cald::PersonalData::execute(db, QStringLiteral("SELECT h.entry_id, h.sense_id, h.query, h.scroll, h.corpus_id, c.kind, c.identity "
+                                                                  "FROM history h JOIN corpus c ON c.id = h.corpus_id ORDER BY h.position LIMIT 20"));
         while (saved.next()) {
             const QString id = saved.value(0).toString();
+            const int kind = saved.value(5).toString() == u"oed2" ? int(Dictionary::Kind::Oed2) : int(Dictionary::Kind::Cald3);
+            const auto &backend = backends[kind];
             QString title;
-            const quint32 anchor = index->findAnchor(id.toUtf8());
-            if (anchor != cald::index::NoEntry) {
-                title = cald::plainText(index->string(index->entries()[index->anchors()[anchor].entry].title)).simplified();
+            if (backend && QString::fromLatin1(backend->identity()) == saved.value(6).toString() && backend->hasEntry(id)) {
+                title = cald::plainText(backend->entryLabel(id)).simplified();
             }
             if (id.startsWith(u"extra/wordbuild/")) title = tr("Word building");
             if (id.startsWith(u"extra/vending/")) title = tr("Verb endings");
             entries.append(QVariantMap{{QStringLiteral("entryId"), id}, {QStringLiteral("senseId"), saved.value(1)},
                                        {QStringLiteral("query"), saved.value(2)}, {QStringLiteral("scroll"), saved.value(3)},
-                                       {QStringLiteral("title"), title}});
+                                       {QStringLiteral("title"), title}, {QStringLiteral("dictionary"), kind},
+                                       {QStringLiteral("corpusId"), saved.value(4)}, {QStringLiteral("identity"), saved.value(6).toString().toLatin1()}});
         }
         return entries;
     }, [self, epoch, activity, alreadyUsed, position, query, selectedList](QVariant value, QString error) {
@@ -223,12 +262,14 @@ void SessionState::tryRestore()
                                                         {QStringLiteral("position"), restoredPosition}});
             }
             Q_EMIT self->restoreQuery(query);
+            self->restoreOtherReading();
             if (selectedList > 0) {
                 self->m_library->selectList(selectedList);
             }
             self->m_applying = false;
         }
         self->m_restoring = false;
+        self->m_historyLoaded = error.isEmpty();
         self->m_error = error;
         Q_EMIT self->stateChanged();
         self->scheduleSave();
@@ -262,21 +303,58 @@ void SessionState::flush()
     }
     if (m_historyDirty && m_library && m_corpus > 0) {
         const QVariantMap history = m_history;
-        const qint64 corpus = m_corpus;
         KConfigGroup state(m_config, QStringLiteral("Corpus-") + QString::fromLatin1(m_identity.toHex()));
         state.writeEntry("LastQuery", m_query);
-        state.writeEntry("HistoryPosition", history.value(QStringLiteral("position"), -1).toInt());
-        state.writeEntry("SelectedList", m_library->selectedList());
+        // What each dictionary shows, so a switch after a restart returns to it.
+        if (Dictionary *dictionary = Dictionary::instance()) {
+            for (const Dictionary::Kind kind : {Dictionary::Kind::Cald3, Dictionary::Kind::Oed2}) {
+                const auto backend = dictionary->backend(kind);
+                const QVariantMap reading = m_controller->reading(int(kind));
+                if (!backend || reading.isEmpty()) {
+                    continue;
+                }
+                KConfigGroup group(m_config, QStringLiteral("Corpus-") + QString::fromLatin1(backend->identity().toHex()));
+                group.writeEntry("LastEntry", reading.value(QStringLiteral("entryId")).toString());
+                group.writeEntry("LastFocus", reading.value(QStringLiteral("focus")).toString());
+                group.writeEntry("LastScroll", reading.value(QStringLiteral("scroll")).toDouble());
+                if (kind != dictionary->activeKind()) {
+                    group.writeEntry("LastQuery", reading.value(QStringLiteral("query")).toString());
+                }
+            }
+        }
+        KConfigGroup session(m_config, QStringLiteral("Session"));
+        session.writeEntry("HistoryPosition", history.value(QStringLiteral("position"), -1).toInt());
+        session.writeEntry("SelectedList", m_library->selectedList());
+        // Each page's corpus row: kept from the saved history, else that of
+        // the source it was opened from, else that of its open dictionary
+        // when it was opened from that one.
+        QVariantList entries;
+        Dictionary *dictionary = Dictionary::instance();
+        for (const QVariant &value : history.value(QStringLiteral("entries")).toList()) {
+            QVariantMap row = value.toMap();
+            if (row.value(QStringLiteral("corpusId")).toLongLong() <= 0) {
+                const auto kind = Dictionary::Kind(row.value(QStringLiteral("dictionary")).toInt());
+                const QByteArray identity = row.value(QStringLiteral("identity")).toByteArray();
+                const auto backend = dictionary ? dictionary->backend(kind) : nullptr;
+                qint64 corpus = identity.isEmpty() ? 0 : m_library->corpusIdOf(identity);
+                if (corpus <= 0 && (identity.isEmpty() || (backend && backend->identity() == identity))) {
+                    corpus = m_library->corpusId(kind);
+                }
+                row.insert(QStringLiteral("corpusId"), corpus);
+            }
+            if (row.value(QStringLiteral("corpusId")).toLongLong() > 0) {
+                entries.append(row);
+            }
+        }
         m_historyDirty = false;
         QPointer<SessionState> self(this);
-        m_library->storage().transact([corpus, history](QSqlDatabase &db) -> QVariant {
-            cald::PersonalData::execute(db, QStringLiteral("DELETE FROM history WHERE corpus_id = ?"), {corpus});
-            const QVariantList entries = history.value(QStringLiteral("entries")).toList();
+        m_library->storage().transact([entries](QSqlDatabase &db) -> QVariant {
+            cald::PersonalData::execute(db, QStringLiteral("DELETE FROM history"));
             for (int i = 0; i < entries.size(); ++i) {
                 const QVariantMap row = entries.at(i).toMap();
-                cald::PersonalData::execute(db, QStringLiteral("INSERT INTO history(corpus_id, position, entry_id, sense_id, query, scroll) VALUES(?, ?, ?, ?, ?, ?)"),
-                                           {corpus, i, text(row.value(QStringLiteral("entryId"))), text(row.value(QStringLiteral("senseId"))),
-                                            text(row.value(QStringLiteral("query"))), row.value(QStringLiteral("scroll"))});
+                cald::PersonalData::execute(db, QStringLiteral("INSERT INTO history(position, corpus_id, entry_id, sense_id, query, scroll) VALUES(?, ?, ?, ?, ?, ?)"),
+                                           {i, row.value(QStringLiteral("corpusId")), text(row.value(QStringLiteral("entryId"))),
+                                            text(row.value(QStringLiteral("senseId"))), text(row.value(QStringLiteral("query"))), row.value(QStringLiteral("scroll"))});
             }
             return {};
         }, [self](QVariant, QString error) {
@@ -291,4 +369,23 @@ void SessionState::flush()
         m_error = tr("Window state could not be saved. Check the state folder's permissions.");
         Q_EMIT stateChanged();
     }
+}
+
+void SessionState::restoreOtherReading()
+{
+    // The inactive dictionary's last page, shown when the user switches to it.
+    Dictionary *dictionary = Dictionary::instance();
+    if (!dictionary || !m_controller) {
+        return;
+    }
+    const auto other = dictionary->activeKind() == Dictionary::Kind::Oed2 ? Dictionary::Kind::Cald3 : Dictionary::Kind::Oed2;
+    const auto backend = dictionary->backend(other);
+    if (!backend) {
+        return;
+    }
+    const KConfigGroup group(m_config, QStringLiteral("Corpus-") + QString::fromLatin1(backend->identity().toHex()));
+    m_controller->setReading(int(other), {{QStringLiteral("entryId"), group.readEntry("LastEntry", QString())},
+                                          {QStringLiteral("focus"), group.readEntry("LastFocus", QString())},
+                                          {QStringLiteral("scroll"), group.readEntry("LastScroll", 0.0)},
+                                          {QStringLiteral("query"), group.readEntry("LastQuery", QString())}});
 }

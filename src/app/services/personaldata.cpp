@@ -1,6 +1,5 @@
 #include "personaldata.h"
 
-#include <QDateTime>
 #include <QDir>
 #include <QFileInfo>
 #include <QPointer>
@@ -20,41 +19,43 @@ int version(QSqlDatabase &db)
     return query.value(0).toInt();
 }
 
-void createSchema(QSqlDatabase &db)
+// Schema 2: lists, notes and history hold items of any dictionary; each
+// item names its dictionary (corpus) row. See docs/personal-data.md.
+const QStringList &schemaStatements()
 {
-    const QStringList statements{
-        QStringLiteral("CREATE TABLE corpus (id INTEGER PRIMARY KEY, identity TEXT NOT NULL UNIQUE)"),
-        QStringLiteral("CREATE TABLE list (id INTEGER PRIMARY KEY, corpus_id INTEGER NOT NULL REFERENCES corpus(id) ON DELETE CASCADE, "
-                       "name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 100), name_key TEXT NOT NULL, created TEXT NOT NULL, "
-                       "UNIQUE(corpus_id, name_key))"),
+    static const QStringList statements{
+        QStringLiteral("CREATE TABLE corpus (id INTEGER PRIMARY KEY, identity TEXT NOT NULL UNIQUE, "
+                       "kind TEXT NOT NULL DEFAULT 'cald3' CHECK(kind IN ('cald3', 'oed2')), label TEXT NOT NULL DEFAULT 'CALD3')"),
+        QStringLiteral("CREATE TABLE list (id INTEGER PRIMARY KEY, "
+                       "name TEXT NOT NULL CHECK(length(trim(name)) BETWEEN 1 AND 100), name_key TEXT NOT NULL UNIQUE, created TEXT NOT NULL)"),
         QStringLiteral("CREATE TABLE list_item (list_id INTEGER NOT NULL REFERENCES list(id) ON DELETE CASCADE, "
+                       "corpus_id INTEGER NOT NULL REFERENCES corpus(id) ON DELETE CASCADE, "
                        "entry_id TEXT NOT NULL, sense_id TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL CHECK(position >= 0), "
-                       "PRIMARY KEY(list_id, entry_id, sense_id), UNIQUE(list_id, position))"),
+                       "PRIMARY KEY(list_id, corpus_id, entry_id, sense_id), UNIQUE(list_id, position))"),
         QStringLiteral("CREATE TABLE note (corpus_id INTEGER NOT NULL REFERENCES corpus(id) ON DELETE CASCADE, "
                        "entry_id TEXT NOT NULL, sense_id TEXT NOT NULL DEFAULT '', title TEXT NOT NULL DEFAULT '', "
                        "body TEXT NOT NULL, modified TEXT NOT NULL, PRIMARY KEY(corpus_id, entry_id, sense_id))"),
-        QStringLiteral("CREATE TABLE history (corpus_id INTEGER NOT NULL REFERENCES corpus(id) ON DELETE CASCADE, "
-                       "position INTEGER NOT NULL CHECK(position >= 0), entry_id TEXT NOT NULL, sense_id TEXT NOT NULL DEFAULT '', "
-                       "query TEXT NOT NULL, scroll REAL NOT NULL DEFAULT 0 CHECK(scroll >= 0), PRIMARY KEY(corpus_id, position))")};
-    for (const QString &statement : statements) {
+        QStringLiteral("CREATE TABLE history (position INTEGER PRIMARY KEY CHECK(position >= 0), "
+                       "corpus_id INTEGER NOT NULL REFERENCES corpus(id) ON DELETE CASCADE, entry_id TEXT NOT NULL, "
+                       "sense_id TEXT NOT NULL DEFAULT '', query TEXT NOT NULL, scroll REAL NOT NULL DEFAULT 0 CHECK(scroll >= 0))")};
+    return statements;
+}
+
+void createSchema(QSqlDatabase &db)
+{
+    for (const QString &statement : schemaStatements()) {
         PersonalData::execute(db, statement);
     }
 }
 
-QString migrate(QSqlDatabase &db, const QString &path, int previous)
+// Schema 2 is the only format. It is created in an empty database; a
+// database of any other version, or an unversioned one with tables, is
+// refused and left as it is. Nothing converts data written in another format.
+void createInEmpty(QSqlDatabase &db, int previous)
 {
-    // Version zero is the empty starting format. Never infer a conversion of
-    // an unversioned database containing unknown tables (including prototypes).
     if (previous != 0 || !db.tables().isEmpty()) {
         throw PersonalDataError(PersonalData::tr("The personal database format is not recognized. Keep the file and open a compatible version of CALD3."));
     }
-    const QString backup = path + QStringLiteral(".before-v%1-%2-%3.sqlite")
-                                      .arg(PersonalData::SchemaVersion)
-                                      .arg(QDateTime::currentDateTimeUtc().toString(QStringLiteral("yyyyMMddTHHmmsszzz")),
-                                           QUuid::createUuid().toString(QUuid::WithoutBraces));
-    // VACUUM INTO includes committed WAL data and produces a self-contained,
-    // recoverable snapshot. If it fails, no migration is attempted.
-    PersonalData::execute(db, QStringLiteral("VACUUM INTO ?"), {backup});
     if (!db.transaction()) {
         throw PersonalDataError(db.lastError().text());
     }
@@ -68,7 +69,6 @@ QString migrate(QSqlDatabase &db, const QString &path, int previous)
         db.rollback();
         throw;
     }
-    return backup;
 }
 }
 
@@ -118,7 +118,6 @@ PersonalData::PersonalData(const QString &path, QObject *parent)
     QPointer<PersonalData> self(this);
     QMetaObject::invokeMethod(m_worker, [worker = m_worker, path = m_path, self] {
         State state = State::Unavailable;
-        QString backup;
         try {
             if (!QDir().mkpath(QFileInfo(path).absolutePath())) {
                 throw PersonalDataError(tr("The personal-data folder could not be created. Check its permissions."));
@@ -134,8 +133,8 @@ PersonalData::PersonalData(const QString &path, QObject *parent)
                 state = State::NewerSchema;
                 throw PersonalDataError(tr("This personal database needs a newer version of CALD3. Open it with that version; dictionary lookup is still available."));
             }
-            if (previous < SchemaVersion) {
-                backup = migrate(worker->database, path, previous);
+            if (previous != SchemaVersion) {
+                createInEmpty(worker->database, previous);
             }
             // Only change journal settings after ruling out a newer format.
             auto journal = execute(worker->database, QStringLiteral("PRAGMA journal_mode = WAL"));
@@ -148,11 +147,11 @@ PersonalData::PersonalData(const QString &path, QObject *parent)
             // Prepare against every table, detecting a damaged schema before
             // reporting it ready. Statements return no personal content.
             for (const QString &sql : {
-                     QStringLiteral("SELECT id, identity FROM corpus LIMIT 0"),
-                     QStringLiteral("SELECT id, corpus_id, name, name_key, created FROM list LIMIT 0"),
-                     QStringLiteral("SELECT list_id, entry_id, sense_id, position FROM list_item LIMIT 0"),
+                     QStringLiteral("SELECT id, identity, kind, label FROM corpus LIMIT 0"),
+                     QStringLiteral("SELECT id, name, name_key, created FROM list LIMIT 0"),
+                     QStringLiteral("SELECT list_id, corpus_id, entry_id, sense_id, position FROM list_item LIMIT 0"),
                      QStringLiteral("SELECT corpus_id, entry_id, sense_id, title, body, modified FROM note LIMIT 0"),
-                     QStringLiteral("SELECT corpus_id, position, entry_id, sense_id, query, scroll FROM history LIMIT 0")}) {
+                     QStringLiteral("SELECT position, corpus_id, entry_id, sense_id, query, scroll FROM history LIMIT 0")}) {
                 execute(worker->database, sql);
             }
             worker->ready = true;
@@ -161,11 +160,10 @@ PersonalData::PersonalData(const QString &path, QObject *parent)
             worker->error = QString::fromUtf8(error.what());
             worker->close();
         }
-        QMetaObject::invokeMethod(self, [self, state, error = worker->error, backup] {
+        QMetaObject::invokeMethod(self, [self, state, error = worker->error] {
             if (self) {
                 self->m_state = state;
                 self->m_error = error;
-                self->m_backup = backup;
                 Q_EMIT self->stateChanged();
             }
         });

@@ -10,6 +10,7 @@
 
 #include <memory>
 
+#include "dictionary.h"
 #include "entrydocument.h"
 #include "entryview.h"
 #include "lookupthread.h"
@@ -32,6 +33,9 @@ class EntryController : public QObject
     Q_PROPERTY(QString focusId READ focusId NOTIFY opened FINAL)
     Q_PROPERTY(bool loading READ isLoading NOTIFY loadingChanged FINAL)
     Q_PROPERTY(QString errorMessage READ errorMessage NOTIFY errorMessageChanged FINAL)
+    // The error is a dictionary that is not configured or cannot be reached;
+    // the page offers the dictionary settings.
+    Q_PROPERTY(bool sourceMissing READ sourceMissing NOTIFY errorMessageChanged FINAL)
     Q_PROPERTY(bool canGoBack READ canGoBack NOTIFY historyChanged FINAL)
     Q_PROPERTY(bool canGoForward READ canGoForward NOTIFY historyChanged FINAL)
     Q_PROPERTY(QStringList historyTitles READ historyTitles NOTIFY historyChanged FINAL)
@@ -72,6 +76,10 @@ public:
     {
         return m_error;
     }
+    bool sourceMissing() const
+    {
+        return m_sourceMissing;
+    }
 
     void setOptions(const cald::EntryOptions &options);
     const cald::EntryOptions &options() const
@@ -83,11 +91,17 @@ public:
         return m_document;
     }
 
-    // Opens an entry at `highlight` (or `focus`), outlining `focus` and boxing
-    // `context`, as a search result does. A non-negative `scrollY` restores a
-    // reading position instead.
+    // Opens an entry of the active dictionary at `highlight` (or `focus`),
+    // outlining `focus` and boxing `context`, as a search result does. A
+    // non-negative `scrollY` restores a reading position instead. `terms`
+    // (OED2 full-text results) are the query's words, highlighted in the text.
     Q_INVOKABLE void open(const QString &entryId, const QString &focus = {}, const QString &context = {}, const QString &highlight = {},
-                          qreal scrollY = -1);
+                          qreal scrollY = -1, const QStringList &terms = {});
+    // Opens an entry of `dictionary` (a Dictionary::Kind), switching to it
+    // first when it is not active (lists, notes and history of the other
+    // dictionary). Returns false, without switching, when that dictionary
+    // is not configured or not reachable.
+    Q_INVOKABLE bool openIn(int dictionary, const QString &entryId, const QString &focus = {}, qreal scrollY = -1);
     // The current reading position (the Flickable's contentY).
     Q_INVOKABLE qreal scrollPosition() const;
     // Opens a word-building or verb-ending page.
@@ -128,6 +142,13 @@ public:
     Q_INVOKABLE void clearHistory();
     static constexpr int HistorySize = 20;
     QVariantMap historyState() const;
+    // What a dictionary (Dictionary::Kind) shows: entryId, focus, scroll and
+    // query; the active one's current page, the other's when it was left.
+    // An empty map when it showed nothing.
+    QVariantMap reading(int dictionary) const;
+    // Sets what the inactive dictionary shows when the user switches to it
+    // (a saved session).
+    void setReading(int dictionary, const QVariantMap &reading);
     void restoreHistoryState(const QVariantMap &state);
     // The whole page as text, with the dictionary's attribution.
     Q_INVOKABLE QString pageText() const;
@@ -137,9 +158,14 @@ public:
     // Prefetches what looking up `text` would open: its first search result,
     // or the headword with that exact label.
     Q_INVOKABLE void prefetchLookup(const QString &text);
-    // Entries held ready, most recent first (at most CacheSize).
+    // Entries held ready, most recent first: at most CacheSize, and beyond the
+    // most recent one at most CacheCharacters of text, since a laid-out
+    // document costs about 140 bytes per character. The largest CALD3 entries
+    // hold 20,000 to 40,000 characters, the largest OED2 entries a few
+    // hundred thousand.
     QStringList cachedEntries() const;
     static constexpr int CacheSize = 8;
+    static constexpr qsizetype CacheCharacters = 200000;
 
 Q_SIGNALS:
     void viewChanged();
@@ -173,6 +199,14 @@ Q_SIGNALS:
 
 private:
     struct Request {
+        Dictionary::Kind kind = Dictionary::Kind::Cald3;
+        // The personal-data corpus row of a page restored from saved
+        // history, kept when its dictionary is not open (0: by kind).
+        qint64 corpus = 0;
+        // The identity of the source the page was opened from (empty: not
+        // known yet). A page of a source that was since replaced or removed
+        // does not open from the history.
+        QByteArray source;
         QString entryId;
         QString focus;
         QString context;
@@ -181,6 +215,9 @@ private:
         // A relayout keeps the paragraph at the viewport top in place.
         int keepParagraph = -1;
         qreal keepOffset = 0;
+        // Set when the page was a first part (from a sense on): keepParagraph
+        // counts from this anchor, since the rebuilt page is the whole entry.
+        QString keepAnchor;
         // A supplement page instead of an entry.
         QString collection;
         QString path;
@@ -196,7 +233,24 @@ private:
         // History: the search text and the page title.
         QString query;
         QString title;
+        // OED2 full-text results: the words to highlight.
+        QStringList terms;
     };
+    // What a dictionary showed when the user switched away from it.
+    struct Reading {
+        Request request;
+        qreal scrollY = 0;
+        QString query;
+        bool valid = false;
+    };
+    void dictionarySwitched();
+    // Keeps what the active dictionary shows, for a switch back to it.
+    void rememberReading();
+    // A source was replaced or removed: drops what belongs to it.
+    void sourceReopened(Dictionary::Kind kind);
+    // Whether a history page can open now; reports why not when `report`.
+    bool canOpen(const Request &request, bool report);
+    void showRest(const Request &request, std::shared_ptr<cald::EntryDocument> document);
     void record(const Request &request);
     void restore(int position);
     QString cacheKey(const Request &request) const;
@@ -204,6 +258,8 @@ private:
     void store(const QString &key, std::shared_ptr<cald::EntryDocument> document);
     void start(const Request &request);
     void shown(const Request &request, std::shared_ptr<cald::EntryDocument> document);
+    // The paragraph of `document` a relayout keeps in place, or -1.
+    static int keptParagraph(const Request &request, const cald::EntryDocument &document);
     void relayout();
     void applySettings();
     void setLoading(bool loading);
@@ -236,6 +292,11 @@ private:
     QString m_prefetchEntry;
     QString m_prefetchText; // resolved to an entry on the lookup thread
     bool m_discovery = false;
+    Reading m_readings[2];   // per Dictionary::Kind
+    bool m_switching = false; // this controller is switching the dictionary
+    bool m_sourceMissing = false;
+    // Reports that `kind`'s source is not configured or cannot be reached.
+    void reportMissingSource(Dictionary::Kind kind);
     cald::RequestChannel m_entryChannel;
     cald::RequestChannel m_restChannel;
     cald::RequestChannel m_prefetchChannel;

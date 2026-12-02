@@ -9,7 +9,8 @@ QHash<int, QByteArray> PersonalRowsModel::roleNames() const
 {
     return {{Qt::UserRole + 1, "rowId"}, {Qt::UserRole + 2, "name"}, {Qt::UserRole + 3, "entryId"},
             {Qt::UserRole + 4, "senseId"}, {Qt::UserRole + 5, "label"}, {Qt::UserRole + 6, "title"},
-            {Qt::UserRole + 7, "body"}, {Qt::UserRole + 8, "modified"}};
+            {Qt::UserRole + 7, "body"}, {Qt::UserRole + 8, "modified"}, {Qt::UserRole + 9, "dictionary"},
+            {Qt::UserRole + 10, "dictionaryLabel"}, {Qt::UserRole + 11, "corpusId"}};
 }
 
 QVariant PersonalRowsModel::data(const QModelIndex &index, int role) const

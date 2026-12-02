@@ -29,9 +29,14 @@ private:
     std::size_t m_size = 0;
 };
 
-// Releases resident pages of every registered mapping and returns free heap
-// pages to the system. Runs at most once per `minimumIntervalMs` (0 always
-// runs); returns whether it ran. Safe to call from any thread.
+// Releases resident pages of every registered mapping (about 1 ms with tens
+// of megabytes mapped, next to nothing otherwise). Safe to call from any
+// thread.
+void releaseMappings();
+
+// releaseMappings(), then returns free heap pages to the system. Runs at most
+// once per `minimumIntervalMs` (0 always runs); returns whether it ran. Safe
+// to call from any thread.
 bool releaseIdleMemory(int minimumIntervalMs = 0);
 
 // Runs releaseIdleMemory() on a pool thread after `delayMs` on the calling

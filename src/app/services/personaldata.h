@@ -32,7 +32,8 @@ class PersonalData : public QObject
 public:
     enum class State { Opening, Ready, Unavailable, NewerSchema };
     Q_ENUM(State)
-    static constexpr int SchemaVersion = 1;
+    // 2: lists and history shared by the dictionaries (docs/personal-data.md).
+    static constexpr int SchemaVersion = 2;
 
     using Work = std::function<QVariant(QSqlDatabase &)>;
     using Done = std::function<void(QVariant result, QString error)>;
@@ -44,7 +45,6 @@ public:
     State state() const { return m_state; }
     QString errorMessage() const { return m_error; }
     QString path() const { return m_path; }
-    QString backupPath() const { return m_backup; }
 
     // May be queued during Opening. A failed operation rolls back its whole
     // transaction. Work must not retain the connection or return SQL objects.
@@ -65,7 +65,6 @@ private:
     State m_state = State::Opening;
     QString m_path;
     QString m_error;
-    QString m_backup;
 };
 
 }

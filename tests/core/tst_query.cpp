@@ -1,9 +1,14 @@
 #include <QElapsedTimer>
+#include <QTemporaryDir>
 #include <QTest>
 
 #include <algorithm>
 
+#include "fixtures.h"
 #include "golden.h"
+#include "oed2fixtures.h"
+#include "oed2index.h"
+#include "oed2sample.h"
 #include "queryengine.h"
 #include "testindex.h"
 
@@ -37,14 +42,67 @@ class QueryTest : public QObject
     Q_OBJECT
 
     std::shared_ptr<const cald::SearchIndex> m_index;
+    // A synthetic OED2 disc's index (oed2sample.h).
+    QTemporaryDir m_dir;
+    std::shared_ptr<const cald::SearchIndex> m_oed;
+
+    std::vector<QString> oedIds(const QString &query, SearchCollection collection)
+    {
+        std::vector<QString> ids;
+        for (const cald::SearchResult &result : cald::QueryEngine(*m_oed).search(query, collection)) {
+            ids.push_back(m_oed->string(m_oed->anchors()[result.anchor].id));
+        }
+        return ids;
+    }
 
 private Q_SLOTS:
     void initTestCase()
     {
         m_index = openTestIndex();
-        if (!m_index) {
+        const QString disc = m_dir.filePath(QStringLiteral("OED2.DAT"));
+        fixtures::write(disc, oed2fixtures::dataFile(oed2fixtures::sgmlText(oed2sample::sgml())));
+        cald::buildOed2Index(disc, m_dir.filePath(QStringLiteral("oed2.cidx")));
+        m_oed = cald::SearchIndex::open(m_dir.filePath(QStringLiteral("oed2.cidx")), {}, false, IndexKind::Oed2);
+    }
+
+    void init()
+    {
+        if (!m_index && !QByteArray(QTest::currentTestFunction()).startsWith("oed")) {
             QSKIP("Set CALD_TEST_CORPUS (or CALD_TEST_INDEX) to run full-corpus query tests");
         }
+    }
+
+    // OED2 lookup: headwords, variant forms and lemmas, with the same syntax.
+    void oedForms()
+    {
+        using Ids = std::vector<QString>;
+        QCOMPARE(oedIds(QStringLiteral("deputte"), OedForms), Ids{QStringLiteral("e3")});         // variant form
+        QCOMPARE(oedIds(QStringLiteral("big book"), OedForms), Ids{QStringLiteral("e3.3")});      // <il> phrase
+        QCOMPARE(oedIds(QStringLiteral("\"big book\""), OedForms), Ids{QStringLiteral("e3.3")});
+        QCOMPARE(oedIds(QStringLiteral("*and"), OedForms), Ids{QStringLiteral("e4")});            // wildcard
+        QCOMPARE(oedIds(QStringLiteral("alph?"), OedForms), (Ids{QStringLiteral("e0"), QStringLiteral("e1"), QStringLiteral("e0.1")}));
+        QCOMPARE(oedIds(QStringLiteral("arrend | errand"), OedForms), (Ids{QStringLiteral("e2"), QStringLiteral("e4")}));
+        QCOMPARE(oedIds(QStringLiteral("ENCYCLOPÆDIA"), OedForms), Ids{QStringLiteral("e3")});
+        QCOMPARE(cald::QueryEngine(*m_oed).search(QStringLiteral("alpha"), OedForms, 1).size(), size_t(1));
+    }
+
+    // OED2 full text: adjacency within one element, every part of the entry.
+    void oedFullText()
+    {
+        using Ids = std::vector<QString>;
+        QCOMPARE(oedIds(QStringLiteral("\"land speculations\""), OedText), Ids{QStringLiteral("e3.3")});
+        QCOMPARE(oedIds(QStringLiteral("\"speculations land\""), OedText), Ids{});
+        QCOMPARE(oedIds(QStringLiteral("land speculations"), OedText), (Ids{QStringLiteral("e3.3"), QStringLiteral("e4.1")}));
+        QCOMPARE(oedIds(QStringLiteral("lorde"), OedText), Ids{QStringLiteral("e0.1")});         // quotation text
+        QCOMPARE(oedIds(QStringLiteral("errand"), OedText).size(), size_t(3));                    // etymology, cross-reference, headword
+        // A phrase does not run from one quotation into the next.
+        QCOMPARE(oedIds(QStringLiteral("\"long the\""), OedText), Ids{});
+    }
+
+    void oedCancellation()
+    {
+        QVERIFY_THROWS_EXCEPTION(cald::QueryCancelled, cald::QueryEngine(*m_oed).search(QStringLiteral("*a*"), OedText, 0, [] { return true; }));
+        QVERIFY_THROWS_EXCEPTION(cald::QueryCancelled, cald::QueryEngine(*m_oed).search(QStringLiteral("a*"), OedForms, 0, [] { return true; }));
     }
 
     // Every golden query returns the prototype's records, in the same order,

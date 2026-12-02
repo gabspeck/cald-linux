@@ -1,15 +1,15 @@
 ## MODIFIED Requirements
 
 ### Requirement: Transactional personal data
-The application MUST keep committed personal data intact across failed corpus indexing and interrupted writes, and provide a recoverable backup before upgrading its persistent format.
+The application MUST keep committed personal data intact across failed corpus indexing and interrupted writes.
 
 #### Scenario: Corpus cache is deleted
 - **WHEN** the search cache is removed and rebuilt
 - **THEN** saved lists, notes, history, and preferences remain available
 
-#### Scenario: Upgrade to lists shared by dictionaries
-- **WHEN** the application first opens personal data written before items carried their source dictionary
-- **THEN** it writes a backup, then keeps every list, item, note and history entry with CALD3 as its source dictionary, renaming a list only when two lists would otherwise share a name
+#### Scenario: Personal data in another format
+- **WHEN** the application opens personal data whose format version it does not write
+- **THEN** it reports that the format is not recognized, leaves the file unchanged and does not convert it
 
 ## ADDED Requirements
 

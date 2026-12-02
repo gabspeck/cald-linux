@@ -39,6 +39,27 @@ if(CALD_TEST_CORPUS)
     set_tests_properties(tst_desktop PROPERTIES FIXTURES_REQUIRED corpus_index
         ENVIRONMENT "CALD_TEST_CORPUS=${CALD_TEST_CORPUS};CALD_TEST_INDEX=${CALD_TEST_INDEX}")
 endif()
+ecm_add_test(tst_launch.cpp
+    TEST_NAME tst_launch
+    LINK_LIBRARIES cald3app Qt6::Test ZLIB::ZLIB
+)
+target_include_directories(tst_launch PRIVATE ${CMAKE_SOURCE_DIR}/tests/core)
+if(CALD_TEST_CORPUS)
+    set_tests_properties(tst_launch PROPERTIES ENVIRONMENT "CALD_TEST_CORPUS=${CALD_TEST_CORPUS}")
+endif()
+ecm_add_test(tst_dictionaryswitch.cpp
+    TEST_NAME tst_dictionaryswitch
+    LINK_LIBRARIES cald3app Qt6::Test Qt6::Quick Qt6::Qml ZLIB::ZLIB
+)
+target_include_directories(tst_dictionaryswitch PRIVATE ${CMAKE_SOURCE_DIR}/tests/core)
+if(CALD_TEST_CORPUS)
+    set_tests_properties(tst_dictionaryswitch PROPERTIES FIXTURES_REQUIRED corpus_index
+        ENVIRONMENT "CALD_TEST_CORPUS=${CALD_TEST_CORPUS};CALD_TEST_INDEX=${CALD_TEST_INDEX}")
+endif()
+ecm_add_test(tst_dictionary.cpp
+    TEST_NAME tst_dictionary
+    LINK_LIBRARIES cald3services Qt6::Test
+)
 ecm_add_test(tst_entrycontroller.cpp
     TEST_NAME tst_entrycontroller
     LINK_LIBRARIES cald3services cald3servicesplugin Qt6::Test Qt6::Quick Qt6::Qml
@@ -47,6 +68,10 @@ if(CALD_TEST_CORPUS)
     set_tests_properties(tst_entrycontroller PROPERTIES FIXTURES_REQUIRED corpus_index
         ENVIRONMENT "CALD_TEST_CORPUS=${CALD_TEST_CORPUS};CALD_TEST_INDEX=${CALD_TEST_INDEX}")
 endif()
+# The OED2 acceptance walkthrough on the supplied sources (docs/acceptance.md);
+# not part of the default test run.
+add_executable(oedwalkthrough oedwalkthrough.cpp)
+target_link_libraries(oedwalkthrough PRIVATE cald3app Qt6::Test Qt6::Quick Qt6::Qml)
 # Writes PNGs for visual review; not part of the default test run.
 add_executable(tst_entrygallery tst_entrygallery.cpp)
 target_link_libraries(tst_entrygallery PRIVATE cald3services cald3servicesplugin Qt6::Test Qt6::Quick Qt6::Qml)

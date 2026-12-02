@@ -51,6 +51,66 @@ resolve. Word-building and verb-ending pages (6,107) are script-free HTML,
 read with `QTextDocument::setHtml` and converted to the same paragraphs; their
 `<a url>` links resolve through the index to entries (3,298 links).
 
+## OED2 entries
+
+OED2 entries are built from their SGML by `src/core/oed2render.*` into the
+same paragraphs, so viewing, selection, find, copy, print and accessibility
+work as for CALD3. The SGML is read back from the disc through the index's
+word range for the entry (`docs/search-index.md`), entities are mapped with
+the reviewed table (`oed2-format.md`), Greek inside `<gk>` is written in Greek
+letters from the OED's ASCII key, and pronunciations inside `<ph>` are mapped
+to IPA with `src/core/oed2-phonetics.tsv`.
+
+The renderer has a style row for each of the 88 tag names the disc uses; a
+tag without one is rendered as plain text and counted.
+
+| Element | Rendering |
+| --- | --- |
+| `hg` | the first paragraph: headwords (`hw`) bold and larger, the pronunciation in parentheses and IPA ("acceptably (ækˈsɛptəblɪ), adv."), the part of speech (`ps`) in italic with the homograph number (`hm`) as a superscript; text after the group continues the line |
+| `etym`, `et` | in square brackets, continuing the line, as in print |
+| `vfl` | a paragraph in smaller type: dates (`vd`) and bold forms (`vf`) |
+| `s0`–`s7a`, `s7n`, `sn`, `sgk` | a paragraph indented one level per enclosing sense, starting with the number in bold accent color: "A.", "I.", "1.", "a." for `s1`, `s2`, `s3`–`s5`, `s6` and `sn`; "(a)" and "(i)" for `s7a` and `s7n`; Greek letters for `sgk` |
+| status | before the headword, sense or form: † obsolete (`obs`), ‖ not naturalized (`ali`), ¶ erroneous (`err`), the label "spurious" (`spu`) |
+| `qp`, `pqp`, `q` | each quotation its own paragraph, indented below its sense in smaller type: date (`qd`) bold, author (`a`, `ba`) in small capitals, work (`w`, `tt`, `s`) in italic, location (`lc`) and text (`qt`) in roman |
+| `n`, `p`, `db`, `cb`, `sub`, `par` | notes in smaller type, derivative and comment blocks, subordinate lemmas indented, paragraph breaks |
+| `bl`, `il`, `cf`, `la`, `gr`, `i`, `b`, `sc`, `x`, `r` | bold lemmas, bold italic phrases, italic cited forms, labels and grammar, small capitals for authors and cross-reference words, roman inside italic |
+| `ed` | an editorial insertion in square brackets |
+| `fq` | the frequency after "rare" as a superscript with a minus sign ("rare−1") |
+| `su`, `in`, `co`, `cu`, `frac`, `fr`, `pi`, `nu`, `dn` | superscripts and subscripts; fractions as numerator ⁄ denominator |
+| `ov`, `bo`, `bu`, `ss`, `ssb`, `ssi`, `chem`, `bch`, `form` | overlines and underlines in formulas, sans-serif letters standing for shapes ("an L-shape") |
+| `table`, `l`, `xhd` | one paragraph per row with tab stops at equal column widths (`&tab.` separates the cells); a heading row in bold |
+| `verse`, `l` | one paragraph per line, indented |
+| `xr` with `x`, `xs`, `rx`, `xi`, `xd` | a link to the target the index resolved: the entry, its sense or the quotation; unresolved references stay plain text |
+
+Anchors are the entry (`e<n>`), each sense (`e<n>.<k>`, running to the next
+sense, so the outline covers its definition) and each quotation
+(`e<n>.q<k>`). A full-text result opened from the result list highlights the
+query's words in the text.
+
+An entry larger than 32 KB opened at a sense is built in two parts. The first
+skips the SGML before the sense without building anything (it only follows
+the open elements), then builds the sense and about a screen beyond it (6,000
+characters, at most 30,000) and is shown. The full entry is built and laid
+out next, and replaces the first part with the same paragraph at the same
+place on screen. "set v.¹" (543 KB, the largest entry) opened at its last
+sense builds its first part in about 1 ms. Opened at its head, a large entry
+is built the same way from its start, and the first part ends at a paragraph
+boundary.
+
+The entry page keeps up to eight recently shown documents, one per entry,
+ready to show again. Besides the current one they hold at most 200,000
+characters, since a laid-out document takes about 140 bytes per character:
+the largest CALD3 entries have 20,000 to 40,000 characters, the largest OED2
+entries a few hundred thousand.
+
+`cald-tool oed-entry HEADWORD|ORDINAL` prints entries as rendered, one
+paragraph per line. `cald-tool oed-validate --render` renders all 291,588
+entries (33 s on the development machine) and checks that each contains every
+character of its source text in order (entities mapped, Greek and IPA
+transliterated, markup removed), that no tag lacks a style and that no
+pronunciation symbol is missing from the table. On the supplied disc it
+passes.
+
 ## Showing, scrolling and caching
 
 `EntryController::open` builds on the lookup thread and lays out through the

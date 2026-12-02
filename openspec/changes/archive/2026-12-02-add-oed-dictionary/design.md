@@ -67,6 +67,8 @@ Sections:
 
 *Alternative:* a separate format and engine for OED2. Rejected: it would duplicate wildcard, phrase and cancellation code that is already tested against the CALD golden results.
 
+*As built (2026-11-29):* an entry is located by its first word, word count, the byte offset of `<e>` in that text and its byte length, since entries start inside words; a sense by its byte offset in the entry. `Entries` and `Anchors` hold one row per OED2 entry and sense, so `QueryEngine` and the services read both kinds alike, and `OedHeadwordEntries` gives each word-list row its entry. A later headword written with a leading hyphen ("avocet, -set") is a variant form, not a word-list row. Form records store their folded key, and lookup lists forms that equal the whole query first, headwords before forms inside other entries. Greek inside `<gk>` is indexed and shown as Greek, from the OED's ASCII key. See `docs/search-index.md`.
+
 ### 4. Bounded-memory index build
 
 Building the CALD3 way would hold every posting in memory, and 61 M positions with their records would exceed 2 GB. The OED2 builder instead:
@@ -79,6 +81,8 @@ Target: a peak below 640 MB, the CALD3 build's level, and a build of no more tha
 
 Cross-reference resolution runs after the entry and sense tables exist (decision 7).
 
+*As built:* 33 to 46 s, a peak of 623 to 628 MB private memory and a 572 MB index on the development machine; 31 run files of 297 MB in all.
+
 ### 5. OED2 entry rendering into `EntryDocument`
 
 `buildOed2EntryDocument(data, index, entry, style, options)` decodes the word range of the entry, at most 8 blocks for "set", which takes about 12 ms. Decoded blocks are already cached. It maps entities and walks the SGML with a stack-based scanner. It produces `EntryParagraph`s, anchors (entry and each sense, named by sense id), links (resolved through `OedLinks`) and highlight ranges.
@@ -89,9 +93,13 @@ The element styles are a table in `oed2render.cpp`, with one row per tag name. E
 
 The full-disc completeness check (spec "Text completeness") renders every entry. It compares the paragraph text, with layout-only control slots removed, against the mapped source text with tags removed and whitespace collapsed.
 
+*As built:* the first part is the target sense and about a screen beyond it (6,000 characters, at most 30,000), built after a tag-only skip to the sense's offset. Rather than continuing a saved walk, the `EntryRest` job builds and lays out the whole entry, which then replaces the first part with the same paragraph at the same place on screen. A first part is always marked partial (even when it reaches the end), so it is never cached as the entry. "set v.¹" opened at its last sense shows in about 1 ms of building. A long entry opened at its head is built the same way, through about a screen from its start, stopping only at a paragraph boundary: built whole, the five largest entries took up to 180 ms at the reference tier before their first frame, and now take under 20 ms (95th percentile). A relayout while a first part is shown (the scroll bar appearing changes the width) counts the paragraph it keeps from the first part's sense, since it builds the whole entry.
+
 ### 6. Pronunciation table
 
 `src/core/oed2-phonetics.tsv` (symbol, IPA, evidence) is loaded like the entity table, from a Qt resource. It is applied only inside `<ph>`, after entity mapping. Multi-character symbols such as `eI` stay as their two IPA letters. Only single ASCII symbols are mapped, which keeps the table at the 60 symbols the disc uses. The full-disc check fails on a symbol outside the table.
+
+*As built:* the table has the 62 symbols the disc uses. `+` (only before `~`) draws nothing and `~` is a combining tilde over the letter before; `:` is the length mark ː.
 
 ### 7. Cross-reference resolution
 
@@ -103,20 +111,24 @@ Done at build time, in this order:
 
 `cald-tool oed-links` reports the counts and the unresolved list. The resolution rate is recorded in `docs/oed2-format.md`. The spec only requires that unresolved references show as plain text. A rate under 95% is treated as a defect to investigate, but it does not block the change.
 
+*As built:* headwords are compared with a leading or trailing hyphen kept, so affixes find affixes; with sense numbers, a candidate that has that sense is preferred, then one whose first headword it is. Sense numbers alone (`<xr><xs>2</xs></xr>`) refer to this entry, "quot." alone to the next quotation when it is in the same sense, and a lemma missing from the entry is looked for in every entry. 98.0 % of the 577,343 references resolve; the counts are in `docs/oed2-format.md`.
+
 ### 8. Lookup and full-text scopes
 
 In OED2, Enter searches `OedForms`. A scope control next to the search field ("Headwords" / "Full text") switches to `OedText`, is shown only for OED2 and is remembered in the session. Results are listed in index order: forms by folded key, full text in stream order. The result model is the existing virtual one, so a full-text search for "the" (hundreds of thousands of senses) loads rows on demand. Spelling suggestions come from `Lexicon::suggestions` over the OED2 headwords.
 
 ### 9. Personal data schema 2
 
-The migration to `SchemaVersion = 2` runs inside the existing backup-then-transaction path. It needs a real v1 → v2 branch, because `migrate()` now rejects any previous version other than 0.
-- `list` drops `corpus_id`. `name_key` becomes unique globally. When two v1 lists from different corpora share a key, the later one gets " (2)", " (3)" and so on.
-- `list_item` gains `corpus_id` (from its list's old corpus) in its primary key.
-- `note` is unchanged (it is already keyed by corpus). The notes view lists all corpora.
-- `history` drops the per-corpus key and becomes `(position)` with a `corpus_id` column. Existing per-corpus histories are concatenated by corpus id.
-- `corpus` gains `kind` (cald3/oed2) and `label` (shown next to items).
+Schema 2 (`SchemaVersion = 2`) is the only personal-data format. It is created in an empty database; a schema 2 database opens; any other version is refused with "not recognized", and the file is left as it is. There is no conversion from an earlier format and no backup step before one.
+- `list` has no `corpus_id`; `name_key` is unique across dictionaries.
+- `list_item` carries `corpus_id` in its primary key.
+- `note` is keyed by corpus. The notes view lists all corpora.
+- `history` is keyed by `(position)` with a `corpus_id` column: one sequence across dictionaries.
+- `corpus` has `kind` (cald3/oed2) and `label` (shown next to items).
 
 Items whose corpus is not configured stay in the database and show the inline "source not reachable" message from the spec.
+
+*As built:* `history` keeps one row per page with its corpus, and the rows of a dictionary that is not open are kept by their corpus id. The history position, the selected list and the search scope are saved once (`Session`); each dictionary's last query, entry, sense and reading position are saved under its content hash and shown again on a switch, also after a restart. The page a switch shows again becomes the current page of the history, so Back from the next page returns to it (the walkthrough found Back going to an earlier page of the same dictionary). Each history page records the identity of the source it was opened from. Replacing or removing a source keeps the history, in memory and saved (the code review found it cleared and saved empty, losing both dictionaries' rows): only that source's documents, reading and page on screen are dropped, its jobs are cancelled, and a page of a source no longer configured does not open. Back and Forward move the history position only once the page can open, and keep the reading of the dictionary being left.
 
 ### 10. Settings and discovery
 
@@ -126,23 +138,25 @@ kcfg gains `OedSource` (Path) and `ActiveDictionary` (Enum: Cald3, Oed2). `main.
 
 `bench/` gains an `--oed` source and OED2 workloads: typing, lookup ("set", "run", "take", "go", "stand" and a fixed sample of 200 headwords), wildcard ("*ometer", "un*ness"), full text ("Momus", "\"land speculations\""), navigation (links, Back, Forward, cross-dictionary Back), launch with OED2 active, largest-entry build and scroll. Each budget is reported per dictionary as `<budget>` and `oed_<budget>`. The OED2 results are marked not comparable when the disc or its current index is missing.
 
+*As built:* the OED2 workloads run in one benchmark child with OED2 active and CALD3 open beside it, plus a launch child with `--oed`. Scrolling "set v.¹" steps the content on each presented frame. Without the disc or its current, complete index every `oed_` result is reported as not measured and the run as not comparable (exit status 2), never as failed. The largest-entry budget for OED2 times both the last sense (first part) and the head of each entry. The memory child replays 400 lookups (the five largest entries among them) and 50 cross-references each followed by Back, 500 in all, with both dictionaries open. `oed_lookup_paused` submits the largest words 130 to 300 ms after typing, while the word list's prefetch runs (added after the code review found lookups waiting up to 455 ms behind it at the minimum tier). The prefetch is background work on the lookup thread: it reads as cancelled whenever another request waits, the OED2 renderer checks every 512 tokens, and it lays out a few screens at a time.
+
 ## Risks / Trade-offs
 
 - [Wildcard queries over a vocabulary of more than 1 M tokens, many of them old spellings, could exceed 150 ms for the first results and 500 ms for the complete list] → Measure first with the CALD `matchingTokens` linear scan. If it is too slow, add a suffix-sorted token array for leading `*`. Only if that still fails, relax the budget, with the evidence recorded as the responsiveness spec requires.
 - [The first part of "set" may not fit the 100 ms lookup budget if the scanner must parse from the entry start to a late target sense] → The scanner skips quickly (no paragraphs built) up to the target sense's word offset from `OedSenses`, then builds. Decoding 8 blocks is about 12 ms.
 - [Index build time and disk use: an estimated 300–450 MB index] → Delta-encode record rows in OED2 postings (a flag in the section, readers branch once per token). Report the size in the docs. The cache folder can be cleared from the settings as today.
 - [Heuristic cross-reference resolution can link to the wrong homograph] → Homograph number and part of speech are used whenever present. The tool report lists ambiguous resolutions as well as unresolved ones, for review.
-- [The migration rewrites personal data] → The existing `VACUUM INTO` backup runs first. The migration is tested against v1 fixtures with lists from two corpora that share a name.
 - [Keeping both backends open doubles mapped address space] → File-backed and shared, so it does not count against the 200 MB private-memory ceiling. The memory benchmark measures with both open.
+  *As found:* mapped index pages do count. A clean page of a file that no other process maps is private, and on this host each fault maps a whole page-cache folio (about 95 KiB; `MADV_RANDOM` does not change it). A lookup of "set" read one anchor row, one record and its strings for each of 618 results and mapped 17 MB of the anchor table alone; the first measurement peaked at 305 MB. Remedies: the lookup thread now releases the registered mappings after every request, once its result is queued (about 1 ms with 50 MB mapped), and trims the heap at most once a second; an OED2 search reads each result's entry from its source id instead of the anchor table; the entry cache holds one document per entry and at most 200,000 characters besides the current one (a laid-out document costs about 140 bytes per character); and the spelling-suggestion keys share one buffer (15 MB for OED2 before). The peak is now 150 to 190 MB on both tiers, against 200 MB (`docs/performance.md`).
 - [The `spu` sign and some phonetic symbols rest on reading the text, not on the original viewer] → Each table row records its evidence, as the entity table does.
 
-## Migration Plan
+## Rollout
 
-1. The personal database upgrades to schema 2 on first launch, after a backup. Rolling back means restoring the backup file, which is named in the log and in `docs/personal-data.md`.
+1. Personal data written before this change is not converted. The application reports its format as not recognized and leaves the file; moving the file away starts with empty personal data.
 2. The CALD3 index format is unchanged, so no CALD rebuild is needed.
 3. Users without an OED2 source see no change apart from the dictionary settings and the source names next to their items.
 
 ## Open Questions
 
-- The exact IPA for a few rare pronunciation symbols. The original viewer draws `<ph>` in Times New Roman Phonetics, whose glyph at each ASCII code is the IPA symbol (`R` ɹ, `9` œ, `6` ɐ, `{` ø, `Y` ʏ, `F` ʎ, `G` ɣ, `H` ɥ, `J` ɲ, `K` ʁ, `C` ç), so the phonetics table takes its evidence from that font. Symbols drawn as accents or modifiers (`~`, `;`) are settled while writing the table and do not change the approach.
+- Settled: the IPA of every pronunciation symbol, from the glyphs of Times New Roman Phonetics (see decision 6, as built).
 - Whether the full-text scope should rank headword-field matches first. Stream order is the default. Ranking belongs with the field searches change if it is wanted.

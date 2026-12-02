@@ -210,11 +210,74 @@ every entity on it is listed.
 
 **Phonetic transcriptions.** Inside `<ph>`, the text writes IPA in an ASCII
 transliteration: `&` for æ, `@` for ə, `I` for ɪ, `S` for ʃ, `N` for ŋ. A
-bare `&` there is text, not an entity. Rendering `<ph>` is the job of the
-entry renderer, not of this table. The viewer draws `<ph>` text in the
-installer's Times New Roman Phonetics font, whose glyph at each ASCII code
-is the IPA symbol the transliteration stands for (`Q` ɒ, `G` ɣ, `A` ɑ, `3`
-ɜ, `6` ɐ, `9` œ, `R` ɹ, `{` ø, `"` ˈ, `%` ˌ).
+bare `&` there is text, not an entity; no `<ph>` on the disc contains an
+entity or a tag. The viewer draws `<ph>` text in the installer's Times New
+Roman Phonetics font, whose glyph at each ASCII code is the IPA symbol the
+transliteration stands for. `src/core/oed2-phonetics.tsv` maps the 62
+symbols the disc uses (symbol, IPA, evidence), and the entry renderer
+applies it inside `<ph>` only:
+
+- From the font's glyphs: `"` ˈ, `%` ˌ, `&` æ, `@` ə, `3` ɜ, `6` ɐ, `9` œ, `A`
+  ɑ, `C` ç, `D` ð, `E` ɛ, `F` ʎ, `G` ɣ, `H` ɥ, `I` ɪ, `J` ɲ, `K` ʁ, `N` ŋ,
+  `O` ɔ, `Q` ɒ, `R` ɹ, `S` ʃ, `T` θ, `U` ʊ, `V` ʌ, `Y` ʏ, `Z` ʒ, `g` ɡ
+  (single-storey), `{` ø, `;` ː; the other lower-case letters are
+  themselves.
+- `:` (48,766 times) is drawn as a colon by the font but stands after vowels
+  as the length mark ː.
+- `+` has no glyph and occurs only before `~` (1,194 times, as in `A+~`):
+  the viewer draws the tilde over the letter before, so `+` maps to nothing
+  and `~` to a combining tilde (ɑ̃).
+- Space, `(`, `)`, `-` and `/` are themselves: words of a phrase, an
+  optional sound ("@(r)"), an omitted part ("-"drQmIk") and an alternative.
+
+The rendering check (`cald-tool oed-validate --render`) fails on any symbol
+the table lacks, naming it and an entry that uses it.
+
+**Greek.** Text inside `<gk>` is Greek in the OED's ASCII key (above, under
+Composition): the renderer and the full-text index write each ASCII letter
+as its Greek letter, `j` as final ς. Accented Greek letters are entities and
+map through the table.
+
+## Cross-references
+
+A cross-reference is an `<xr>` element. Its parts say what it points to:
+`<x>` a headword (with `<hm>` its homograph number and a following `<ps>` its
+part of speech), `<xs>` sense numbers ("B", "II", "2", "b", "(vi)"), `<rx>`
+"prec." or "next", `<xi>` a lemma (a `<bl>` or `<il>`), and `<xd>` the date of a
+quotation. The index resolves every one when it is built
+(`src/core/oed2index.cpp`) and the renderer turns resolved ones into links:
+
+- `<rx>`: the entry before or after, in stream order.
+- `<x>`: entries with that headword, compared folded but with a leading or
+  trailing hyphen kept, so "-logy" and "dis-" find the suffix and the prefix.
+  The homograph number and then the part of speech narrow them; with sense
+  numbers, an entry that has that sense is preferred; then an entry whose
+  first headword it is; then the first in the dictionary's order (an
+  unnumbered reference to a word with several homographs is "ambiguous").
+- `<xs>`: the first sense whose number path ends with the given numbers, in
+  the target entry, or in this entry when there is no `<x>`.
+- `<xi>`: the lemma in the target entry, else a lemma or headword elsewhere.
+- `<xd>`: the quotation of the target entry with that date.
+- "quot." alone: the next quotation, when it belongs to the same sense
+  ("see quot."); "(no quot.)" stays unresolved.
+
+`cald-tool oed-links` reports the counts as JSON and lists each unresolved and
+each ambiguous reference with its entry. On the supplied disc:
+
+| Kind | Resolved | Unresolved |
+| --- | --- | --- |
+| Headword (`<x>`, or sense numbers alone) | 490,484 | 5,331 |
+| Previous or next | 30,711 | 6 |
+| Lemma | 18,291 | 3,298 |
+| Quotation (by date, or "quot.") | 26,580 | 2,642 |
+| All | 566,066 (98.0 %) | 11,277 |
+
+89,616 of the resolved references are ambiguous, nearly all unnumbered
+references to words with several homographs, which go to the first. The
+largest unresolved groups are "quot." in "no quot." and similar statements
+(2,029), suffix forms with an optional letter written in parentheses
+("-(i)form", 141), and "quots." (63). Unresolved references show as plain
+text.
 
 ## Maintenance commands
 

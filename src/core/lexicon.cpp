@@ -7,6 +7,7 @@
 #include <unordered_set>
 
 #include "normalize.h"
+#include "oed2sgml.h"
 #include "searchindex.h"
 
 namespace cald {
@@ -14,6 +15,11 @@ namespace cald {
 using namespace index;
 
 namespace {
+
+QByteArray oed2EntryIdBytes(quint32 entry)
+{
+    return 'e' + QByteArray::number(entry);
+}
 
 int compareBytes(QByteArrayView a, QByteArrayView b)
 {
@@ -28,7 +34,7 @@ struct DistanceRows {
     std::vector<int> current;
 };
 
-int boundedDistance(const std::u32string &a, const std::u32string &b, int bound, DistanceRows &rows)
+int boundedDistance(std::u32string_view a, std::u32string_view b, int bound, DistanceRows &rows)
 {
     const int n = int(a.size());
     const int m = int(b.size());
@@ -112,7 +118,23 @@ qint64 Lexicon::count() const
 
 QString Lexicon::label(qint64 row) const
 {
-    return plainText(m_index.string(m_index.headwords()[size_t(row)].label));
+    const QString label = m_index.string(m_index.headwords()[size_t(row)].label);
+    // OED2 labels are plain text; CALD3 labels are display markup.
+    return m_index.kind() == IndexKind::Oed2 ? label : plainText(label);
+}
+
+QString Lexicon::key(const QString &typed) const
+{
+    return m_index.kind() == IndexKind::Oed2 ? oed2BrowseKey(typed) : browseKey(typed);
+}
+
+quint32 Lexicon::entryOf(qint64 row) const
+{
+    if (m_index.kind() != IndexKind::Oed2 || row < 0) {
+        return NoEntry;
+    }
+    const auto entries = m_index.oedHeadwordEntries();
+    return row < qint64(entries.size()) ? entries[size_t(row)] : NoEntry;
 }
 
 qint64 Lexicon::position(const QString &typed) const
@@ -122,7 +144,7 @@ qint64 Lexicon::position(const QString &typed) const
     if (order.empty()) {
         return -1;
     }
-    const QByteArray key = browseKey(typed).toUtf8();
+    const QByteArray key = this->key(typed).toUtf8();
     const auto it = std::lower_bound(order.begin(), order.end(), QByteArrayView(key), [&](quint32 row, QByteArrayView value) {
         return compareBytes(m_index.bytes(headwords[row].search), value) < 0;
     });
@@ -149,6 +171,26 @@ qint64 Lexicon::rowAt(qint64 order) const
 
 std::vector<SearchResult> Lexicon::headwordResults(const QString &label) const
 {
+    if (m_index.kind() == IndexKind::Oed2) {
+        // The entries of the headword rows with exactly this word-list key.
+        const QByteArray wanted = key(label).toUtf8();
+        const auto headwords = m_index.headwords();
+        const auto order = m_index.headwordOrder();
+        const auto entries = m_index.oedEntries();
+        std::vector<SearchResult> results;
+        auto it = std::lower_bound(order.begin(), order.end(), QByteArrayView(wanted), [&](quint32 row, QByteArrayView value) {
+            return compareBytes(m_index.bytes(headwords[row].search), value) < 0;
+        });
+        std::unordered_set<quint32> seen;
+        for (; it != order.end() && m_index.bytes(headwords[*it].search) == QByteArrayView(wanted); ++it) {
+            const quint32 entry = m_index.oedHeadwordEntries()[*it];
+            if (entry < entries.size() && seen.insert(entry).second) {
+                results.push_back({NoEntry, m_index.findAnchor(oed2EntryIdBytes(entry)), entry});
+            }
+        }
+        std::sort(results.begin(), results.end(), [](const SearchResult &a, const SearchResult &b) { return a.entry < b.entry; });
+        return results;
+    }
     static const QRegularExpression letters(QStringLiteral("[^\\W\\d]+"), QRegularExpression::UseUnicodePropertiesOption);
     static const QRegularExpression wordCharacters(QStringLiteral("\\w+"), QRegularExpression::UseUnicodePropertiesOption);
     static const QRegularExpression headword(QStringLiteral("<hw>(.*?)</hw>"));
@@ -206,16 +248,17 @@ const std::vector<Lexicon::Key> &Lexicon::keys() const
                 continue;
             }
             const QList<uint> ucs4 = QString::fromUtf8(key).toUcs4();
-            std::u32string text(ucs4.cbegin(), ucs4.cend());
-            const CharacterCounts counts = countCharacters(text);
-            m_keys.push_back({std::move(text), row, counts});
+            m_keys.push_back({quint32(m_keyText.size()), quint32(ucs4.size()), row});
+            m_keyText.append(ucs4.cbegin(), ucs4.cend());
             previous = key;
         }
+        m_keys.shrink_to_fit();
+        m_keyText.shrink_to_fit();
     });
     return m_keys;
 }
 
-Lexicon::CharacterCounts Lexicon::countCharacters(const std::u32string &text)
+Lexicon::CharacterCounts Lexicon::countCharacters(std::u32string_view text)
 {
     CharacterCounts counts{};
     for (const char32_t c : text) {
@@ -229,7 +272,7 @@ Lexicon::CharacterCounts Lexicon::countCharacters(const std::u32string &text)
 
 QStringList Lexicon::suggestions(const QString &query, int limit) const
 {
-    const QList<uint> ucs4 = browseKey(query).toUcs4();
+    const QList<uint> ucs4 = key(query).toUcs4();
     const std::u32string typed(ucs4.cbegin(), ucs4.cend());
     if (typed.empty() || limit <= 0) {
         return {};
@@ -245,22 +288,24 @@ QStringList Lexicon::suggestions(const QString &query, int limit) const
     DistanceRows rows;
     const std::vector<Key> &all = keys();
     for (size_t i = 0; i < all.size(); ++i) {
-        if (std::abs(int(all[i].text.size()) - int(typed.size())) > bound) {
+        const std::u32string_view text = keyText(all[i]);
+        if (std::abs(int(text.size()) - int(typed.size())) > bound) {
             continue;
         }
+        const CharacterCounts counts = countCharacters(text);
         // One edit changes the bucket counts by at most 2 in total (a
         // substitution moves one count; a transposition none), so keys whose
         // counts differ by more than 2 * bound cannot be within the bound.
         int countDifference = 0;
         for (size_t b = 0; b < typedCounts.size(); ++b) {
-            countDifference += std::abs(int(all[i].counts[b]) - int(typedCounts[b]));
+            countDifference += std::abs(int(counts[b]) - int(typedCounts[b]));
         }
         if (countDifference > 2 * bound) {
             continue;
         }
-        const int distance = boundedDistance(all[i].text, typed, bound, rows);
+        const int distance = boundedDistance(text, typed, bound, rows);
         if (distance <= bound && distance > 0) {
-            candidates.push_back({distance, std::abs(int(all[i].text.size()) - int(typed.size())), i});
+            candidates.push_back({distance, std::abs(int(text.size()) - int(typed.size())), i});
         }
     }
     std::sort(candidates.begin(), candidates.end(), [](const Candidate &a, const Candidate &b) {

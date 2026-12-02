@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QByteArray>
+#include <QHash>
 #include <QList>
 #include <QString>
 #include <QtEndian>
@@ -320,6 +321,43 @@ inline QByteArray sampleSgml(int count, int distinct)
         sgml += QByteArray("w") + QByteArray::number((i * 7) % distinct) + ' ';
     }
     return sgml;
+}
+
+// Synthetic OED2 text that decodes to `sgml`: one token per distinct byte,
+// a word marker before every word that follows a space and before every tag
+// or entity that follows text (so a tag right after another, as in
+// "</e><e>", starts inside a word), and empty words at the end so every
+// block holds `wordsPerBlock` words. Small blocks put elements across block
+// boundaries.
+inline Text sgmlText(const QByteArray &sgml, quint32 wordsPerBlock = 64)
+{
+    Text text;
+    text.wordsPerBlock = wordsPerBlock;
+    text.tokens.append("\n");
+    QHash<char, int> tokens;
+    auto tokenOf = [&](char c) {
+        auto it = tokens.find(c);
+        if (it == tokens.end()) {
+            it = tokens.insert(c, int(text.tokens.size()));
+            text.tokens.append(QByteArray(1, c));
+        }
+        return *it;
+    };
+    quint32 words = 0;
+    for (qsizetype i = 0; i < sgml.size(); ++i) {
+        const bool wordStart = i > 0 && sgml[i - 1] == ' ' && sgml[i] != ' ';
+        const bool markupStart = i > 0 && (sgml[i] == '<' || sgml[i] == '&') && sgml[i - 1] != '>';
+        if (wordStart || markupStart) {
+            text.symbols.append(0);
+            ++words;
+        }
+        text.symbols.append(tokenOf(sgml[i]));
+    }
+    do {
+        text.symbols.append(0);
+        ++words;
+    } while (words % wordsPerBlock != 0);
+    return text;
 }
 
 }

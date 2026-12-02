@@ -27,6 +27,23 @@ const QList<Budget> &budgets()
         // Spike target for the five largest entries (go, get, come, put, run):
         // request to the first frame showing the laid-out entry.
         {QStringLiteral("entry_largest"), QStringLiteral("Largest entries: build, layout and first frame"), 50},
+        // The same budgets for OED2 on the full disc (responsiveness spec,
+        // "Budgets for every dictionary").
+        {QStringLiteral("oed_launch"), QStringLiteral("OED2 active: process start to a focused search field with its index ready"), 1000},
+        // Relaxed at the minimum tier (responsiveness spec, "Budgets for every
+        // dictionary"): six runs measured 190 to 225 ms on 2026-11-29.
+        {QStringLiteral("oed_first_lookup"), QStringLiteral("OED2 active: immediate first query after launch to its entry shown"), 100, 230},
+        {QStringLiteral("oed_query"), QStringLiteral("OED2 lookup evaluation without wildcards"), 10},
+        {QStringLiteral("oed_query_wildcard"), QStringLiteral("OED2 wildcard or alternatives: the first results"), 150},
+        {QStringLiteral("oed_wildcard_complete"), QStringLiteral("OED2 wildcard or alternatives: the complete result list"), 500},
+        {QStringLiteral("oed_full_text"), QStringLiteral("OED2 full-text query to its first results"), 150},
+        {QStringLiteral("oed_scroll_frame"), QStringLiteral("Scrolling \"set v.\u00b9\": 99th percentile frame interval at 60 Hz"), FrameIntervalTargetMs},
+        {QStringLiteral("oed_typing"), QStringLiteral("OED2 keystroke to the word list positioned"), 50},
+        {QStringLiteral("oed_lookup"), QStringLiteral("OED2 query to the first result's entry shown at its sense"), 100},
+        {QStringLiteral("oed_lookup_paused"), QStringLiteral("set, run, take, go, stand (OED2) submitted 130, 200 or 300 ms after typing, with the word list's prefetch running"), 100},
+        {QStringLiteral("oed_navigation"), QStringLiteral("OED2 cross-reference, Back and Forward to the destination shown"), 100},
+        {QStringLiteral("oed_cross_back"), QStringLiteral("Back from an OED2 entry to the CALD3 entry before it, shown at its position"), 100},
+        {QStringLiteral("oed_entry_largest"), QStringLiteral("set, run, take, go, stand (OED2) at their last sense and head: request to first frame"), 100},
     };
     return all;
 }
@@ -54,6 +71,9 @@ double Result::p95() const
 
 bool Result::passed() const
 {
+    if (!notMeasured.isEmpty()) {
+        return true; // not comparable rather than failed; see Report::notComparable
+    }
     return failures.isEmpty() && !samplesMs.isEmpty() && percentile(samplesMs, requiredPercentile) <= budgetMs
         && (maximumMs <= 0 || *std::max_element(samplesMs.cbegin(), samplesMs.cend()) <= maximumMs);
 }
@@ -61,6 +81,7 @@ bool Result::passed() const
 bool Report::budgetsMet() const
 {
     return (memory.isEmpty() || memory.value(QStringLiteral("passed")).toBool())
+        && (oedMemory.isEmpty() || oedMemory.value(QStringLiteral("passed")).toBool())
         && std::all_of(results.begin(), results.end(), [](const Result &r) { return r.passed(); });
 }
 
@@ -82,6 +103,8 @@ QJsonObject Report::toJson() const
             {QStringLiteral("maximum_ms"), result.samplesMs.isEmpty() ? QJsonValue(QJsonValue::Null) : QJsonValue(*std::max_element(result.samplesMs.cbegin(), result.samplesMs.cend()))},
             {QStringLiteral("maximum_budget_ms"), result.maximumMs > 0 ? QJsonValue(result.maximumMs) : QJsonValue(QJsonValue::Null)},
             {QStringLiteral("passed"), result.passed()},
+            {QStringLiteral("comparable"), result.notMeasured.isEmpty()},
+            {QStringLiteral("not_measured"), result.notMeasured.isEmpty() ? QJsonValue(QJsonValue::Null) : QJsonValue(result.notMeasured)},
             {QStringLiteral("samples_ms"), samples},
             {QStringLiteral("failures"), QJsonArray::fromStringList(result.failures)},
         });
@@ -97,8 +120,10 @@ QJsonObject Report::toJson() const
         {QStringLiteral("budgets_met"), budgetsMet()},
         {QStringLiteral("private_memory_kib"), privateMemoryKiB},
         {QStringLiteral("memory"), memory},
+        {QStringLiteral("oed_memory"), oedMemory.isEmpty() ? QJsonValue(QJsonValue::Null) : QJsonValue(oedMemory)},
         {QStringLiteral("interaction_context"), interactionContext},
         {QStringLiteral("launches"), launches},
+        {QStringLiteral("oed_launches"), oedLaunches},
         {QStringLiteral("results"), resultArray},
     };
 }

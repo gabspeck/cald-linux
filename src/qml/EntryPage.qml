@@ -15,6 +15,8 @@ Kirigami.Page {
     readonly property alias entryFlickable: flick
     readonly property string entryId: controller.entryId
     signal notesRequested(string entryId, string senseId)
+    // The dictionary settings, offered when an item's source is missing.
+    signal dictionarySettingsRequested()
 
     title: controller.title.length > 0 ? controller.title : L10n.i18nc("@title", "Entry")
     padding: 0
@@ -36,6 +38,24 @@ Kirigami.Page {
                 }
             ]
         }
+        // An entry that could not open, such as an item whose dictionary is
+        // missing; the current entry stays.
+        Kirigami.InlineMessage {
+            objectName: "entryError"
+            Layout.fillWidth: true
+            visible: controller.errorMessage.length > 0
+            type: Kirigami.MessageType.Error
+            text: controller.errorMessage
+            actions: [
+                Kirigami.Action {
+                    objectName: "openDictionarySettings"
+                    text: L10n.i18nc("@action", "Dictionary Settings")
+                    icon.name: "configure"
+                    visible: controller.sourceMissing
+                    onTriggered: page.dictionarySettingsRequested()
+                }
+            ]
+        }
         // Missing recordings and audio device failures; reading goes on.
         Kirigami.InlineMessage {
             objectName: "audioMessage"
@@ -49,6 +69,18 @@ Kirigami.Page {
     }
 
     // Opens an entry found from `query` (the search text, kept in the history).
+    // Opens an entry of `dictionary` (Dictionary.Kind), switching to it when
+    // it is not active; false when that dictionary cannot be reached.
+    function openIn(dictionary: int, entryId: string, focus: string): bool {
+        return controller.openIn(dictionary, entryId, focus, -1);
+    }
+
+    // A search result; `terms` are the words of a full-text query, highlighted.
+    function openResult(entryId: string, focus: string, context: string, highlight: string, query: string, terms: list<string>) {
+        controller.query = query;
+        controller.open(entryId, focus, context, highlight, -1, terms);
+    }
+
     function open(entryId: string, focus: string, context: string, highlight: string, query: string) {
         controller.query = query;
         controller.open(entryId, focus, context, highlight, -1);

@@ -1,0 +1,66 @@
+# OED2 pronunciation symbols: the ASCII transcription inside <ph> and its IPA.
+# symbol<TAB>IPA<TAB>evidence. "\s" is a space. An empty IPA draws nothing.
+# Evidence: the original viewer draws <ph> in Times New Roman Phonetics,
+# whose glyph at each ASCII code is the symbol; see docs/oed2-format.md.
+\s	 	space between words of a phrase ("a la mOd")
+"	ˈ	viewer font TNR Phonetics glyph: vertical stroke above, primary stress
+%	ˌ	viewer font TNR Phonetics glyph: vertical stroke below, secondary stress
+&	æ	viewer font TNR Phonetics glyph "ae" ligature; never an entity inside <ph> on the disc
+(	(	viewer font TNR Phonetics glyph: parenthesis around an optional sound ("@(r)")
+)	)	viewer font TNR Phonetics glyph: parenthesis
++		no glyph in TNR Phonetics; on the disc always followed by "~", which the viewer draws over the preceding letter ("A+~")
+-	-	viewer font TNR Phonetics glyph: hyphen, the omitted part of a pronunciation ("-"drQmIk")
+/	/	viewer font TNR Phonetics glyph: slash between alternatives ("I/@", once)
+3	ɜ	viewer font TNR Phonetics glyph: reversed open e
+6	ɐ	viewer font TNR Phonetics glyph: turned a (once)
+9	œ	viewer font TNR Phonetics glyph: oe ligature
+:	ː	viewer font TNR Phonetics draws a colon; length mark after a vowel ("A:", "u:")
+;	ː	viewer font TNR Phonetics glyph: triangular length mark (once, "bVgw;D")
+@	ə	viewer font TNR Phonetics glyph: schwa
+A	ɑ	viewer font TNR Phonetics glyph: script a
+C	ç	viewer font TNR Phonetics glyph: c cedilla
+D	ð	viewer font TNR Phonetics glyph: eth
+E	ɛ	viewer font TNR Phonetics glyph: open e
+F	ʎ	viewer font TNR Phonetics glyph: turned y
+G	ɣ	viewer font TNR Phonetics glyph: gamma
+H	ɥ	viewer font TNR Phonetics glyph: turned h
+I	ɪ	viewer font TNR Phonetics glyph: small capital I
+J	ɲ	viewer font TNR Phonetics glyph: n with left hook
+K	ʁ	viewer font TNR Phonetics glyph: inverted small capital R (once)
+N	ŋ	viewer font TNR Phonetics glyph: eng
+O	ɔ	viewer font TNR Phonetics glyph: open o
+Q	ɒ	viewer font TNR Phonetics glyph: turned script a
+R	ɹ	viewer font TNR Phonetics glyph: turned r
+S	ʃ	viewer font TNR Phonetics glyph: esh
+T	θ	viewer font TNR Phonetics glyph: theta
+U	ʊ	viewer font TNR Phonetics glyph: upsilon
+V	ʌ	viewer font TNR Phonetics glyph: turned v
+Y	ʏ	viewer font TNR Phonetics glyph: small capital Y
+Z	ʒ	viewer font TNR Phonetics glyph: ezh
+a	a	viewer font TNR Phonetics glyph: the Latin letter
+b	b	viewer font TNR Phonetics glyph: the Latin letter
+c	c	viewer font TNR Phonetics glyph: the Latin letter
+d	d	viewer font TNR Phonetics glyph: the Latin letter
+e	e	viewer font TNR Phonetics glyph: the Latin letter
+f	f	viewer font TNR Phonetics glyph: the Latin letter
+g	ɡ	viewer font TNR Phonetics glyph: single-storey g
+h	h	viewer font TNR Phonetics glyph: the Latin letter
+i	i	viewer font TNR Phonetics glyph: the Latin letter
+j	j	viewer font TNR Phonetics glyph: the Latin letter
+k	k	viewer font TNR Phonetics glyph: the Latin letter
+l	l	viewer font TNR Phonetics glyph: the Latin letter
+m	m	viewer font TNR Phonetics glyph: the Latin letter
+n	n	viewer font TNR Phonetics glyph: the Latin letter
+o	o	viewer font TNR Phonetics glyph: the Latin letter
+p	p	viewer font TNR Phonetics glyph: the Latin letter
+r	r	viewer font TNR Phonetics glyph: the Latin letter
+s	s	viewer font TNR Phonetics glyph: the Latin letter
+t	t	viewer font TNR Phonetics glyph: the Latin letter
+u	u	viewer font TNR Phonetics glyph: the Latin letter
+v	v	viewer font TNR Phonetics glyph: the Latin letter
+w	w	viewer font TNR Phonetics glyph: the Latin letter
+x	x	viewer font TNR Phonetics glyph: the Latin letter
+y	y	viewer font TNR Phonetics glyph: the Latin letter
+z	z	viewer font TNR Phonetics glyph: the Latin letter
+{	ø	viewer font TNR Phonetics glyph: o with stroke
+~	̃	viewer font TNR Phonetics glyph: tilde, drawn over the letter before "+" (nasal vowel)
